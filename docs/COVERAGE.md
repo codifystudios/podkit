@@ -6,7 +6,7 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 
 | Implemented | Open | Excluded | Total |
 | --- | --- | --- | --- |
-| 104 | 29 | 2 | 135 |
+| 124 | 9 | 2 | 135 |
 
 "Implemented" means the client calls the endpoint. It does not imply that every query option is exposed.
 
@@ -178,36 +178,36 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 
 | Endpoint | Status |
 | --- | --- |
-| `DELETE /libpod/artifacts/{name}` | [#66](https://github.com/codifystudios/podkit/issues/66) |
-| `DELETE /libpod/artifacts/remove` | [#66](https://github.com/codifystudios/podkit/issues/66) |
-| `GET /libpod/artifacts/json` | [#66](https://github.com/codifystudios/podkit/issues/66) |
-| `GET /libpod/artifacts/{name}/extract` | [#66](https://github.com/codifystudios/podkit/issues/66) |
-| `GET /libpod/artifacts/{name}/json` | [#66](https://github.com/codifystudios/podkit/issues/66) |
-| `POST /libpod/artifacts/add` | [#66](https://github.com/codifystudios/podkit/issues/66) |
-| `POST /libpod/artifacts/local/add` | [#66](https://github.com/codifystudios/podkit/issues/66) |
-| `POST /libpod/artifacts/{name}/push` | [#66](https://github.com/codifystudios/podkit/issues/66) |
-| `POST /libpod/artifacts/pull` | [#66](https://github.com/codifystudios/podkit/issues/66) |
+| `DELETE /libpod/artifacts/{name}` | done |
+| `DELETE /libpod/artifacts/remove` | done |
+| `GET /libpod/artifacts/json` | done |
+| `GET /libpod/artifacts/{name}/extract` | done |
+| `GET /libpod/artifacts/{name}/json` | done |
+| `POST /libpod/artifacts/add` | done |
+| `POST /libpod/artifacts/local/add` | done |
+| `POST /libpod/artifacts/{name}/push` | done |
+| `POST /libpod/artifacts/pull` | done |
 
 ### Quadlets
 
 | Endpoint | Status |
 | --- | --- |
-| `DELETE /libpod/quadlets` | [#65](https://github.com/codifystudios/podkit/issues/65) |
-| `DELETE /libpod/quadlets/{name}` | [#65](https://github.com/codifystudios/podkit/issues/65) |
-| `GET /libpod/quadlets/json` | [#65](https://github.com/codifystudios/podkit/issues/65) |
-| `GET /libpod/quadlets/{name}/exists` | [#65](https://github.com/codifystudios/podkit/issues/65) |
-| `GET /libpod/quadlets/{name}/file` | [#65](https://github.com/codifystudios/podkit/issues/65) |
-| `POST /libpod/quadlets` | [#65](https://github.com/codifystudios/podkit/issues/65) |
+| `DELETE /libpod/quadlets` | done |
+| `DELETE /libpod/quadlets/{name}` | done |
+| `GET /libpod/quadlets/json` | done |
+| `GET /libpod/quadlets/{name}/exists` | done |
+| `GET /libpod/quadlets/{name}/file` | done |
+| `POST /libpod/quadlets` | done |
 
 ### Kube and systemd
 
 | Endpoint | Status |
 | --- | --- |
-| `DELETE /libpod/play/kube` | [#64](https://github.com/codifystudios/podkit/issues/64) |
-| `GET /libpod/generate/kube` | [#64](https://github.com/codifystudios/podkit/issues/64) |
-| `GET /libpod/generate/{name}/systemd` | [#64](https://github.com/codifystudios/podkit/issues/64) |
-| `POST /libpod/kube/apply` | [#64](https://github.com/codifystudios/podkit/issues/64) |
-| `POST /libpod/play/kube` | [#64](https://github.com/codifystudios/podkit/issues/64) |
+| `DELETE /libpod/play/kube` | done |
+| `GET /libpod/generate/kube` | done |
+| `GET /libpod/generate/{name}/systemd` | done |
+| `POST /libpod/kube/apply` | done |
+| `POST /libpod/play/kube` | done |
 
 ### System
 

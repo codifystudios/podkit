@@ -21,6 +21,9 @@
 - Pod API: `cli.Pods()`.
 - Secret API: `cli.Secrets()`, and secrets for containers through `Secrets` and `SecretEnv`.
 - Manifest list API: `cli.Manifests()`.
+- Kubernetes YAML: `cli.Kube()`, and YAML and systemd unit generation: `cli.Generate()`.
+- Quadlet API: `cli.Quadlets()`.
+- OCI artifact API: `cli.Artifacts()`.
 - Resource limits cover block I/O, huge pages, network, RDMA, device rules and unified cgroup settings.
 - System information exposes all fields of the service.
 - Containers: attach, resize, archive copy, commit, mount, checkpoint, restore, init, prune and single container usage.

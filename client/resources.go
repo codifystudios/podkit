@@ -1,12 +1,16 @@
 package client
 
 import (
+	"github.com/codifystudios/podkit/client/artifacts"
 	"github.com/codifystudios/podkit/client/containers"
 	"github.com/codifystudios/podkit/client/exec"
+	"github.com/codifystudios/podkit/client/generate"
 	"github.com/codifystudios/podkit/client/images"
+	"github.com/codifystudios/podkit/client/kube"
 	"github.com/codifystudios/podkit/client/manifests"
 	"github.com/codifystudios/podkit/client/networks"
 	"github.com/codifystudios/podkit/client/pods"
+	"github.com/codifystudios/podkit/client/quadlets"
 	"github.com/codifystudios/podkit/client/secrets"
 	"github.com/codifystudios/podkit/client/system"
 	"github.com/codifystudios/podkit/client/volumes"
@@ -64,4 +68,28 @@ func (c *Client) Manifests() *manifests.Client {
 // connection and configuration of the parent client.
 func (c *Client) Secrets() *secrets.Client {
 	return secrets.New(c.resourceBackend())
+}
+
+// Artifacts returns a artifacts API client using the shared
+// connection and configuration of the parent client.
+func (c *Client) Artifacts() *artifacts.Client {
+	return artifacts.New(c.resourceBackend())
+}
+
+// Generate returns a generate API client using the shared
+// connection and configuration of the parent client.
+func (c *Client) Generate() *generate.Client {
+	return generate.New(c.resourceBackend())
+}
+
+// Kube returns a kube API client using the shared
+// connection and configuration of the parent client.
+func (c *Client) Kube() *kube.Client {
+	return kube.New(c.resourceBackend())
+}
+
+// Quadlets returns a quadlets API client using the shared
+// connection and configuration of the parent client.
+func (c *Client) Quadlets() *quadlets.Client {
+	return quadlets.New(c.resourceBackend())
 }

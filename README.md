@@ -44,6 +44,9 @@ The long-term goal is comprehensive coverage of the native Libpod API, complemen
 | Secrets | Create, list, inspect, exists, remove, injection into containers | Available |
 | Manifests | Create, inspect, add, annotate, artifacts, push, remove | Available |
 | System | Events, info, version, disk usage, check, prune, auto-update | Available |
+| Kubernetes and systemd | Play, down, apply, generate YAML and units | Available |
+| Quadlets | Install, list, show, exists, remove | Available |
+| Artifacts | Add, list, inspect, extract, pull, push, remove | Available |
 | SSH | Remote transport | Planned |
 | Compose | Native orchestration on the Libpod API, separate module | Planned |
 

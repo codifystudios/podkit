@@ -13,22 +13,12 @@ import (
 	"github.com/codifystudios/podkit/api/types/pod"
 	"github.com/codifystudios/podkit/internal/apiclient"
 	"github.com/codifystudios/podkit/internal/query"
+	"github.com/codifystudios/podkit/internal/report"
 )
-
-func failure(raw json.RawMessage) string {
-	if len(raw) == 0 || string(raw) == "null" {
-		return ""
-	}
-	var text string
-	if json.Unmarshal(raw, &text) == nil && text != "" {
-		return text
-	}
-	return "failed without a message"
-}
 
 // Remove deletes a pod together with its containers.
 func (c *Client) Remove(ctx context.Context, name string, opts pod.RemoveOptions) (pod.RemoveReport, error) {
-	var report pod.RemoveReport
+	var result pod.RemoveReport
 
 	q := url.Values{}
 	if opts.Force {
@@ -40,7 +30,7 @@ func (c *Client) Remove(ctx context.Context, name string, opts pod.RemoveOptions
 
 	resp, err := c.backend.Delete(ctx, "/libpod/pods/"+apiclient.EscapePath(name), q)
 	if err != nil {
-		return report, err
+		return result, err
 	}
 
 	var raw struct {
@@ -48,19 +38,19 @@ func (c *Client) Remove(ctx context.Context, name string, opts pod.RemoveOptions
 		RemovedCtrs map[string]json.RawMessage
 	}
 	if err := c.backend.DecodeResponse(resp, &raw); err != nil {
-		return report, err
+		return result, err
 	}
 
-	report.ID = raw.ID
+	result.ID = raw.ID
 	var errs []error
 	for _, id := range slices.Sorted(maps.Keys(raw.RemovedCtrs)) {
-		if text := failure(raw.RemovedCtrs[id]); text != "" {
+		if text := report.Text(raw.RemovedCtrs[id]); text != "" {
 			errs = append(errs, fmt.Errorf("remove container %q: %s", id, text))
 			continue
 		}
-		report.Containers = append(report.Containers, id)
+		result.Containers = append(result.Containers, id)
 	}
-	return report, errors.Join(errs...)
+	return result, errors.Join(errs...)
 }
 
 // Prune removes all pods that have run and are stopped now. The API does not
@@ -87,7 +77,7 @@ func (c *Client) Prune(ctx context.Context, opts pod.PruneOptions) ([]pod.PruneR
 	var errs []error
 	reports := make([]pod.PruneReport, 0, len(raw))
 	for _, r := range raw {
-		text := failure(r.Err)
+		text := report.Text(r.Err)
 		reports = append(reports, pod.PruneReport{ID: r.ID, Error: text})
 		if text != "" {
 			errs = append(errs, fmt.Errorf("prune pod %q: %s", r.ID, text))

@@ -3,27 +3,13 @@ package secrets
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 
 	"github.com/codifystudios/podkit/api/types/secret"
 	"github.com/codifystudios/podkit/internal/query"
 )
-
-func setMap(q url.Values, key string, values map[string]string) error {
-	if len(values) == 0 {
-		return nil
-	}
-	data, err := json.Marshal(values)
-	if err != nil {
-		return fmt.Errorf("encode %s: %w", key, err)
-	}
-	q.Set(key, string(data))
-	return nil
-}
 
 // Create stores value as a secret and returns its ID.
 func (c *Client) Create(ctx context.Context, name string, value []byte, opts secret.CreateOptions) (string, error) {
@@ -34,10 +20,10 @@ func (c *Client) Create(ctx context.Context, name string, value []byte, opts sec
 	q := url.Values{}
 	q.Set("name", name)
 	query.SetString(q, "driver", opts.Driver)
-	if err := setMap(q, "driveropts", opts.DriverOpts); err != nil {
+	if err := query.SetMap(q, "driveropts", opts.DriverOpts); err != nil {
 		return "", err
 	}
-	if err := setMap(q, "labels", opts.Labels); err != nil {
+	if err := query.SetMap(q, "labels", opts.Labels); err != nil {
 		return "", err
 	}
 	if opts.Replace {

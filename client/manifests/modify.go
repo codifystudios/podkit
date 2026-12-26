@@ -7,12 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"mime/multipart"
 	"net/http"
-	"net/textproto"
-	"path"
 
 	"github.com/codifystudios/podkit/api/types/manifest"
+	"github.com/codifystudios/podkit/internal/upload"
 )
 
 type change struct {
@@ -108,16 +106,12 @@ func (c *Client) Annotate(ctx context.Context, name string, digests []string, ov
 
 // AddArtifact uploads files and adds them to a list as one artifact.
 func (c *Client) AddArtifact(ctx context.Context, name string, files []manifest.File, opts manifest.ArtifactOptions) (manifest.Report, error) {
-	if len(files) == 0 {
-		return manifest.Report{}, errors.New("manifest artifact: at least one file is required")
+	parts := make([]upload.File, len(files))
+	for i, f := range files {
+		parts[i] = upload.File(f)
 	}
-	seen := map[string]bool{}
-	for _, f := range files {
-		base := path.Base(f.Name)
-		if f.Name == "" || f.Content == nil || seen[base] {
-			return manifest.Report{}, fmt.Errorf("manifest artifact: file %q needs content and a unique name", f.Name)
-		}
-		seen[base] = true
+	if err := upload.Check(parts); err != nil {
+		return manifest.Report{}, fmt.Errorf("manifest artifact: %w", err)
 	}
 
 	head, err := json.Marshal(artifactChange{
@@ -134,38 +128,7 @@ func (c *Client) AddArtifact(ctx context.Context, name string, files []manifest.
 		return manifest.Report{}, fmt.Errorf("encode manifest artifact: %w", err)
 	}
 
-	body, pipe := io.Pipe()
+	body, contentType := upload.Multipart(head, parts)
 	defer body.Close()
-	form := multipart.NewWriter(pipe)
-	contentType := form.FormDataContentType()
-
-	go func() {
-		pipe.CloseWithError(writeParts(form, head, files))
-	}()
-
 	return c.modify(ctx, name, manifest.RegistryOptions{}, contentType, body)
-}
-
-func writeParts(form *multipart.Writer, head []byte, files []manifest.File) error {
-	header := textproto.MIMEHeader{}
-	header.Set("Content-Type", "application/json")
-	header.Set("Content-Disposition", `form-data; name="options"`)
-	part, err := form.CreatePart(header)
-	if err != nil {
-		return err
-	}
-	if _, err := part.Write(head); err != nil {
-		return err
-	}
-
-	for _, f := range files {
-		part, err := form.CreateFormFile("file", path.Base(f.Name))
-		if err != nil {
-			return err
-		}
-		if _, err := io.Copy(part, f.Content); err != nil {
-			return fmt.Errorf("read %s: %w", f.Name, err)
-		}
-	}
-	return form.Close()
 }

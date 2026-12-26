@@ -32,13 +32,6 @@ func registryRequest(opts manifest.RegistryOptions) (url.Values, http.Header, er
 	q := url.Values{}
 	query.SetOptionalBool(q, "tlsVerify", opts.TLSVerify)
 
-	headers := http.Header{}
-	auth, err := registryauth.Encode(opts.Auth)
-	if err != nil {
-		return nil, nil, err
-	}
-	if auth != "" {
-		headers.Set(registryauth.HeaderName, auth)
-	}
-	return q, headers, nil
+	headers, err := registryauth.Header(opts.Auth)
+	return q, headers, err
 }

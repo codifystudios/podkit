@@ -1,6 +1,8 @@
 package query
 
 import (
+	"encoding/json"
+	"fmt"
 	"net/url"
 	"strconv"
 
@@ -73,5 +75,18 @@ func SetFilters(q url.Values, args filters.Args) error {
 
 	SetString(q, "filters", value)
 
+	return nil
+}
+
+// SetMap sets a map as one JSON object. Empty maps are left out.
+func SetMap(q url.Values, key string, values map[string]string) error {
+	if len(values) == 0 {
+		return nil
+	}
+	data, err := json.Marshal(values)
+	if err != nil {
+		return fmt.Errorf("encode %s: %w", key, err)
+	}
+	q.Set(key, string(data))
 	return nil
 }

@@ -38,7 +38,7 @@ Work is tracked in the [GitHub milestones](https://github.com/codifystudios/podk
 | 8 | Exec, attach and remaining Container API | Completed |
 | 9 | Pod API | Completed |
 | 10 | Secrets and manifests | Completed |
-| 11 | Kube, Quadlets and artifacts | Planned |
+| 11 | Kube, Quadlets and artifacts | Completed |
 | 12 | Remote connectivity and compatibility | Planned |
 | 13 | Compose | Planned |
 | 14 | Stable v1.0 | Planned |
@@ -254,11 +254,11 @@ workflows are tracked under Milestone 7.
 
 ### Additional Native APIs
 
-- [ ] Kubernetes YAML deployment operations where exposed
-- [ ] Kubernetes YAML generation where exposed
-- [ ] Artifact management where exposed
-- [ ] Quadlet operations where exposed
-- [ ] Systemd unit generation where exposed
+- [x] Kubernetes YAML deployment operations where exposed
+- [x] Kubernetes YAML generation where exposed
+- [x] Artifact management where exposed
+- [x] Quadlet operations where exposed
+- [x] Systemd unit generation where exposed
 - [ ] Remaining supported native Libpod endpoints
 
 ## Milestone 8 — Remote Connectivity and Reliability
