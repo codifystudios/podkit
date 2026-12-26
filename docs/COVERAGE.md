@@ -6,7 +6,7 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 
 | Implemented | Open | Excluded | Total |
 | --- | --- | --- | --- |
-| 124 | 9 | 2 | 135 |
+| 133 | 0 | 2 | 135 |
 
 "Implemented" means the client calls the endpoint. It does not imply that every query option is exposed.
 
@@ -81,28 +81,28 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 | Endpoint | Status |
 | --- | --- |
 | `DELETE /libpod/images/{name}` | done |
-| `DELETE /libpod/images/remove` | [#35](https://github.com/codifystudios/podkit/issues/35) |
+| `DELETE /libpod/images/remove` | done |
 | `GET /libpod/images/export` | done |
 | `GET /libpod/images/json` | done |
-| `GET /libpod/images/{name}/changes` | [#34](https://github.com/codifystudios/podkit/issues/34) |
+| `GET /libpod/images/{name}/changes` | done |
 | `GET /libpod/images/{name}/exists` | done |
 | `GET /libpod/images/{name}/get` | done |
 | `GET /libpod/images/{name}/history` | done |
 | `GET /libpod/images/{name}/json` | done |
-| `GET /libpod/images/{name}/resolve` | [#34](https://github.com/codifystudios/podkit/issues/34) |
-| `GET /libpod/images/{name}/tree` | [#34](https://github.com/codifystudios/podkit/issues/34) |
-| `GET /libpod/images/search` | [#34](https://github.com/codifystudios/podkit/issues/34) |
+| `GET /libpod/images/{name}/resolve` | done |
+| `GET /libpod/images/{name}/tree` | done |
+| `GET /libpod/images/search` | done |
 | `POST /libpod/build` | done |
-| `POST /libpod/images/import` | [#35](https://github.com/codifystudios/podkit/issues/35) |
+| `POST /libpod/images/import` | done |
 | `POST /libpod/images/load` | done |
 | `POST /libpod/images/{name}/push` | done |
 | `POST /libpod/images/{name}/tag` | done |
 | `POST /libpod/images/{name}/untag` | done |
 | `POST /libpod/images/prune` | done |
 | `POST /libpod/images/pull` | done |
-| `POST /libpod/images/scp/{name}` | [#36](https://github.com/codifystudios/podkit/issues/36) |
-| `POST /libpod/local/build` | [#36](https://github.com/codifystudios/podkit/issues/36) |
-| `POST /libpod/local/images/load` | [#36](https://github.com/codifystudios/podkit/issues/36) |
+| `POST /libpod/images/scp/{name}` | done |
+| `POST /libpod/local/build` | done |
+| `POST /libpod/local/images/load` | done |
 
 ### Networks
 

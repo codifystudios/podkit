@@ -35,7 +35,7 @@ The long-term goal is comprehensive coverage of the native Libpod API, complemen
 | --- | --- | --- |
 | Core | Connection, ping, transports, API versions, error handling | Available |
 | Containers | Create, list, inspect, exists, lifecycle, update, logs, stats, usage, diff, top, export, healthchecks, attach, archive copy, commit, mount, checkpoint, restore, init, prune | Available |
-| Images | List, inspect, exists, pull, push, build, remove | Partial |
+| Images | List, inspect, exists, search, resolve, pull, push, build, import, load, save, tree, changes, copy between hosts, remove, prune | Available |
 | Registry | Authentication and authenticated image transfers | Available |
 | Pods | Create, list, inspect, lifecycle, stats, top, remove, prune | Available |
 | Networks | Create, list, inspect, exists, update, remove, prune, connect, disconnect | Available |
@@ -242,7 +242,7 @@ Podkit aims to provide comprehensive native Libpod API coverage.
 - [x] Native image pull, push, build, removal, tagging, untagging, save, load, pruning and history
 - [x] Initial live integration tests
 - [ ] Complete container API
-- [ ] Complete image API
+- [x] Complete image API
 - [x] Volume API
 - [x] Network API
 - [x] Pod API

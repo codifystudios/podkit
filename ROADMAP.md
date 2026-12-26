@@ -31,7 +31,7 @@ Work is tracked in the [GitHub milestones](https://github.com/codifystudios/podk
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 3 | Container API, first part | Completed |
-| 4 | Image API | In progress |
+| 4 | Image API | Completed |
 | 5 | Foundation and tooling | Planned |
 | 6 | Network and Volume API | Completed |
 | 7 | System and events | Completed |
@@ -136,24 +136,24 @@ The sections below describe the detailed scope. Their numbering predates the pha
 
 ### Remaining Native Operations
 
-- [ ] Image search
-- [ ] Image import
-- [ ] Image filesystem changes
-- [ ] Image dependency tree
-- [ ] Image name resolution
-- [ ] Batch image removal
-- [ ] Server-side image loading
-- [ ] Server-side build contexts
-- [ ] Image SCP where supported
+- [x] Image search
+- [x] Image import
+- [x] Image filesystem changes
+- [x] Image dependency tree
+- [x] Image name resolution
+- [x] Batch image removal
+- [x] Server-side image loading
+- [x] Server-side build contexts
+- [x] Image SCP where supported
 - [ ] Audit image mounting and unmounting API availability
 
 ### Advanced Coverage
 
-- [ ] Audit native image endpoints and supported API versions
-- [ ] Audit image build option coverage
-- [ ] Audit image pull and push option coverage
+- [x] Audit native image endpoints and supported API versions
+- [x] Audit image build option coverage
+- [x] Audit image pull and push option coverage
 - [ ] Extended image inspection options
-- [ ] Complete image API contract coverage
+- [x] Complete image API contract coverage
 - [ ] Complete image API integration coverage
 
 Manifest lists, OCI image indexes and multi-architecture

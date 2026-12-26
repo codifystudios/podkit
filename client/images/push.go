@@ -39,6 +39,12 @@ func (c *Client) Push(
 	q := url.Values{}
 
 	query.SetString(q, "destination", destination)
+	if opts.All {
+		query.SetBool(q, "all", true)
+	}
+	query.SetString(q, "os", opts.OS)
+	query.SetString(q, "arch", opts.Architecture)
+	query.SetString(q, "variant", opts.Variant)
 	query.SetString(q, "format", string(opts.Format))
 	query.SetString(
 		q,

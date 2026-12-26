@@ -24,16 +24,85 @@ import (
 // Canceling ctx cancels the HTTP request, but may not interrupt a blocking
 // Read call on the supplied reader.
 //
+// buildContext may be nil when opts.Remote is set.
+//
 // The caller must close the returned stream.
 func (c *Client) Build(
 	ctx context.Context,
 	buildContext io.Reader,
 	opts image.BuildOptions,
 ) (*BuildStream, error) {
-	if buildContext == nil {
+	if buildContext == nil && opts.Remote == "" {
 		return nil, errors.New("build context must not be nil")
 	}
 
+	q, headers, err := buildQuery(opts)
+	if err != nil {
+		return nil, err
+	}
+
+	uploads, err := contextQuery(q, opts.Contexts, false)
+	if err != nil {
+		return nil, err
+	}
+
+	if len(uploads) > 0 {
+		body, contentType := multipartBuild(buildContext, uploads)
+		defer body.Close()
+		buildContext = body
+		headers.Set("Content-Type", contentType)
+	}
+
+	return c.build(ctx, "/libpod/build", q, buildContext, headers)
+}
+
+// BuildLocal builds from a directory on the Podman host, without uploading it.
+// All paths are absolute paths on that host.
+//
+// The caller must close the returned stream.
+func (c *Client) BuildLocal(
+	ctx context.Context,
+	contextDir string,
+	opts image.BuildOptions,
+) (*BuildStream, error) {
+	if contextDir == "" {
+		return nil, errors.New("context directory must not be empty")
+	}
+
+	q, headers, err := buildQuery(opts)
+	if err != nil {
+		return nil, err
+	}
+
+	if _, err := contextQuery(q, opts.Contexts, true); err != nil {
+		return nil, err
+	}
+	q.Set("localcontextdir", contextDir)
+	headers.Del("Content-Type")
+
+	return c.build(ctx, "/libpod/local/build", q, nil, headers)
+}
+
+func (c *Client) build(
+	ctx context.Context,
+	path string,
+	q url.Values,
+	body io.Reader,
+	headers http.Header,
+) (*BuildStream, error) {
+	resp, err := c.backend.DoRequest(ctx, http.MethodPost, path, q, body, headers, true)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := c.backend.CheckResponse(resp); err != nil {
+		return nil, err
+	}
+
+	return newBuildStream(resp.Body), nil
+}
+
+func buildQuery(opts image.BuildOptions) (url.Values, http.Header, error) {
 	q := url.Values{}
 
 	query.SetString(q, "dockerfile", opts.Containerfile)
@@ -61,7 +130,7 @@ func (c *Client) Build(
 	if len(opts.BuildArgs) > 0 {
 		data, err := json.Marshal(opts.BuildArgs)
 		if err != nil {
-			return nil, fmt.Errorf("encode build arguments: %w", err)
+			return nil, nil, fmt.Errorf("encode build arguments: %w", err)
 		}
 
 		query.SetString(q, "buildargs", string(data))
@@ -70,7 +139,7 @@ func (c *Client) Build(
 	if len(opts.Labels) > 0 {
 		data, err := json.Marshal(opts.Labels)
 		if err != nil {
-			return nil, fmt.Errorf("encode build labels: %w", err)
+			return nil, nil, fmt.Errorf("encode build labels: %w", err)
 		}
 
 		query.SetString(q, "labels", string(data))
@@ -82,31 +151,19 @@ func (c *Client) Build(
 
 	auth, err := registryauth.EncodeConfigs(opts.AuthConfigs)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	if auth != "" {
 		headers.Set(registryauth.ConfigHeaderName, auth)
 	}
 
-	resp, err := c.backend.DoRequest(
-		ctx,
-		http.MethodPost,
-		"/libpod/build",
-		q,
-		buildContext,
-		headers,
-		true,
-	)
-	if err != nil {
-		return nil, err
+	query.SetString(q, "remote", opts.Remote)
+	if err := settingsQuery(q, opts.BuildSettings); err != nil {
+		return nil, nil, err
 	}
 
-	if err := c.backend.CheckResponse(resp); err != nil {
-		return nil, err
-	}
-
-	return newBuildStream(resp.Body), nil
+	return q, headers, nil
 }
 
 // ErrIncompleteBuild indicates that a build stream ended without a final image ID.

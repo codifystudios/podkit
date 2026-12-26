@@ -60,4 +60,12 @@ type BuildOptions struct {
 
 	// Quiet suppresses build progress output.
 	Quiet *bool
+
+	// Remote is a URL the server builds from instead of an uploaded context.
+	Remote string
+
+	// Contexts are additional named build contexts.
+	Contexts map[string]BuildContext
+
+	BuildSettings
 }

@@ -58,4 +58,12 @@ type PushOptions struct {
 	// RetryDelay specifies the delay between retry attempts.
 	// Zero preserves the server default.
 	RetryDelay time.Duration
+
+	// All pushes every image of a manifest list.
+	All bool
+
+	// OS, Architecture and Variant select one image of a manifest list.
+	OS           string
+	Architecture string
+	Variant      string
 }

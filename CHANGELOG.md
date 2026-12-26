@@ -19,6 +19,8 @@
 
 ### Added
 
+- Image search, resolve, tree, changes, import, batch removal, `Scp`, `BuildLocal` and `LoadLocal`.
+- All remaining build options including additional build contexts, and `All`, `OS`, `Architecture` and `Variant` for push.
 - Network API: `cli.Networks()`.
 - Volume API: `cli.Volumes()`.
 - System API: `cli.System()` with events, info, version and maintenance.
