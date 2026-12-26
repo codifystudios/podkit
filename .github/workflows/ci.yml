@@ -63,11 +63,19 @@ jobs:
       - name: Coverage
         run: go tool cover -func=coverage.out
 
+      - name: Compose module
+        working-directory: compose
+        run: |
+          go mod verify
+          go build ./...
+          go vet ./...
+          go test -race -coverpkg=./... -coverprofile=coverage.out ./...
+
       - name: Upload coverage
         uses: codecov/codecov-action@v7
         with:
           use_oidc: true
-          files: coverage.out
+          files: coverage.out,compose/coverage.out
           disable_search: true
           fail_ci_if_error: false
 

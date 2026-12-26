@@ -7,6 +7,10 @@
 - The module path is now `github.com/codifystudios/podkit`.
 - The duplicated flat methods on `Client` were removed. Use `cli.Containers()` and `cli.Images()`.
 
+### Added
+
+- Compose module `github.com/codifystudios/podkit/compose` with a loader for Compose files.
+
 ### Changed
 
 - The default API version is 6.2.0 instead of 5.0.0.
