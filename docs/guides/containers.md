@@ -63,3 +63,52 @@ _, err = stdcopy.StdCopy(os.Stdout, os.Stderr, logs)
 ```
 
 Cancel the context to stop following.
+
+## Resource usage
+
+```go
+stats, err := cli.ContainerStats(ctx, container.StatsOptions{Containers: []string{"web"}})
+if err != nil {
+	return err
+}
+defer stats.Close()
+
+report, err := stats.Next()
+if err != nil {
+	return err
+}
+for _, s := range report.Stats {
+	fmt.Println(s.Name, s.CPU, s.MemUsage)
+}
+```
+
+With `Stream` set, `Next` returns a new report per interval until the context is
+canceled. `ContainerTop` lists the processes of a container.
+
+## Copy files
+
+Files move as tar archives:
+
+```go
+archive, err := cli.ContainerCopyFrom(ctx, "web", "/etc/nginx")
+if err != nil {
+	return err
+}
+defer archive.Close()
+
+err = cli.ContainerCopyTo(ctx, "other", "/etc", archive, container.CopyOptions{})
+```
+
+## More
+
+| Method | Effect |
+| --- | --- |
+| `ContainerRestart`, `ContainerKill`, `ContainerPause`, `ContainerUnpause` | Control the process |
+| `ContainerWait` | Block until a state is reached, returns the exit code |
+| `ContainerUpdate` | Change resource limits and the restart policy |
+| `ContainerHealthCheck` | Run the health check now |
+| `ContainerAttach` | Connect to the input and output of the main process |
+| `ContainerCommit` | Create an image from a container |
+| `ContainerExport`, `ContainerDiff` | The file system, or its changes |
+| `ContainerCheckpoint`, `ContainerRestore` | Freeze and resume with CRIU |
+| `ContainerPrune` | Remove stopped containers, needs `Confirm` |

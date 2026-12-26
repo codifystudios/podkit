@@ -77,3 +77,50 @@ for _, img := range list {
 
 _, err = cli.ImageRemove(ctx, "localhost/app:1", image.RemoveOptions{})
 ```
+
+## Tag and push
+
+```go
+err := cli.ImageTag(ctx, "localhost/app:1", image.TagOptions{
+	Repository: "registry.example.org/team/app",
+	Tag:        "1",
+})
+if err != nil {
+	return err
+}
+
+push, err := cli.ImagePush(ctx, "registry.example.org/team/app:1", "", image.PushOptions{
+	Auth: &registry.AuthConfig{Username: "me", Password: token},
+})
+if err != nil {
+	return err
+}
+defer push.Close()
+
+for {
+	_, err := push.Next()
+	if errors.Is(err, io.EOF) {
+		break
+	}
+	if err != nil {
+		return err
+	}
+}
+```
+
+## Save and load
+
+```go
+archive, err := cli.ImageSave(ctx, "localhost/app:1", image.SaveOptions{})
+if err != nil {
+	return err
+}
+defer archive.Close()
+
+_, err = cli.ImageLoad(ctx, archive)
+```
+
+`ImageLoadLocal` loads a file that is already on the Podman host, `ImageImport`
+creates an image from a file system archive, `ImageScp` copies an image to
+another host, `ImageSearch` queries registries and `ImagePrune` removes unused
+images, which needs `Confirm`.

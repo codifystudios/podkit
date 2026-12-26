@@ -97,6 +97,9 @@ Access to the Podman socket is privileged access to its containers. See the
 | [Images](docs/guides/images.md) | Pull, build and remove |
 | [Networks](docs/guides/networks.md) · [Volumes](docs/guides/volumes.md) · [Secrets](docs/guides/secrets.md) | Resources of containers |
 | [Pods](docs/guides/pods.md) | Containers that belong together |
+| [Manifest lists](docs/guides/manifests.md) · [Artifacts](docs/guides/artifacts.md) | Registry content |
+| [Kubernetes YAML](docs/guides/kubernetes.md) · [Quadlets](docs/guides/quadlets.md) | Pods from YAML and systemd units |
+| [System](docs/guides/system.md) | Information and clean up |
 | [Exec](docs/guides/exec.md) · [Events](docs/guides/events.md) · [Errors](docs/guides/errors.md) | Running systems |
 | [Compose](docs/COMPOSE.md) | Usage, behaviour and supported keys |
 | [Compatibility](docs/COMPATIBILITY.md) | Podman versions |
