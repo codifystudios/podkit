@@ -34,6 +34,8 @@
 
 ### Changed
 
+- CI lints both modules and checks them for vulnerabilities.
+
 - The minimum Go version is 1.26.
 - The default API version is 6.2.0 instead of 5.0.0.
 - All tests moved to `tests/`.
