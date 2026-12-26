@@ -39,7 +39,8 @@ func WithVersion(value string) Option {
 	}
 }
 
-// WithAPIVersionNegotiation enables automatic API negotiation.
+// WithAPIVersionNegotiation lowers the API version to the one of an older
+// server before the first request.
 func WithAPIVersionNegotiation() Option {
 	return func(c *Client) error {
 		c.negotiate = true

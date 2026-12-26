@@ -22,7 +22,7 @@ Only the current release and the [long-term support releases](https://github.com
 
 Older servers answer a missing endpoint with a not found error.
 
-Requests use API version 6.2.0 unless `WithVersion` or `WithAPIVersionNegotiation` is set; Podman 5.8 accepts it as well.
+Requests use API version 6.2.0, which Podman 5.8 accepts as well. `WithVersion` sets another one. `WithAPIVersionNegotiation` lowers it to the version of an older server and never raises it.
 
 Not covered by the version tests: SSH, checkpoint and restore, pruning all pods, `Images().Scp` and `Kube().Apply`. SSH was tested against Podman 6.2.1.
 

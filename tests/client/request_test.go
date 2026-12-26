@@ -25,7 +25,7 @@ func TestBuildURL(t *testing.T) {
 	}{
 		{
 			name: "versioned endpoint",
-			call: func(c *client.Client) { _, _ = c.Containers().Inspect(ctx, "test") },
+			call: func(c *client.Client) { _, _ = c.Containers().Inspect(ctx, "test", container.InspectOptions{}) },
 			want: "http://localhost:8080/v5.0.0/libpod/containers/test/json",
 		},
 		{
@@ -174,9 +174,9 @@ func TestRequestAutomaticNegotiation(t *testing.T) {
 		switch r.URL.Path {
 		case "/_ping":
 			pings.Add(1)
-			w.Header().Set("Libpod-API-Version", "6.2.1")
+			w.Header().Set("Libpod-API-Version", "5.8.1")
 
-		case "/v6.2.1/libpod/containers/json":
+		case "/v5.8.1/libpod/containers/json":
 			w.Write([]byte("[]"))
 
 		default:
@@ -195,7 +195,7 @@ func TestRequestAutomaticNegotiation(t *testing.T) {
 		t.Errorf("ping count = %d, want 1", got)
 	}
 
-	if got := cli.ClientVersion(); got != "6.2.1" {
+	if got := cli.ClientVersion(); got != "5.8.1" {
 		t.Errorf("unexpected version: %q", got)
 	}
 }
