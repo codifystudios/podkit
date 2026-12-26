@@ -39,12 +39,14 @@ func (c *Client) Import(ctx context.Context, archive io.Reader, opts image.Impor
 		return "", err
 	}
 
-	var report struct{ Id string }
+	var report struct {
+		ID string `json:"Id"`
+	}
 	if err := c.backend.DecodeResponse(resp, &report); err != nil {
 		return "", err
 	}
 	// Match the bare IDs of the other methods.
-	return strings.TrimPrefix(report.Id, "sha256:"), nil
+	return strings.TrimPrefix(report.ID, "sha256:"), nil
 }
 
 // LoadLocal loads an archive that is on the Podman host.
@@ -81,9 +83,11 @@ func (c *Client) Scp(ctx context.Context, source string, opts image.ScpOptions) 
 		return "", err
 	}
 
-	var report struct{ Id string }
+	var report struct {
+		ID string `json:"Id"`
+	}
 	if err := c.backend.DecodeResponse(resp, &report); err != nil {
 		return "", err
 	}
-	return report.Id, nil
+	return report.ID, nil
 }

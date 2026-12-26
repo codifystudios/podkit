@@ -1,3 +1,4 @@
+// Package transport builds the HTTP transport of an endpoint.
 package transport
 
 import (

@@ -1,3 +1,4 @@
+// Package apiclient is what the API families use of the client.
 package apiclient
 
 import (

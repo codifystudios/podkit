@@ -96,8 +96,8 @@ func start(args []string) (*conn, error) {
 	}
 	out, stdout, err := os.Pipe()
 	if err != nil {
-		stdin.Close()
-		in.Close()
+		_ = stdin.Close()
+		_ = in.Close()
 		return nil, err
 	}
 
@@ -106,11 +106,12 @@ func start(args []string) (*conn, error) {
 	c.cmd.WaitDelay = grace
 
 	err = c.cmd.Start()
-	stdin.Close()
-	stdout.Close()
+	// The child has its own copies.
+	_ = stdin.Close()
+	_ = stdout.Close()
 	if err != nil {
-		in.Close()
-		out.Close()
+		_ = in.Close()
+		_ = out.Close()
 		return nil, fmt.Errorf("start ssh: %w", err)
 	}
 

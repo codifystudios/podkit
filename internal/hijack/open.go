@@ -1,3 +1,4 @@
+// Package hijack upgrades a request to a two-way stream.
 package hijack
 
 import (

@@ -1,3 +1,4 @@
+// Package registryauth encodes registry credentials into headers.
 package registryauth
 
 import (

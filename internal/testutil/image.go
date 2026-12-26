@@ -1,3 +1,4 @@
+// Package testutil holds assertions shared by the tests.
 package testutil
 
 import (

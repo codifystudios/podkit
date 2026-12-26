@@ -45,8 +45,7 @@ func (e *Engine) Logs(ctx context.Context, project string, opts LogsOptions, out
 	for n, i := range found {
 		copyLog := func() {
 			writer := &prefixed{lock: &lock, out: out, prefix: i.name + " | "}
-			errs[n] = e.log(ctx, i.ID, opts, writer)
-			writer.flush()
+			errs[n] = errors.Join(e.log(ctx, i.ID, opts, writer), writer.flush())
 		}
 		// Following needs all streams at once, otherwise they stay in order.
 		if opts.Follow {
@@ -110,11 +109,14 @@ func (p *prefixed) line(text []byte) error {
 	return err
 }
 
-func (p *prefixed) flush() {
-	if len(p.partial) > 0 {
-		p.line(append(p.partial, '\n'))
-		p.partial = nil
+// flush writes a last line that has no end.
+func (p *prefixed) flush() error {
+	if len(p.partial) == 0 {
+		return nil
 	}
+	rest := append(p.partial, '\n')
+	p.partial = nil
+	return p.line(rest)
 }
 
 // IO connects a process to the caller. Nil streams are not attached.
@@ -128,8 +130,9 @@ type IO struct {
 func (s IO) copy(conn *hijack.Conn, tty bool) error {
 	if s.Stdin != nil {
 		go func() {
-			io.Copy(conn, s.Stdin)
-			conn.CloseWrite()
+			// The process may end before reading all of its input.
+			_, _ = io.Copy(conn, s.Stdin)
+			_ = conn.CloseWrite()
 		}()
 	}
 	stdout, stderr := s.Stdout, s.Stderr

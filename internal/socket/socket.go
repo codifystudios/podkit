@@ -1,3 +1,4 @@
+// Package socket finds the local Podman socket.
 package socket
 
 import (

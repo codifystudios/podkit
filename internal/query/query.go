@@ -1,3 +1,4 @@
+// Package query builds URL query parameters.
 package query
 
 import (

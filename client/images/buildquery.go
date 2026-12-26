@@ -146,7 +146,7 @@ func contextQuery(q url.Values, contexts map[string]image.BuildContext, local bo
 			q.Add("additionalbuildcontexts", name+"=url:"+c.URL)
 		case c.Path != "":
 			if !local {
-				return nil, errors.New("Path contexts need BuildLocal; upload an Archive instead")
+				return nil, errors.New("path contexts need BuildLocal; upload an Archive instead")
 			}
 			q.Add("additionalbuildcontexts", name+"=localpath:"+c.Path)
 		default:

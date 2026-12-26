@@ -279,7 +279,7 @@ func (e *Engine) Push(ctx context.Context, p *types.Project, opts PushOptions) (
 			return report, fmt.Errorf("push %s: %w", s.Image, err)
 		}
 		err = drain(stream.Next, func(r image.PushReport) string { return r.Stream }, opts.Output)
-		stream.Close()
+		_ = stream.Close()
 		if err != nil {
 			return report, fmt.Errorf("push %s: %w", s.Image, err)
 		}

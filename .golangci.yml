@@ -1,0 +1,32 @@
+version: "2"
+
+run:
+  build-tags:
+    - integration
+    - matrix
+
+linters:
+  settings:
+    staticcheck:
+      checks:
+        - all
+        # Suggestions on style, not findings.
+        - -QF*
+  exclusions:
+    rules:
+      # A test fails on the result, not on a lost cleanup error.
+      - path: (^|/)tests/
+        linters:
+          - errcheck
+      # Nothing is lost if closing a response or a reader fails.
+      - linters:
+          - errcheck
+        source: (^\s*defer (.*\.Close|os\.Remove)\(|Body\.Close\(\)$)
+      # Unused, to be removed.
+      - path: ^client/path\.go$
+        linters:
+          - unused
+      - path: ^examples/
+        linters:
+          - errcheck
+        source: fmt\.Fprint
