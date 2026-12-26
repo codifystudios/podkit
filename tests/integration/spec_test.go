@@ -20,7 +20,7 @@ func TestContainerSettings(t *testing.T) {
 	shm := int64(32 << 20)
 	id := newCtr(ctx, t, cli, container.CreateSpec{
 		Command: []string{"sh", "-c", "grep podkit-host /etc/hosts; cat /etc/resolv.conf; ulimit -n; " +
-			"cat /proc/sys/net/ipv4/ip_unprivileged_port_start; echo $$; umask; id -G; df /dev/shm | tail -1; ls /dev/x"},
+			"cat /proc/sys/net/ipv4/ip_unprivileged_port_start; echo $$; umask; id -G; df /dev/shm | tail -1; ls /dev/fuse"},
 		Init:        &yes,
 		StopSignal:  &signal,
 		Umask:       "0027",
@@ -32,10 +32,11 @@ func TestContainerSettings(t *testing.T) {
 		DNSSearch:   []string{"podkit.test"},
 		Sysctl:      map[string]string{"net.ipv4.ip_unprivileged_port_start": "80"},
 		Rlimits:     []container.Rlimit{{Type: "nofile", Soft: 321, Hard: 321}},
-		Devices:     []container.Device{{Path: "/dev/null:/dev/x:rw"}},
+		Devices:     []container.Device{{Path: "/dev/fuse"}},
 		Log:         &container.LogSpec{Driver: "k8s-file", Size: 1 << 20},
 		Expose:      map[uint16]string{8080: "tcp"},
 		NetNS:       &container.Namespace{Mode: "bridge"},
+		IpcNS:       &container.Namespace{Mode: "private"},
 	})
 
 	info, err := cli.Containers().Inspect(ctx, id)
@@ -58,7 +59,7 @@ func TestContainerSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 	words := strings.Fields(out.String())
-	for _, want := range []string{"podkit-host", "10.9.8.7", "podkit.test", "321", "80", "0027", "1234", "32768", "/dev/x"} {
+	for _, want := range []string{"podkit-host", "10.9.8.7", "podkit.test", "321", "80", "0027", "1234", "32768", "/dev/fuse"} {
 		if !slices.Contains(words, want) {
 			t.Errorf("output lacks %q:\n%s", want, out.String())
 		}
