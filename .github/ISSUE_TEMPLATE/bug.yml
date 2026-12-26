@@ -1,0 +1,35 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happens
+      description: Include the error message. Leave out credentials.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: How to reproduce
+      description: The smallest program or Compose file that shows it.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Podkit version
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Podman version
+      description: Of the service, rootful or rootless
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Go version and operating system

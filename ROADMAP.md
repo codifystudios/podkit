@@ -17,13 +17,15 @@ Issues and progress are tracked in the
 | Workflows | `pkg/workflow`; dependencies, health, recreation and cleanup are part of Compose |
 | Quality | Tests against Podman 5.8 and 6.2, rootful and rootless, coverage, lint and vulnerability checks |
 
-## Before v0.1.0
+## Before v0.0.1
 
-- [ ] Review of the public API ([#76](https://github.com/codifystudios/podkit/issues/76))
-- [ ] Documentation split into guides
+- [x] Review of the public API ([#76](https://github.com/codifystudios/podkit/issues/76))
+- [x] Documentation split into guides
 - [ ] Tag and release notes ([#42](https://github.com/codifystudios/podkit/issues/42))
 
-## Before Tidefly moves to Podkit
+## Before v0.1.0
+
+Tidefly starts with v0.0.1, so that these are tested against a real application.
 
 - [ ] Streaming cancellation and long running streams
 - [ ] Reconnecting event streams

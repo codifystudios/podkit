@@ -53,13 +53,13 @@ import (
  "log"
  "os"
 
+ "github.com/codifystudios/podkit"
  "github.com/codifystudios/podkit/api/types/container"
- "github.com/codifystudios/podkit/client"
  "github.com/codifystudios/podkit/pkg/workflow"
 )
 
 func main() {
- cli, err := client.New(client.FromEnv)
+ cli, err := podkit.New(podkit.FromEnv)
  if err != nil {
   log.Fatal(err)
  }
@@ -75,6 +75,9 @@ func main() {
 }
 ```
 
+Every action is a method of the client, such as `cli.ContainerStart`,
+`cli.ImagePull` or `cli.PodStop`.
+
 Compose is a module of its own:
 
 ```bash
@@ -88,8 +91,15 @@ Access to the Podman socket is privileged access to its containers. See the
 
 | Guide | Content |
 | --- | --- |
+| [Getting started](docs/guides/getting-started.md) | First program |
+| [Connections](docs/guides/connections.md) | Sockets, SSH and TLS |
+| [Containers](docs/guides/containers.md) | Create, run, logs and remove |
+| [Images](docs/guides/images.md) | Pull, build and remove |
+| [Networks](docs/guides/networks.md) · [Volumes](docs/guides/volumes.md) · [Secrets](docs/guides/secrets.md) | Resources of containers |
+| [Pods](docs/guides/pods.md) | Containers that belong together |
+| [Exec](docs/guides/exec.md) · [Events](docs/guides/events.md) · [Errors](docs/guides/errors.md) | Running systems |
 | [Compose](docs/COMPOSE.md) | Usage, behaviour and supported keys |
-| [Compatibility](docs/COMPATIBILITY.md) | Podman versions, SSH and TLS |
+| [Compatibility](docs/COMPATIBILITY.md) | Podman versions |
 | [API coverage](docs/COVERAGE.md) | Every endpoint and its method |
 | [Examples](examples/) | Runnable programs |
 | [Releasing](docs/RELEASING.md) | How a version is published |
@@ -106,11 +116,11 @@ go test ./...
 
 | Directory | Content |
 | --- | --- |
-| `client/` | One package per API family |
+| `client/` | The client, one file per API family |
 | `api/types/` | Request and response types |
 | `pkg/` | Stream helpers and workflows |
 | `compose/` | Compose loader and engine |
-| `internal/` | Transport, sockets and SSH |
+| `internal/` | Requests of each API, sockets and SSH |
 | `tests/` | All core tests, mirroring the sources |
 
 Tests against a real Podman:

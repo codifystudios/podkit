@@ -10,11 +10,11 @@ tests. Fork the repository, work on a branch and open a pull request.
 
 | Directory | Content |
 | --- | --- |
-| `client/` | One package per API family |
+| `client/` | The client, one file per API family |
 | `api/types/` | Request and response types |
 | `pkg/` | Stream helpers and workflows |
 | `compose/` | Compose loader and engine, a module of its own |
-| `internal/` | Transport, sockets and SSH |
+| `internal/` | Requests of each API, sockets and SSH |
 | `tests/` | All core tests, mirroring the sources |
 
 ## Checks
