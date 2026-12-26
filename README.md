@@ -28,6 +28,7 @@ The long-term goal is comprehensive coverage of the native Libpod API, complemen
 - Streaming response processing
 - Multiplexed stream decoding
 - Registry authentication
+- Helpers for common tasks in `pkg/workflow`
 - No external Go module dependencies
 
 ## API Coverage

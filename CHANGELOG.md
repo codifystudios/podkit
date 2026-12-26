@@ -9,6 +9,8 @@
 
 ### Added
 
+- `pkg/workflow` with helpers that pull, start and run containers in one call.
+
 - Compose module `github.com/codifystudios/podkit/compose` with a loader for Compose files and an engine for `up` and `down`.
 
 ### Fixed
