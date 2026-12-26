@@ -19,6 +19,7 @@
 
 ### Added
 
+- `container.CreateSpec` covers all settings of the server: devices, DNS, namespaces, rlimits, logging, security options and more.
 - The integration tests are Go tests, run against a rootless and rootful Podman in CI, and a test keeps `docs/COVERAGE.md` in step with the client.
 - Image search, resolve, tree, changes, import, batch removal, `Scp`, `BuildLocal` and `LoadLocal`.
 - All remaining build options including additional build contexts, and `All`, `OS`, `Architecture` and `Variant` for push.

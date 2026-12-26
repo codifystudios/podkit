@@ -1,0 +1,66 @@
+//go:build integration
+
+package integration_test
+
+import (
+	"io"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/codifystudios/podkit/api/types/container"
+	"github.com/codifystudios/podkit/pkg/stdcopy"
+)
+
+func TestContainerSettings(t *testing.T) {
+	ctx, cli := newClient(t)
+	needBusybox(ctx, t, cli)
+
+	yes, signal, score := true, 10, 500
+	shm := int64(32 << 20)
+	id := newCtr(ctx, t, cli, container.CreateSpec{
+		Command: []string{"sh", "-c", "grep podkit-host /etc/hosts; cat /etc/resolv.conf; ulimit -n; " +
+			"cat /proc/sys/net/ipv4/ip_unprivileged_port_start; echo $$; umask; id -G; df /dev/shm | tail -1; ls /dev/x"},
+		Init:        &yes,
+		StopSignal:  &signal,
+		Umask:       "0027",
+		ShmSize:     &shm,
+		OOMScoreAdj: &score,
+		Groups:      []string{"1234"},
+		HostAdd:     []string{"podkit-host:10.1.2.3"},
+		DNSServers:  []string{"10.9.8.7"},
+		DNSSearch:   []string{"podkit.test"},
+		Sysctl:      map[string]string{"net.ipv4.ip_unprivileged_port_start": "80"},
+		Rlimits:     []container.Rlimit{{Type: "nofile", Soft: 321, Hard: 321}},
+		Devices:     []container.Device{{Path: "/dev/null:/dev/x:rw"}},
+		Log:         &container.LogSpec{Driver: "k8s-file", Size: 1 << 20},
+		Expose:      map[uint16]string{8080: "tcp"},
+		NetNS:       &container.Namespace{Mode: "bridge"},
+	})
+
+	info, err := cli.Containers().Inspect(ctx, id)
+	if err != nil || info.HostConfig.OOMScoreAdj != 500 || info.HostConfig.ShmSize != shm {
+		t.Errorf("inspect = %+v, %v", info.HostConfig, err)
+	}
+	if err := cli.Containers().Start(ctx, id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := cli.Containers().Wait(ctx, id, container.WaitOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	logs, err := cli.Containers().Logs(ctx, id, container.LogsOptions{Stdout: true, Stderr: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer logs.Close()
+	var out strings.Builder
+	if _, err := stdcopy.StdCopy(&out, io.Discard, logs); err != nil {
+		t.Fatal(err)
+	}
+	words := strings.Fields(out.String())
+	for _, want := range []string{"podkit-host", "10.9.8.7", "podkit.test", "321", "80", "0027", "1234", "32768", "/dev/x"} {
+		if !slices.Contains(words, want) {
+			t.Errorf("output lacks %q:\n%s", want, out.String())
+		}
+	}
+}

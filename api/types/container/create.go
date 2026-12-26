@@ -35,6 +35,127 @@ type CreateSpec struct {
 	Volumes        []NamedVolume             `json:"volumes,omitempty"`
 	ResourceLimits *ResourceLimits           `json:"resource_limits,omitempty"`
 	HealthConfig   *HealthCheckSpec          `json:"healthconfig,omitempty"`
+
+	// Process.
+	Init       *bool  `json:"init,omitempty"`
+	InitPath   string `json:"init_path,omitempty"`
+	StopSignal *int   `json:"stop_signal,omitempty"`
+	// Timeout stops the container after this many seconds.
+	Timeout     uint              `json:"timeout,omitempty"`
+	EnvHost     *bool             `json:"env_host,omitempty"`
+	HTTPProxy   *bool             `json:"httpproxy,omitempty"`
+	EnvMerge    []string          `json:"envmerge,omitempty"`
+	UnsetEnv    []string          `json:"unsetenv,omitempty"`
+	UnsetEnvAll *bool             `json:"unsetenvall,omitempty"`
+	Sysctl      map[string]string `json:"sysctl,omitempty"`
+	Timezone    string            `json:"timezone,omitempty"`
+	Personality *Personality      `json:"personality,omitempty"`
+	Umask       string            `json:"umask,omitempty"`
+
+	// Lifecycle.
+	// Remove deletes the container when it exits.
+	Remove      *bool `json:"remove,omitempty"`
+	RemoveImage *bool `json:"removeImage,omitempty"`
+	// Systemd is "true", "false" or "always".
+	Systemd              string   `json:"systemd,omitempty"`
+	SdNotifyMode         string   `json:"sdnotifyMode,omitempty"`
+	OCIRuntime           string   `json:"oci_runtime,omitempty"`
+	ConmonPidFile        string   `json:"conmon_pid_file,omitempty"`
+	DependencyContainers []string `json:"dependencyContainers,omitempty"`
+	InitContainerType    string   `json:"init_container_type,omitempty"`
+	CreateCommand        []string `json:"containerCreateCommand,omitempty"`
+
+	// Image and storage.
+	RawImageName      string            `json:"raw_image_name,omitempty"`
+	ImageOS           string            `json:"image_os,omitempty"`
+	ImageArch         string            `json:"image_arch,omitempty"`
+	ImageVariant      string            `json:"image_variant,omitempty"`
+	ImageVolumeMode   string            `json:"image_volume_mode,omitempty"`
+	RootfsOverlay     *bool             `json:"rootfs_overlay,omitempty"`
+	RootfsMapping     *string           `json:"rootfs_mapping,omitempty"`
+	RootfsPropagation string            `json:"rootfs_propagation,omitempty"`
+	VolumesFrom       []string          `json:"volumes_from,omitempty"`
+	OverlayVolumes    []OverlayVolume   `json:"overlay_volumes,omitempty"`
+	ImageVolumes      []ImageVolume     `json:"image_volumes,omitempty"`
+	ArtifactVolumes   []ArtifactVolume  `json:"artifact_volumes,omitempty"`
+	StorageOpts       map[string]string `json:"storage_opts,omitempty"`
+	ShmSize           *int64            `json:"shm_size,omitempty"`
+	ShmSizeSystemd    *int64            `json:"shm_size_systemd,omitempty"`
+	CreateWorkingDir  *bool             `json:"create_working_dir,omitempty"`
+	Volatile          *bool             `json:"volatile,omitempty"`
+	ChrootDirs        []string          `json:"chroot_directories,omitempty"`
+
+	// Devices.
+	Devices     []Device     `json:"devices,omitempty"`
+	DeviceRules []DeviceRule `json:"device_cgroup_rule,omitempty"`
+	DevicesFrom []string     `json:"devices_from,omitempty"`
+	HostDevices []Device     `json:"host_device_list,omitempty"`
+	GPUs        []string     `json:"gpus,omitempty"`
+
+	// Security.
+	Groups             []string `json:"groups,omitempty"`
+	HostUsers          []string `json:"hostusers,omitempty"`
+	SelinuxOpts        []string `json:"selinux_opts,omitempty"`
+	ApparmorProfile    string   `json:"apparmor_profile,omitempty"`
+	SeccompPolicy      string   `json:"seccomp_policy,omitempty"`
+	SeccompProfilePath string   `json:"seccomp_profile_path,omitempty"`
+	// SeccompProfile is the JSON of a profile.
+	SeccompProfile  string      `json:"seccomp_profile,omitempty"`
+	NoNewPrivileges *bool       `json:"no_new_privileges,omitempty"`
+	IDMappings      *IDMappings `json:"idmappings,omitempty"`
+	ReadWriteTmpfs  *bool       `json:"read_write_tmpfs,omitempty"`
+	LabelNested     *bool       `json:"label_nested,omitempty"`
+	ProcOpts        []string    `json:"procfs_opts,omitempty"`
+	Mask            []string    `json:"mask,omitempty"`
+	Unmask          []string    `json:"unmask,omitempty"`
+	ManagePassword  *bool       `json:"manage_password,omitempty"`
+	PasswdEntry     string      `json:"passwd_entry,omitempty"`
+	GroupEntry      string      `json:"group_entry,omitempty"`
+
+	// Namespaces and cgroups.
+	PidNS        *Namespace `json:"pidns,omitempty"`
+	IpcNS        *Namespace `json:"ipcns,omitempty"`
+	UtsNS        *Namespace `json:"utsns,omitempty"`
+	UserNS       *Namespace `json:"userns,omitempty"`
+	CgroupNS     *Namespace `json:"cgroupns,omitempty"`
+	CgroupsMode  string     `json:"cgroups_mode,omitempty"`
+	CgroupParent string     `json:"cgroup_parent,omitempty"`
+
+	// Network.
+	// Expose maps container ports to protocols such as "tcp,udp".
+	Expose              map[uint16]string   `json:"expose,omitempty"`
+	PublishExposedPorts *bool               `json:"publish_image_ports,omitempty"`
+	NetworkOrder        []string            `json:"networkOrder,omitempty"`
+	NetworkOptions      map[string][]string `json:"network_options,omitempty"`
+	DNSServers          []string            `json:"dns_server,omitempty"`
+	DNSSearch           []string            `json:"dns_search,omitempty"`
+	DNSOptions          []string            `json:"dns_option,omitempty"`
+	// HostAdd holds entries such as "name:address".
+	HostAdd            []string `json:"hostadd,omitempty"`
+	BaseHostsFile      string   `json:"base_hosts_file,omitempty"`
+	UseImageResolvConf *bool    `json:"use_image_resolve_conf,omitempty"`
+	UseImageHostname   *bool    `json:"use_image_hostname,omitempty"`
+	UseImageHosts      *bool    `json:"use_image_hosts,omitempty"`
+
+	// Resources.
+	Rlimits     []Rlimit  `json:"r_limits,omitempty"`
+	OOMScoreAdj *int      `json:"oom_score_adj,omitempty"`
+	IntelRdt    *IntelRdt `json:"intelRdt,omitempty"`
+	// Unified sets cgroup v2 files.
+	Unified           map[string]string         `json:"unified,omitempty"`
+	WeightDevice      map[string]DeviceWeight   `json:"weightDevice,omitempty"`
+	ThrottleReadBps   map[string]DeviceThrottle `json:"throttleReadBpsDevice,omitempty"`
+	ThrottleWriteBps  map[string]DeviceThrottle `json:"throttleWriteBpsDevice,omitempty"`
+	ThrottleReadIOPS  map[string]DeviceThrottle `json:"throttleReadIOPSDevice,omitempty"`
+	ThrottleWriteIOPS map[string]DeviceThrottle `json:"throttleWriteIOPSDevice,omitempty"`
+
+	// Logging and health.
+	Log                  *LogSpec            `json:"log_configuration,omitempty"`
+	HealthOnFailure      HealthAction        `json:"health_check_on_failure_action,omitempty"`
+	StartupHealthConfig  *StartupHealthCheck `json:"startupHealthConfig,omitempty"`
+	HealthLogDestination string              `json:"healthLogDestination,omitempty"`
+	HealthMaxLogCount    *uint               `json:"healthMaxLogCount,omitempty"`
+	HealthMaxLogSize     *uint               `json:"healthMaxLogSize,omitempty"`
 }
 
 // CreateResponse contains the result of a container creation request.
@@ -103,4 +224,6 @@ type HealthCheckSpec struct {
 	Timeout     int64    `json:"Timeout,omitempty"`
 	StartPeriod int64    `json:"StartPeriod,omitempty"`
 	Retries     int      `json:"Retries,omitempty"`
+	// StartInterval applies during the start period.
+	StartInterval int64 `json:"StartInterval,omitempty"`
 }
