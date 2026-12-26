@@ -1,51 +1,32 @@
 # Security Policy
 
-## Supported Versions
+## Supported versions
 
-Podkit is currently in early development and has not yet reached its first stable release.
+There is no release yet. Fixes go to `main`.
 
-Security fixes are applied to the main development branch.
+## Reporting a vulnerability
 
-| Version | Supported |
-| --- | --- |
-| `main` | Yes |
-| Older development revisions | No |
+Report privately through
+[GitHub Security Advisories](https://github.com/codifystudios/podkit/security/advisories/new),
+not through issues, pull requests or discussions.
 
-## Reporting a Vulnerability
+Describe the problem, the affected commit, the steps to reproduce and the
+impact. Remove credentials from logs. Reports are reviewed as maintainer time
+permits. Please allow time for a fix before publishing details.
 
-Please report security vulnerabilities privately through GitHub Security Advisories:
+## Using Podkit safely
 
-https://github.com/codifystudios/podkit/security/advisories/new
+Access to the Podman API means control over its containers and, when rootful,
+over the host. Podkit adds no authorization of its own.
 
-Do not disclose vulnerabilities through public issues, pull requests, or discussions before they have been reviewed.
+- Prefer rootless Podman.
+- Restrict access to the socket.
+- Never expose the API over TCP without TLS and client certificates.
+- Do not log credentials, secrets or raw API payloads.
+- Treat container settings and Compose files from others as untrusted. They can
+  mount host directories and request privileges.
 
-When submitting a report, please include:
+## Checks
 
-- A description of the vulnerability
-- Affected versions or commit hashes
-- Steps to reproduce the issue
-- Potential security impact
-- Relevant logs or proof-of-concept code, if available
-
-Remove credentials, access tokens, and other sensitive information from your report.
-
-Reports will be reviewed as maintainer availability permits.
-
-## Security Considerations
-
-Podkit communicates directly with the Podman API. Access to a Podman socket can grant significant control over containers and the host environment.
-
-Applications using Podkit should:
-
-- Prefer rootless Podman where possible.
-- Restrict access to Podman sockets.
-- Avoid exposing unauthenticated Podman API endpoints.
-- Use secure transport for remote connections.
-- Avoid logging credentials or sensitive API payloads.
-- Treat container configuration and external input as untrusted.
-
-Podkit does not provide an additional authorization boundary around the Podman API.
-
-## Responsible Disclosure
-
-Please allow reasonable time for investigation and remediation before publicly disclosing a reported vulnerability.
+CI runs `govulncheck` on every change and once a week. Dependabot keeps modules
+and actions up to date.

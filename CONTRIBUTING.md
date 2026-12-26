@@ -1,116 +1,74 @@
-# Contributing to Podkit
+# Contributing
 
-Thank you for your interest in contributing to Podkit.
+Bug reports, fixes, tests, documentation and examples are welcome. Open an
+issue before larger changes.
 
-Contributions of all kinds are welcome, including bug fixes, new API endpoints, tests, documentation, and examples.
+## Setup
 
-## Getting Started
+You need Go as declared in [go.mod](go.mod) or newer, and Podman for the live
+tests. Fork the repository, work on a branch and open a pull request.
 
-1. Fork the repository.
-2. Clone your fork.
-3. Create a branch for your changes.
-4. Implement and test your changes.
-5. Submit a pull request.
-
-## Development Requirements
-
-- Go, as specified in `go.mod`
-- Git
-- Podman for manual API testing
-
-A running Podman instance is not required for unit tests.
-
-## Development Guidelines
-
-Podkit aims to provide a clean, idiomatic Go SDK for the native Podman Libpod API.
-
-When contributing:
-
-- Prefer the Go standard library.
-- Avoid unnecessary external dependencies.
-- Use the native Libpod API rather than the Docker compatibility API.
-- Accept `context.Context` for operations involving network requests.
-- Reuse the existing request and response infrastructure.
-- Handle errors explicitly.
-- Keep public APIs consistent and predictable.
-- Document exported types and functions.
-- Add tests for new functionality and bug fixes.
-- Keep changes focused and avoid unrelated refactoring.
-
-## Project Structure
-
-| Directory | Purpose |
+| Directory | Content |
 | --- | --- |
-| `api/` | Public API types and version utilities |
-| `client/` | Public client and API operations |
-| `errdefs/` | Error classification |
-| `internal/` | Internal implementation details |
-| `examples/` | Runnable usage examples |
+| `client/` | One package per API family |
+| `api/types/` | Request and response types |
+| `pkg/` | Stream helpers and workflows |
+| `compose/` | Compose loader and engine, a module of its own |
+| `internal/` | Transport, sockets and SSH |
+| `tests/` | All core tests, mirroring the sources |
 
-## Testing
+## Checks
 
-Before submitting a pull request, run:
+CI runs these, so run them before a pull request. Repeat them in `compose/` if
+you changed it.
 
-```sh
-go fmt ./...
-go build ./...
-go vet ./...
-go test -race -coverpkg=./client/...,./api/...,./internal/...,./pkg/...,./errdefs ./...
+```bash
+gofmt -l .
+golangci-lint run ./...
+go test -race ./...
+go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+```
 
-# live tests against the local Podman socket
+## Tests
+
+Unit and contract tests use `net/http/httptest` and need no Podman.
+
+```bash
+# against the local socket, removes only what it creates
 go test -tags integration -count=1 ./tests/integration
+(cd compose && go test -tags integration -count=1 ./tests)
+
+# Podman 5.8 and 6.2, rootful and rootless, in throwaway containers
+go test -tags matrix ./tests/matrix -v -timeout 20m
 ```
 
-Unit tests should be deterministic and should not depend on a running Podman instance.
+The local tests need `docker.io/library/busybox:1.37` and
+`docker.io/library/registry:2`.
 
-HTTP API operations should generally be tested using `net/http/httptest`.
+## Code
 
-## Commit Messages
+- The core module uses the standard library only.
+- Use the native Libpod API, not the Docker compatibility API.
+- Operations that talk to Podman take a `context.Context`.
+- Destructive operations have to be asked for explicitly.
+- Exported names are documented.
+- New endpoints are listed in [docs/COVERAGE.md](docs/COVERAGE.md); a test
+  checks this.
 
-Use clear and descriptive commit messages. Conventional Commits are preferred.
+## Commits
 
-Examples:
+One line in the
+[Conventional Commits](https://www.conventionalcommits.org) style, such as
+`fix(containers): send the stop timeout`.
 
-```text
-feat: add container list endpoint
-fix: handle empty API responses
-test: add transport unit tests
-docs: update quickstart example
-refactor: simplify request handling
-ci: update test workflow
-```
+## Reporting bugs
 
-## Pull Requests
+Include the Podkit, Podman and Go versions, the operating system, the steps to
+reproduce and what you expected. Leave out credentials.
 
-Pull requests should:
-
-- Describe the purpose of the change.
-- Reference related issues where applicable.
-- Include relevant tests.
-- Pass all CI checks.
-- Update documentation when public behavior changes.
-
-For larger architectural changes, open an issue before starting implementation.
-
-## Reporting Bugs
-
-When reporting a bug, include:
-
-- Podkit version or commit hash
-- Podman version
-- Go version
-- Operating system
-- Steps to reproduce
-- Expected and actual behavior
-
-Do not include credentials, tokens, or other sensitive information.
-
-## Security
-
-Do not report security vulnerabilities through public issues.
-
-Follow the instructions in [SECURITY.md](SECURITY.md).
+Security problems do not go into public issues, see
+[SECURITY.md](SECURITY.md).
 
 ## License
 
-By submitting a contribution, you agree to license your contribution under the Apache License 2.0.
+Contributions are licensed under the [Apache License 2.0](LICENSE).
