@@ -12,7 +12,7 @@ import (
 
 const (
 	DefaultHost       = "unix://" + socket.DefaultPath
-	DefaultAPIVersion = "5.0.0"
+	DefaultAPIVersion = "6.2.0"
 )
 
 // Client communicates with the native Podman API.

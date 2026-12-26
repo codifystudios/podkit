@@ -20,6 +20,8 @@ The integration tests run against these versions of the Podman service, rootful,
 
 Older servers answer a missing endpoint with a not found error. Podman 6.0 was not tested.
 
+Podman 6.2 is the main target. Requests use API version 6.2.0 unless `WithVersion` or `WithAPIVersionNegotiation` is set; Podman 5.8 accepts it as well.
+
 Not covered by the version tests: SSH, checkpoint and restore, pruning all pods and `Kube().Apply`. SSH was tested against Podman 6.2.1.
 
 Run the tests yourself:

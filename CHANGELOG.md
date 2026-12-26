@@ -9,6 +9,7 @@
 
 ### Changed
 
+- The default API version is 6.2.0 instead of 5.0.0.
 - All tests moved to `tests/`.
 - Image tag and history integration tests are written in Go.
 
