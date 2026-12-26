@@ -1,7 +1,7 @@
 # Contributing
 
 Bug reports, fixes, tests, documentation and examples are welcome. Open an
-issue before larger changes.
+issue before larger changes. The [code of conduct](CODE_OF_CONDUCT.md) applies.
 
 ## Setup
 
