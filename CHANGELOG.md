@@ -9,26 +9,9 @@
 
 ### Added
 
+- The root package offers the SSH and TLS options.
 - `pkg/workflow` with helpers that pull, start and run containers in one call.
-
 - Compose module `github.com/codifystudios/podkit/compose` with a loader for Compose files and an engine for `up` and `down`.
-
-### Fixed
-
-- `Containers().Stop` ignored the timeout.
-
-### Changed
-
-- The default API version is 6.2.0 instead of 5.0.0.
-- All tests moved to `tests/`.
-- Image tag and history integration tests are written in Go.
-
-### Fixed
-
-- Attach and exec failed over HTTPS because the client negotiated HTTP/2.
-
-### Added
-
 - `container.CreateSpec` covers all settings of the server: devices, DNS, namespaces, rlimits, logging, security options and more.
 - The integration tests are Go tests, run against a rootless and rootful Podman in CI, and a test keeps `docs/COVERAGE.md` in step with the client.
 - Image search, resolve, tree, changes, import, batch removal, `Scp`, `BuildLocal` and `LoadLocal`.
@@ -48,3 +31,15 @@
 - Resource limits cover block I/O, huge pages, network, RDMA, device rules and unified cgroup settings.
 - System information exposes all fields of the service.
 - Containers: attach, resize, archive copy, commit, mount, checkpoint, restore, init, prune and single container usage.
+
+### Changed
+
+- The minimum Go version is 1.26.
+- The default API version is 6.2.0 instead of 5.0.0.
+- All tests moved to `tests/`.
+- Image tag and history integration tests are written in Go.
+
+### Fixed
+
+- `Containers().Stop` ignored the timeout.
+- Attach and exec failed over HTTPS because the client negotiated HTTP/2.

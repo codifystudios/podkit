@@ -46,6 +46,7 @@ type IntelRdt struct {
 // HealthAction is what happens when a container becomes unhealthy.
 type HealthAction int
 
+// The actions on an unhealthy container.
 const (
 	HealthActionNone    HealthAction = 0
 	HealthActionKill    HealthAction = 2

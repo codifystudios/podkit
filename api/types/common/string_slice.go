@@ -1,3 +1,4 @@
+// Package common contains the types of values shared by several API families.
 package common
 
 import (

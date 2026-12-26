@@ -1,3 +1,4 @@
+// Package network contains the types of the network API.
 package network
 
 import (

@@ -1,3 +1,4 @@
+// Package jsonstream decodes streams of JSON objects.
 package jsonstream
 
 import (

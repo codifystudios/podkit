@@ -3,6 +3,7 @@ package image
 // PullStatus represents the state of an image pull operation.
 type PullStatus string
 
+// The states a pull reports.
 const (
 	PullStatusPulling PullStatus = "pulling"
 	PullStatusSuccess PullStatus = "success"
@@ -12,6 +13,7 @@ const (
 // PullProgressStatus represents the state of an individual pull component.
 type PullProgressStatus string
 
+// The states of one layer during a pull.
 const (
 	PullProgressStatusPulling PullProgressStatus = "pulling"
 	PullProgressStatusSuccess PullProgressStatus = "success"

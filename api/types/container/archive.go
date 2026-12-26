@@ -1,3 +1,4 @@
+// Package container contains the types of the container API.
 package container
 
 import (

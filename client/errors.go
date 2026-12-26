@@ -16,6 +16,7 @@ type APIError struct {
 	Body       string
 }
 
+// Error returns the message and cause of the server.
 func (e *APIError) Error() string {
 	message := e.Message
 

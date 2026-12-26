@@ -1,3 +1,4 @@
+// Package containers implements the container API.
 package containers
 
 import "github.com/codifystudios/podkit/internal/apiclient"

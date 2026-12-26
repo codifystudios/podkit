@@ -1,3 +1,4 @@
+// Package version compares API versions.
 package version
 
 import (

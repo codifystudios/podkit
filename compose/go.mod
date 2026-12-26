@@ -1,6 +1,6 @@
 module github.com/codifystudios/podkit/compose
 
-go 1.27.5
+go 1.26.0
 
 require (
 	github.com/codifystudios/podkit v0.0.0-00010101000000-000000000000

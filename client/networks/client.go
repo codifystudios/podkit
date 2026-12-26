@@ -1,3 +1,4 @@
+// Package networks implements the network API.
 package networks
 
 import "github.com/codifystudios/podkit/internal/apiclient"

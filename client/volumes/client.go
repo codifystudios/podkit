@@ -1,3 +1,4 @@
+// Package volumes implements the volume API.
 package volumes
 
 import "github.com/codifystudios/podkit/internal/apiclient"

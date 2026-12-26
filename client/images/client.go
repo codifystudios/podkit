@@ -1,3 +1,4 @@
+// Package images implements the image API.
 package images
 
 import "github.com/codifystudios/podkit/internal/apiclient"

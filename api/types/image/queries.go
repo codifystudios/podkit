@@ -3,6 +3,7 @@ package image
 // ChangesType selects the layers a change list compares.
 type ChangesType string
 
+// What Changes compares.
 const (
 	ChangesAll       ChangesType = "all"
 	ChangesContainer ChangesType = "container"

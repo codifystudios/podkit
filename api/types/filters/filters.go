@@ -1,3 +1,4 @@
+// Package filters contains the types of list filters.
 package filters
 
 import "encoding/json"

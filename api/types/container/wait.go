@@ -5,6 +5,7 @@ import "time"
 // WaitCondition identifies a container state to wait for.
 type WaitCondition string
 
+// The states a wait can end at.
 const (
 	WaitConditionConfigured WaitCondition = "configured"
 	WaitConditionCreated    WaitCondition = "created"

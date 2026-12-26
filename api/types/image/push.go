@@ -9,6 +9,7 @@ import (
 // ManifestFormat identifies the manifest format of a pushed image.
 type ManifestFormat string
 
+// The manifest formats of a push.
 const (
 	ManifestFormatOCI  ManifestFormat = "oci"
 	ManifestFormatV2S1 ManifestFormat = "v2s1"
@@ -18,6 +19,7 @@ const (
 // CompressionFormat identifies an image layer compression algorithm.
 type CompressionFormat string
 
+// The layer compressions.
 const (
 	CompressionFormatGzip        CompressionFormat = "gzip"
 	CompressionFormatZstd        CompressionFormat = "zstd"

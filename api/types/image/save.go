@@ -3,6 +3,7 @@ package image
 // SaveFormat identifies an image export format.
 type SaveFormat string
 
+// The formats of saved images.
 const (
 	SaveFormatOCIArchive      SaveFormat = "oci-archive"
 	SaveFormatDockerArchive   SaveFormat = "docker-archive"

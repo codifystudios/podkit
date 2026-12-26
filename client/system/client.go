@@ -1,3 +1,4 @@
+// Package system implements the system and event API.
 package system
 
 import "github.com/codifystudios/podkit/internal/apiclient"

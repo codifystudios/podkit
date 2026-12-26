@@ -1,3 +1,4 @@
+// Package errdefs classifies API errors.
 package errdefs
 
 import (
@@ -52,6 +53,7 @@ func IsSystem(err error) bool {
 	return status >= 500 && status < 600
 }
 
+// IsNotModified reports whether the object already was in the requested state.
 func IsNotModified(err error) bool {
 	return hasStatus(err, 304)
 }

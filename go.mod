@@ -1,3 +1,3 @@
 module github.com/codifystudios/podkit
 
-go 1.27.5
+go 1.26.0

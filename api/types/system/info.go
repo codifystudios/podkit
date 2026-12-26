@@ -1,3 +1,4 @@
+// Package system contains the types of the system API.
 package system
 
 // Info describes the Podman host and its storage.

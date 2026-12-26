@@ -1,3 +1,4 @@
+// Package stdcopy splits multiplexed container output.
 package stdcopy
 
 import (
@@ -10,6 +11,7 @@ import (
 // Stream identifies a multiplexed stream.
 type Stream uint8
 
+// The stream types of multiplexed output.
 const (
 	Stdin       Stream = 0
 	Stdout      Stream = 1

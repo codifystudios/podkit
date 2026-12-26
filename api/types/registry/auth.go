@@ -1,3 +1,4 @@
+// Package registry contains the types of registry authentication.
 package registry
 
 // AuthConfig contains credentials for authenticating with a container registry.

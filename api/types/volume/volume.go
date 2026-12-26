@@ -1,3 +1,4 @@
+// Package volume contains the types of the volume API.
 package volume
 
 import (

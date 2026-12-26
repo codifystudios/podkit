@@ -1,3 +1,4 @@
+// Package image contains the types of the image API.
 package image
 
 import "github.com/codifystudios/podkit/api/types/registry"

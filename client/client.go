@@ -1,3 +1,4 @@
+// Package client connects to Podman and gives access to the API families.
 package client
 
 import (
@@ -10,6 +11,7 @@ import (
 	"github.com/codifystudios/podkit/internal/sshconn"
 )
 
+// The endpoint and API version used without options.
 const (
 	DefaultHost       = "unix://" + socket.DefaultPath
 	DefaultAPIVersion = "6.2.0"
