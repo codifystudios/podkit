@@ -4,11 +4,13 @@
 // each in a privileged container of quay.io/podman/stable.
 //
 // PODKIT_PODMAN is the command that runs the containers, "podman" or
-// "sudo podman". PODKIT_VERSIONS overrides the image tags.
+// "sudo podman". PODKIT_VERSIONS overrides the image tags. If PODKIT_COVERDIR
+// names a directory, the coverage profiles of the runs are written there.
 package matrix_test
 
 import (
 	"cmp"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -50,7 +52,11 @@ func prepare(t *testing.T) string {
 		"it.test":      {"..", "./integration"},
 		"compose.test": {"../../compose", "./tests"},
 	} {
-		build := exec.Command("go", "test", "-c", "-tags", "integration", "-o", filepath.Join(dir, file), source.pkg)
+		args := []string{"test", "-c", "-tags", "integration", "-o", filepath.Join(dir, file)}
+		if os.Getenv("PODKIT_COVERDIR") != "" {
+			args = append(args, "-cover", "-coverpkg=github.com/codifystudios/podkit/...")
+		}
+		build := exec.Command("go", append(args, source.pkg)...)
 		build.Dir = source.module
 		build.Env = append(os.Environ(), "CGO_ENABLED=0")
 		if out, err := build.CombinedOutput(); err != nil {
@@ -125,9 +131,26 @@ func test(t *testing.T, dir, target string) {
 		return podman("exec", name, "test", "-S", "/tmp/podman.sock").Run() == nil
 	})
 
+	runs := 0
 	suite := func(binary string, env []string, flags ...string) {
 		args := append([]string{"-e", "CONTAINER_HOST=unix:///tmp/podman.sock"}, env...)
 		command := append([]string{"/p/" + binary, "-test.v", "-test.timeout=5m"}, flags...)
+		coverage := os.Getenv("PODKIT_COVERDIR")
+		profile := fmt.Sprintf("coverage-%s-%s-%d.out", target, binary, runs)
+		runs++
+		if coverage != "" {
+			command = append(command, "-test.coverprofile=/tmp/"+profile)
+			defer func() {
+				// A copy through the pipe belongs to the caller, also with sudo.
+				data, err := podman("exec", name, "cat", "/tmp/"+profile).Output()
+				if err == nil {
+					err = os.WriteFile(filepath.Join(coverage, profile), data, 0o644)
+				}
+				if err != nil {
+					t.Errorf("coverage of %s: %v", binary, err)
+				}
+			}()
+		}
 		out, err := podman(inside(args, command...)...).CombinedOutput()
 		if err != nil {
 			t.Errorf("tests failed: %v\n%s", err, out)

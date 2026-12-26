@@ -96,6 +96,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
+    permissions:
+      contents: read
+      # For the tokenless Codecov upload.
+      id-token: write
+
     strategy:
       fail-fast: false
       matrix:
@@ -112,7 +117,15 @@ jobs:
           cache: false
 
       - name: Run integration tests
-        run: go test -count=1 -tags matrix ./tests/matrix -v -timeout 18m
+        run: mkdir -p "$PODKIT_COVERDIR" && go test -count=1 -tags matrix ./tests/matrix -v -timeout 18m
         env:
           PODKIT_PODMAN: sudo podman
           PODKIT_VERSIONS: ${{ matrix.podman }}
+          PODKIT_COVERDIR: ${{ github.workspace }}/coverage
+
+      - name: Upload coverage
+        uses: codecov/codecov-action@v7
+        with:
+          use_oidc: true
+          directory: coverage
+          fail_ci_if_error: false
