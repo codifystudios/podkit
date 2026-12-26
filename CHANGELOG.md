@@ -55,5 +55,6 @@
 
 ### Fixed
 
+- Compose accepts sizes such as `64KiB` and `1MiB`.
 - `Containers().Stop` ignored the timeout.
 - Attach and exec failed over HTTPS because the client negotiated HTTP/2.

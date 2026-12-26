@@ -87,10 +87,14 @@ func ParseSize(s string) (int64, error) {
 		return -1, nil
 	}
 	text = strings.TrimSuffix(text, "b")
+	// kib and the like mean the same as kb.
+	if unit, ok := strings.CutSuffix(text, "i"); ok && strings.IndexByte("kmgt", last(unit)) >= 0 {
+		text = unit
+	}
 	factor := int64(1)
 	if i := strings.IndexByte("kmgt", last(text)); i >= 0 {
 		factor <<= 10 * (i + 1)
-		text = strings.TrimSuffix(text[:len(text)-1], "i")
+		text = text[:len(text)-1]
 	}
 	number, err := strconv.ParseFloat(text, 64)
 	if err != nil || number < 0 {
