@@ -74,7 +74,7 @@ func TestStopContainer(t *testing.T) {
 			}
 			defer c.Close()
 
-			err = c.Containers().Stop(
+			err = c.ContainerStop(
 				context.Background(),
 				"web",
 				container.StopOptions{
@@ -103,7 +103,7 @@ func TestStopContainerNotFound(t *testing.T) {
 	}
 	defer c.Close()
 
-	err = c.Containers().Stop(
+	err = c.ContainerStop(
 		context.Background(),
 		"missing",
 		container.StopOptions{},
@@ -128,7 +128,7 @@ func TestStopContainerNotModified(t *testing.T) {
 	}
 	defer c.Close()
 
-	err = c.Containers().Stop(
+	err = c.ContainerStop(
 		context.Background(),
 		"web",
 		container.StopOptions{},
@@ -156,7 +156,7 @@ func TestStopContainerCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	err = c.Containers().Stop(
+	err = c.ContainerStop(
 		ctx,
 		"web",
 		container.StopOptions{},

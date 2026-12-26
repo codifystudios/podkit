@@ -38,7 +38,7 @@ func run() error {
 	}
 	defer cli.Close()
 
-	info, err := cli.Containers().Inspect(ctx, os.Args[1], container.InspectOptions{})
+	info, err := cli.ContainerInspect(ctx, os.Args[1], container.InspectOptions{})
 	if err != nil {
 		return err
 	}

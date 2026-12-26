@@ -11,9 +11,9 @@ import (
 	"strings"
 	"syscall"
 
+	"github.com/codifystudios/podkit"
 	"github.com/codifystudios/podkit/api/types/filters"
 	"github.com/codifystudios/podkit/api/types/image"
-	"github.com/codifystudios/podkit/client"
 )
 
 type filterFlags struct {
@@ -47,9 +47,9 @@ func run(
 	host string,
 	opts image.PruneOptions,
 ) error {
-	cli, err := client.New(
-		client.WithHost(host),
-		client.WithAPIVersionNegotiation(),
+	cli, err := podkit.New(
+		podkit.WithHost(host),
+		podkit.WithAPIVersionNegotiation(),
 	)
 	if err != nil {
 		return err
@@ -63,7 +63,7 @@ func run(
 	fmt.Fprintf(os.Stderr, "Host: %s\n", cli.Host())
 	fmt.Fprintf(os.Stderr, "API version: %s\n", cli.ClientVersion())
 
-	reports, err := cli.Images().Prune(ctx, opts)
+	reports, err := cli.ImagePrune(ctx, opts)
 
 	if err != nil && reports == nil {
 		return err

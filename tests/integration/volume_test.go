@@ -18,7 +18,7 @@ import (
 func newVol(ctx context.Context, t *testing.T, cli *client.Client, name, label string) {
 	t.Helper()
 
-	if _, err := cli.Volumes().Create(ctx, volume.CreateOptions{
+	if _, err := cli.VolumeCreate(ctx, volume.CreateOptions{
 		Name:   name,
 		Labels: map[string]string{"io.podkit.test": label},
 	}); err != nil {
@@ -28,9 +28,9 @@ func newVol(ctx context.Context, t *testing.T, cli *client.Client, name, label s
 		cleanupCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 
-		exists, err := cli.Volumes().Exists(cleanupCtx, name)
+		exists, err := cli.VolumeExists(cleanupCtx, name)
 		if err == nil && exists {
-			err = cli.Volumes().Remove(cleanupCtx, name, volume.RemoveOptions{})
+			err = cli.VolumeRemove(cleanupCtx, name, volume.RemoveOptions{})
 		}
 		if err != nil {
 			t.Errorf("remove volume %s: %v", name, err)
@@ -54,10 +54,10 @@ func TestVolumePersistenceAndTransfer(t *testing.T) {
 	}
 
 	writer := newCtr(ctx, t, cli, mounted(name, "echo persisted > /data/file"))
-	if err := cli.Containers().Start(ctx, writer); err != nil {
+	if err := cli.ContainerStart(ctx, writer); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := cli.Containers().Wait(ctx, writer, container.WaitOptions{
+	if _, err := cli.ContainerWait(ctx, writer, container.WaitOptions{
 		Conditions: []container.WaitCondition{container.WaitConditionExited},
 	}); err != nil {
 		t.Fatal(err)
@@ -68,7 +68,7 @@ func TestVolumePersistenceAndTransfer(t *testing.T) {
 		t.Fatalf("data did not survive the container, exit code %d", code)
 	}
 
-	stream, err := cli.Volumes().Export(ctx, name)
+	stream, err := cli.VolumeExport(ctx, name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,7 +79,7 @@ func TestVolumePersistenceAndTransfer(t *testing.T) {
 	}
 
 	newVol(ctx, t, cli, copyName, name)
-	if err := cli.Volumes().Import(ctx, copyName, bytes.NewReader(archive)); err != nil {
+	if err := cli.VolumeImport(ctx, copyName, bytes.NewReader(archive)); err != nil {
 		t.Fatal(err)
 	}
 	if code := run(ctx, t, cli, mounted(copyName, "grep -qx persisted /data/file")); code != 0 {
@@ -97,16 +97,16 @@ func TestVolumeRenameAndPrune(t *testing.T) {
 	renamed := name + "-renamed"
 	newVol(ctx, t, cli, name, name)
 
-	if err := cli.Volumes().Rename(ctx, name, renamed); err != nil {
+	if err := cli.VolumeRename(ctx, name, renamed); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := cli.Volumes().Inspect(ctx, renamed); err != nil {
+	if _, err := cli.VolumeInspect(ctx, renamed); err != nil {
 		t.Fatal(err)
 	}
 
 	own := filters.Args{"label": {"io.podkit.test=" + name}, "all": {"true"}}
 
-	dry, err := cli.Volumes().Prune(ctx, volume.PruneOptions{DryRun: true, Filters: own})
+	dry, err := cli.VolumePrune(ctx, volume.PruneOptions{DryRun: true, Filters: own})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -114,10 +114,10 @@ func TestVolumeRenameAndPrune(t *testing.T) {
 		t.Fatalf("dry run selected %+v, want only %s", dry, renamed)
 	}
 
-	if _, err := cli.Volumes().Prune(ctx, volume.PruneOptions{Confirm: true, Filters: own}); err != nil {
+	if _, err := cli.VolumePrune(ctx, volume.PruneOptions{Confirm: true, Filters: own}); err != nil {
 		t.Fatal(err)
 	}
-	exists, err := cli.Volumes().Exists(ctx, renamed)
+	exists, err := cli.VolumeExists(ctx, renamed)
 	if err != nil {
 		t.Fatal(err)
 	}

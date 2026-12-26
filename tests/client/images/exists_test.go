@@ -78,7 +78,7 @@ func TestImageExists(t *testing.T) {
 			}
 			defer c.Close()
 
-			exists, err := c.Images().Exists(
+			exists, err := c.ImageExists(
 				context.Background(),
 				"docker.io/library/nginx:alpine",
 			)
@@ -175,7 +175,7 @@ func TestImageExistsReferences(t *testing.T) {
 			}
 			defer c.Close()
 
-			exists, err := c.Images().Exists(
+			exists, err := c.ImageExists(
 				context.Background(),
 				tt.reference,
 			)
@@ -244,7 +244,7 @@ func TestImageExistsAPIErrors(t *testing.T) {
 			}
 			defer c.Close()
 
-			exists, err := c.Images().Exists(
+			exists, err := c.ImageExists(
 				context.Background(),
 				"nginx:alpine",
 			)
@@ -291,7 +291,7 @@ func TestImageExistsCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	exists, err := c.Images().Exists(ctx, "nginx:alpine")
+	exists, err := c.ImageExists(ctx, "nginx:alpine")
 
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf(
@@ -321,7 +321,7 @@ func TestImageExistsTransportError(t *testing.T) {
 	}
 	defer c.Close()
 
-	exists, err := c.Images().Exists(
+	exists, err := c.ImageExists(
 		context.Background(),
 		"nginx:alpine",
 	)

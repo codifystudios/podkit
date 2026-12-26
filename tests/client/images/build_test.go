@@ -18,9 +18,10 @@ import (
 	"testing/iotest"
 	"time"
 
+	"github.com/codifystudios/podkit/pkg/stream"
+
 	"github.com/codifystudios/podkit/api/types/image"
 	"github.com/codifystudios/podkit/api/types/registry"
-	"github.com/codifystudios/podkit/client/images"
 	"github.com/codifystudios/podkit/errdefs"
 	"github.com/codifystudios/podkit/internal/testutil"
 
@@ -95,7 +96,7 @@ func writeBuildTestSuccess(w http.ResponseWriter) {
 
 func completeBuildTest(
 	t *testing.T,
-	stream *images.BuildStream,
+	stream *stream.Build,
 ) {
 	t.Helper()
 	defer stream.Close()
@@ -153,7 +154,7 @@ func TestBuildImageRequest(t *testing.T) {
 		},
 	)
 
-	stream, err := cli.Images().Build(
+	stream, err := cli.ImageBuild(
 		context.Background(),
 		bytes.NewReader(payload),
 		image.BuildOptions{},
@@ -188,7 +189,7 @@ func TestBuildImageDefaultOptions(t *testing.T) {
 		},
 	)
 
-	stream, err := cli.Images().Build(
+	stream, err := cli.ImageBuild(
 		context.Background(),
 		bytes.NewReader(newBuildTestContext(t)),
 		image.BuildOptions{},
@@ -292,7 +293,7 @@ func TestBuildImageOptions(t *testing.T) {
 		},
 	)
 
-	stream, err := cli.Images().Build(
+	stream, err := cli.ImageBuild(
 		context.Background(),
 		bytes.NewReader(newBuildTestContext(t)),
 		opts,
@@ -351,7 +352,7 @@ func TestBuildImageFormats(t *testing.T) {
 				Format: tt.format,
 			}
 
-			stream, err := cli.Images().Build(
+			stream, err := cli.ImageBuild(
 				context.Background(),
 				bytes.NewReader(newBuildTestContext(t)),
 				opts,
@@ -420,7 +421,7 @@ func TestBuildImageRegistryAuth(t *testing.T) {
 		},
 	)
 
-	stream, err := cli.Images().Build(
+	stream, err := cli.ImageBuild(
 		context.Background(),
 		bytes.NewReader(newBuildTestContext(t)),
 		image.BuildOptions{
@@ -442,7 +443,7 @@ func TestBuildImageNilContextReader(t *testing.T) {
 		},
 	)
 
-	stream, err := cli.Images().Build(
+	stream, err := cli.ImageBuild(
 		context.Background(),
 		nil,
 		image.BuildOptions{},
@@ -483,7 +484,7 @@ func TestBuildImageContentLength(t *testing.T) {
 		},
 	)
 
-	stream, err := cli.Images().Build(
+	stream, err := cli.ImageBuild(
 		context.Background(),
 		bytes.NewReader(payload),
 		image.BuildOptions{},
@@ -550,7 +551,7 @@ func TestBuildImageChunkedTransfer(t *testing.T) {
 	)
 	defer cancel()
 
-	stream, err := cli.Images().Build(
+	stream, err := cli.ImageBuild(
 		ctx,
 		reader,
 		image.BuildOptions{},
@@ -595,7 +596,7 @@ func TestBuildImageReaderOwnership(t *testing.T) {
 		closed: make(chan struct{}),
 	}
 
-	stream, err := cli.Images().Build(
+	stream, err := cli.ImageBuild(
 		context.Background(),
 		reader,
 		image.BuildOptions{},
@@ -627,7 +628,7 @@ func TestBuildImageHTTPError(t *testing.T) {
 		},
 	)
 
-	stream, err := cli.Images().Build(
+	stream, err := cli.ImageBuild(
 		context.Background(),
 		strings.NewReader("invalid TAR"),
 		image.BuildOptions{},
@@ -664,7 +665,7 @@ func TestBuildImageStreamError(t *testing.T) {
 		},
 	)
 
-	stream, err := cli.Images().Build(
+	progress, err := cli.ImageBuild(
 		context.Background(),
 		bytes.NewReader(newBuildTestContext(t)),
 		image.BuildOptions{},
@@ -672,15 +673,15 @@ func TestBuildImageStreamError(t *testing.T) {
 	if err != nil {
 		t.Fatalf("build image request: %v", err)
 	}
-	defer stream.Close()
+	defer progress.Close()
 
-	if _, err := stream.Next(); err != nil {
+	if _, err := progress.Next(); err != nil {
 		t.Fatalf("read progress: %v", err)
 	}
 
-	_, err = stream.Next()
+	_, err = progress.Next()
 
-	var buildErr *images.BuildError
+	var buildErr *stream.BuildError
 
 	if !errors.As(err, &buildErr) {
 		t.Fatalf("expected BuildError, got %v", err)
@@ -690,7 +691,7 @@ func TestBuildImageStreamError(t *testing.T) {
 		t.Fatalf("unexpected build error: %v", buildErr)
 	}
 
-	if stream.ImageID() != "" {
+	if progress.ImageID() != "" {
 		t.Fatal("failed build exposed an image ID")
 	}
 }
@@ -706,7 +707,7 @@ func TestBuildImageCanceledContext(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	stream, err := cli.Images().Build(
+	stream, err := cli.ImageBuild(
 		ctx,
 		bytes.NewReader(newBuildTestContext(t)),
 		image.BuildOptions{},
@@ -752,7 +753,7 @@ func TestBuildImageStreamCancellation(t *testing.T) {
 	)
 	defer cancel()
 
-	stream, err := cli.Images().Build(
+	stream, err := cli.ImageBuild(
 		ctx,
 		bytes.NewReader(newBuildTestContext(t)),
 		image.BuildOptions{},
@@ -799,7 +800,7 @@ func TestBuildImageReaderError(t *testing.T) {
 		},
 	)
 
-	stream, err := cli.Images().Build(
+	stream, err := cli.ImageBuild(
 		context.Background(),
 		iotest.ErrReader(expected),
 		image.BuildOptions{},

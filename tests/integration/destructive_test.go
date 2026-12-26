@@ -34,14 +34,14 @@ func TestImagePrune(t *testing.T) {
 	drop, name := importImage(ctx, t, cli)
 	label := "io.podkit.test=" + randName(t)
 	labeled := "localhost/" + randName(t) + ":v1"
-	labeledID, err := cli.Images().Import(ctx, tarOf(t, map[string]string{"a": labeled}), image.ImportOptions{
+	labeledID, err := cli.ImageImport(ctx, tarOf(t, map[string]string{"a": labeled}), image.ImportOptions{
 		Reference: labeled, Changes: []string{"LABEL " + label},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if _, err := cli.Images().Prune(ctx, image.PruneOptions{Confirm: true}); err != nil {
+	if _, err := cli.ImagePrune(ctx, image.PruneOptions{Confirm: true}); err != nil {
 		t.Fatal(err)
 	}
 	if !hasImage(ctx, t, cli, name) {
@@ -49,14 +49,14 @@ func TestImagePrune(t *testing.T) {
 	}
 
 	options := image.PruneOptions{Confirm: true, All: true, Filters: filters.Args{"label": {label}}}
-	if _, err := cli.Images().Prune(ctx, options); err != nil {
+	if _, err := cli.ImagePrune(ctx, options); err != nil {
 		t.Fatal(err)
 	}
 	if hasImage(ctx, t, cli, labeledID) || !hasImage(ctx, t, cli, keep) || !hasImage(ctx, t, cli, drop) {
 		t.Error("the label filter did not select the image")
 	}
 
-	if _, err := cli.Images().Prune(ctx, image.PruneOptions{Confirm: true, All: true}); err != nil {
+	if _, err := cli.ImagePrune(ctx, image.PruneOptions{Confirm: true, All: true}); err != nil {
 		t.Fatal(err)
 	}
 	if hasImage(ctx, t, cli, keep) || hasImage(ctx, t, cli, drop) {
@@ -68,26 +68,26 @@ func TestRemoveAllArtifactsAndQuadlets(t *testing.T) {
 	ctx, cli := isolated(t)
 
 	name := "localhost/" + randName(t) + ":v1"
-	if _, err := cli.Artifacts().Add(ctx, name, "f", strings.NewReader("x"), artifact.AddOptions{}); err != nil {
+	if _, err := cli.ArtifactAdd(ctx, name, "f", strings.NewReader("x"), artifact.AddOptions{}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := cli.Artifacts().RemoveMany(ctx, nil, artifact.RemoveOptions{All: true, Confirm: true}); err != nil {
+	if _, err := cli.ArtifactRemoveMany(ctx, nil, artifact.RemoveOptions{All: true, Confirm: true}); err != nil {
 		t.Fatal(err)
 	}
-	if list, err := cli.Artifacts().List(ctx); err != nil || len(list) != 0 {
+	if list, err := cli.ArtifactList(ctx); err != nil || len(list) != 0 {
 		t.Errorf("artifacts = %v, %v", list, err)
 	}
 
 	// Installing and removing reload systemd by default.
 	unit := randName(t) + ".container"
 	files := []quadlet.File{{Name: unit, Content: strings.NewReader("[Container]\nImage=" + busybox + "\n")}}
-	if _, err := cli.Quadlets().Install(ctx, files, quadlet.InstallOptions{}); err != nil {
+	if _, err := cli.QuadletInstall(ctx, files, quadlet.InstallOptions{}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := cli.Quadlets().RemoveMany(ctx, nil, quadlet.RemoveOptions{All: true, Confirm: true}); err != nil {
+	if _, err := cli.QuadletRemoveMany(ctx, nil, quadlet.RemoveOptions{All: true, Confirm: true}); err != nil {
 		t.Fatal(err)
 	}
-	if list, err := cli.Quadlets().List(ctx, quadlet.ListOptions{}); err != nil || len(list) != 0 {
+	if list, err := cli.QuadletList(ctx, quadlet.ListOptions{}); err != nil || len(list) != 0 {
 		t.Errorf("quadlets = %v, %v", list, err)
 	}
 }
@@ -95,16 +95,16 @@ func TestRemoveAllArtifactsAndQuadlets(t *testing.T) {
 func TestImageAndPodRemoveAll(t *testing.T) {
 	ctx, cli := isolated(t)
 
-	if _, err := cli.Pods().Create(ctx, pod.CreateSpec{Name: randName(t)}); err != nil {
+	if _, err := cli.PodCreate(ctx, pod.CreateSpec{Name: randName(t)}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := cli.Pods().Prune(ctx, pod.PruneOptions{Confirm: true}); err != nil {
+	if _, err := cli.PodPrune(ctx, pod.PruneOptions{Confirm: true}); err != nil {
 		t.Fatal(err)
 	}
 
 	id, _ := importImage(ctx, t, cli)
 	options := image.RemoveManyOptions{All: true, Confirm: true, Force: true}
-	if _, err := cli.Images().RemoveMany(ctx, nil, options); err != nil {
+	if _, err := cli.ImageRemoveMany(ctx, nil, options); err != nil {
 		t.Fatal(err)
 	}
 	if hasImage(ctx, t, cli, id) {

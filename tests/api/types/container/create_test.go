@@ -1,11 +1,11 @@
 package container_test
 
-import . "github.com/codifystudios/podkit/api/types/container"
-
 import (
 	"encoding/json"
 	"reflect"
 	"testing"
+
+	. "github.com/codifystudios/podkit/api/types/container"
 )
 
 func TestCreateSpecMarshalJSON(t *testing.T) {

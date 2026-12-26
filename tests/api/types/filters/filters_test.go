@@ -1,10 +1,10 @@
 package filters_test
 
-import . "github.com/codifystudios/podkit/api/types/filters"
-
 import (
 	"reflect"
 	"testing"
+
+	. "github.com/codifystudios/podkit/api/types/filters"
 )
 
 func TestNew(t *testing.T) {

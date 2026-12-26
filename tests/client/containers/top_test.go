@@ -202,7 +202,7 @@ func TestContainerTop(t *testing.T) {
 			}
 			defer c.Close()
 
-			result, err := c.Containers().Top(
+			result, err := c.ContainerTop(
 				context.Background(),
 				"web",
 				tt.opts,
@@ -270,7 +270,7 @@ func TestContainerTopAPIErrors(t *testing.T) {
 			}
 			defer c.Close()
 
-			result, err := c.Containers().Top(
+			result, err := c.ContainerTop(
 				context.Background(),
 				"web",
 				container.TopOptions{},
@@ -304,7 +304,7 @@ func TestContainerTopInvalidJSON(t *testing.T) {
 	}
 	defer c.Close()
 
-	result, err := c.Containers().Top(
+	result, err := c.ContainerTop(
 		context.Background(),
 		"web",
 		container.TopOptions{},
@@ -339,7 +339,7 @@ func TestContainerTopCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	result, err := c.Containers().Top(
+	result, err := c.ContainerTop(
 		ctx,
 		"web",
 		container.TopOptions{},

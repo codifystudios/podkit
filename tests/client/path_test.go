@@ -147,7 +147,7 @@ func escapePath(t *testing.T, value string) string {
 		return &http.Response{StatusCode: http.StatusNoContent, Header: http.Header{}, Body: http.NoBody, Request: r}, nil
 	})
 
-	if _, err := cli.Images().Inspect(context.Background(), value); err != nil {
+	if _, err := cli.ImageInspect(context.Background(), value); err != nil {
 		t.Fatal(err)
 	}
 

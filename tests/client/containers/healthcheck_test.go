@@ -151,7 +151,7 @@ func TestContainerHealthCheck(t *testing.T) {
 			}
 			defer c.Close()
 
-			result, err := c.Containers().HealthCheck(
+			result, err := c.ContainerHealthCheck(
 				context.Background(),
 				"web",
 			)
@@ -203,7 +203,7 @@ func TestContainerHealthCheckLogs(t *testing.T) {
 	}
 	defer c.Close()
 
-	result, err := c.Containers().HealthCheck(
+	result, err := c.ContainerHealthCheck(
 		context.Background(),
 		"web",
 	)
@@ -322,7 +322,7 @@ func TestContainerHealthCheckAPIErrors(t *testing.T) {
 			}
 			defer c.Close()
 
-			result, err := c.Containers().HealthCheck(
+			result, err := c.ContainerHealthCheck(
 				context.Background(),
 				"web",
 			)
@@ -382,7 +382,7 @@ func TestContainerHealthCheckInvalidJSON(t *testing.T) {
 			}
 			defer c.Close()
 
-			result, err := c.Containers().HealthCheck(
+			result, err := c.ContainerHealthCheck(
 				context.Background(),
 				"web",
 			)
@@ -421,7 +421,7 @@ func TestContainerHealthCheckCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	result, err := c.Containers().HealthCheck(ctx, "web")
+	result, err := c.ContainerHealthCheck(ctx, "web")
 
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf(
@@ -470,7 +470,7 @@ func TestContainerHealthCheckCancelInFlight(t *testing.T) {
 	resultCh := make(chan error, 1)
 
 	go func() {
-		_, err := c.Containers().HealthCheck(ctx, "web")
+		_, err := c.ContainerHealthCheck(ctx, "web")
 		resultCh <- err
 	}()
 

@@ -37,8 +37,8 @@ type Summary struct {
 	Spec      Spec
 }
 
-// Details is a secret. Value is only set if it was requested.
-type Details struct {
+// Inspect is a secret. Value is only set if it was requested.
+type Inspect struct {
 	Summary
 	Value string `json:"SecretData"`
 }

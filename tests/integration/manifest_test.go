@@ -24,7 +24,7 @@ const registryImage = "docker.io/library/registry:2"
 func startRegistry(ctx context.Context, t *testing.T, cli *client.Client) string {
 	t.Helper()
 
-	exists, err := cli.Images().Exists(ctx, registryImage)
+	exists, err := cli.ImageExists(ctx, registryImage)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,7 +33,7 @@ func startRegistry(ctx context.Context, t *testing.T, cli *client.Client) string
 	}
 
 	const port = 38472
-	created, err := cli.Containers().Create(ctx, container.CreateSpec{
+	created, err := cli.ContainerCreate(ctx, container.CreateSpec{
 		Image:  registryImage,
 		Env:    map[string]string{"REGISTRY_HTTP_ADDR": "127.0.0.1:" + strconv.Itoa(port)},
 		NetNS:  &container.Namespace{Mode: "host"},
@@ -43,7 +43,7 @@ func startRegistry(ctx context.Context, t *testing.T, cli *client.Client) string
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { rmCtr(t, cli, created.ID) })
-	if err := cli.Containers().Start(ctx, created.ID); err != nil {
+	if err := cli.ContainerStart(ctx, created.ID); err != nil {
 		t.Fatal(err)
 	}
 	address := "127.0.0.1:" + strconv.Itoa(port)
@@ -56,7 +56,7 @@ func startRegistry(ctx context.Context, t *testing.T, cli *client.Client) string
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
-	logs, err := cli.Containers().Logs(ctx, created.ID, container.LogsOptions{Stdout: true, Stderr: true})
+	logs, err := cli.ContainerLogs(ctx, created.ID, container.LogsOptions{Stdout: true, Stderr: true})
 	if err == nil {
 		defer logs.Close()
 		output, _ := io.ReadAll(logs)
@@ -77,29 +77,29 @@ func TestManifests(t *testing.T) {
 	buildImage(ctx, t, cli, second)
 
 	name := "localhost/" + randName(t) + ":list"
-	if _, err := cli.Manifests().Create(ctx, name, manifest.CreateOptions{
+	if _, err := cli.ManifestCreate(ctx, name, manifest.CreateOptions{
 		Images:      []string{"containers-storage:" + first},
 		Annotations: map[string]string{"io.podkit.test": "yes"},
 	}); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		if _, err := cli.Manifests().Remove(context.Background(), name, manifest.RemoveOptions{Ignore: true}); err != nil {
+		if _, err := cli.ManifestRemove(context.Background(), name, manifest.RemoveOptions{Ignore: true}); err != nil {
 			t.Errorf("remove manifest %s: %v", name, err)
 		}
 	})
 
-	if ok, err := cli.Manifests().Exists(ctx, name); err != nil || !ok {
+	if ok, err := cli.ManifestExists(ctx, name); err != nil || !ok {
 		t.Fatalf("exists = %v, error = %v", ok, err)
 	}
-	added, err := cli.Manifests().Add(ctx, name, []string{"containers-storage:" + second}, manifest.AddOptions{
+	added, err := cli.ManifestAdd(ctx, name, []string{"containers-storage:" + second}, manifest.AddOptions{
 		Overrides: manifest.Overrides{Arch: "arm64", OS: "linux", Variant: "v8"},
 	})
 	if err != nil || added.ID == "" || len(added.Images) != 1 {
 		t.Fatalf("add = %+v, error = %v", added, err)
 	}
 
-	list, err := cli.Manifests().Inspect(ctx, name, manifest.RegistryOptions{})
+	list, err := cli.ManifestInspect(ctx, name, manifest.RegistryOptions{})
 	if err != nil || len(list.Manifests) != 2 {
 		t.Fatalf("list = %+v, error = %v", list, err)
 	}
@@ -109,17 +109,17 @@ func TestManifests(t *testing.T) {
 	}
 	digest := list.Manifests[arm].Digest
 
-	if _, err := cli.Manifests().Annotate(ctx, name, []string{digest}, manifest.Overrides{
+	if _, err := cli.ManifestAnnotate(ctx, name, []string{digest}, manifest.Overrides{
 		OSVersion: "42", Annotations: map[string]string{"io.podkit.entry": "1"},
 	}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := cli.Manifests().Annotate(ctx, name, nil, manifest.Overrides{
+	if _, err := cli.ManifestAnnotate(ctx, name, nil, manifest.Overrides{
 		IndexAnnotations: map[string]string{"io.podkit.index": "1"},
 	}); err != nil {
 		t.Fatal(err)
 	}
-	list, err = cli.Manifests().Inspect(ctx, name, manifest.RegistryOptions{})
+	list, err = cli.ManifestInspect(ctx, name, manifest.RegistryOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -133,41 +133,41 @@ func TestManifests(t *testing.T) {
 	options := manifest.RegistryOptions{TLSVerify: &insecure}
 	destination := registry + "/podkit/list:v1"
 	var progress bytes.Buffer
-	pushed, err := cli.Manifests().Push(ctx, name, destination, manifest.PushOptions{
+	pushed, err := cli.ManifestPush(ctx, name, destination, manifest.PushOptions{
 		RegistryOptions: options, All: true, Progress: &progress,
 	})
 	if err != nil || !strings.HasPrefix(pushed, "sha256:") || progress.Len() == 0 {
 		t.Fatalf("push = %q, progress = %d bytes, error = %v", pushed, progress.Len(), err)
 	}
-	if quiet, err := cli.Manifests().Push(ctx, name, destination, manifest.PushOptions{RegistryOptions: options, All: true}); err != nil || quiet != pushed {
+	if quiet, err := cli.ManifestPush(ctx, name, destination, manifest.PushOptions{RegistryOptions: options, All: true}); err != nil || quiet != pushed {
 		t.Errorf("quiet push = %q, error = %v", quiet, err)
 	}
-	remote, err := cli.Manifests().Inspect(ctx, destination, options)
+	remote, err := cli.ManifestInspect(ctx, destination, options)
 	if err != nil || len(remote.Manifests) != 2 {
 		t.Errorf("remote list = %+v, error = %v", remote, err)
 	}
 
-	artifact, err := cli.Manifests().AddArtifact(ctx, name,
+	artifact, err := cli.ManifestAddArtifact(ctx, name,
 		[]manifest.File{{Name: "note.txt", Content: strings.NewReader("podkit")}},
 		manifest.ArtifactOptions{Overrides: manifest.Overrides{Arch: "amd64", OS: "linux"}})
 	if err != nil || len(artifact.Files) != 1 {
 		t.Errorf("artifact = %+v, error = %v", artifact, err)
 	}
-	if list, err := cli.Manifests().Inspect(ctx, name, manifest.RegistryOptions{}); err != nil || len(list.Manifests) != 3 {
+	if list, err := cli.ManifestInspect(ctx, name, manifest.RegistryOptions{}); err != nil || len(list.Manifests) != 3 {
 		t.Errorf("list with artifact = %+v, error = %v", list, err)
 	}
 
-	removed, err := cli.Manifests().RemoveImages(ctx, name, []string{digest})
+	removed, err := cli.ManifestRemoveImages(ctx, name, []string{digest})
 	if err != nil || len(removed.Images) != 1 {
 		t.Errorf("remove = %+v, error = %v", removed, err)
 	}
-	_, err = cli.Manifests().RemoveImages(ctx, name, []string{digest})
+	_, err = cli.ManifestRemoveImages(ctx, name, []string{digest})
 	t.Logf("removing twice: %v", err)
 	if err == nil {
 		t.Error("removing a missing digest succeeded")
 	}
 
-	report, err := cli.Manifests().Remove(ctx, name, manifest.RemoveOptions{})
+	report, err := cli.ManifestRemove(ctx, name, manifest.RemoveOptions{})
 	if err != nil || len(report.Deleted)+len(report.Untagged) == 0 {
 		t.Errorf("delete = %+v, error = %v", report, err)
 	}

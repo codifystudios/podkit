@@ -1,11 +1,11 @@
 package common_test
 
-import . "github.com/codifystudios/podkit/api/types/common"
-
 import (
 	"encoding/json"
 	"reflect"
 	"testing"
+
+	. "github.com/codifystudios/podkit/api/types/common"
 )
 
 func TestStringSliceUnmarshalJSON(t *testing.T) {

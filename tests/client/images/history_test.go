@@ -112,7 +112,7 @@ func TestHistoryImage(t *testing.T) {
 			}
 			defer cli.Close()
 
-			history, err := cli.Images().History(
+			history, err := cli.ImageHistory(
 				context.Background(),
 				tt.reference,
 			)
@@ -189,7 +189,7 @@ func TestHistoryImageResponses(t *testing.T) {
 			}
 			defer cli.Close()
 
-			history, err := cli.Images().History(
+			history, err := cli.ImageHistory(
 				context.Background(),
 				"localhost/example:latest",
 			)
@@ -246,7 +246,7 @@ func TestHistoryImageCanceledContext(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	history, err := cli.Images().History(
+	history, err := cli.ImageHistory(
 		ctx,
 		"localhost/example:latest",
 	)

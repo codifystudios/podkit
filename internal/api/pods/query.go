@@ -27,8 +27,8 @@ func (c *Client) List(ctx context.Context, opts pod.ListOptions) ([]pod.Summary,
 }
 
 // Inspect returns the state of a pod.
-func (c *Client) Inspect(ctx context.Context, name string) (pod.Details, error) {
-	var details pod.Details
+func (c *Client) Inspect(ctx context.Context, name string) (pod.Inspect, error) {
+	var details pod.Inspect
 
 	resp, err := c.backend.Get(ctx, podPath(name, "json"), nil)
 	if err != nil {

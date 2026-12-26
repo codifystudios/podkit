@@ -43,7 +43,7 @@ func TestSearch(t *testing.T) {
 		"GET /libpod/images/search?limit=2&listTags=false&term=alpine",
 		`[{"Name":"docker.io/library/alpine","Stars":5,"Official":"[OK]"}]`, nil)
 
-	got, err := cli.Images().Search(t.Context(), "alpine", image.SearchOptions{Limit: 2})
+	got, err := cli.ImageSearch(t.Context(), "alpine", image.SearchOptions{Limit: 2})
 	if err != nil || len(got) != 1 || got[0].Stars != 5 || got[0].Official != "[OK]" {
 		t.Fatalf("Search() = %+v, %v", got, err)
 	}
@@ -51,18 +51,18 @@ func TestSearch(t *testing.T) {
 
 func TestResolveTreeChanges(t *testing.T) {
 	cli := serveOne(t, "GET /libpod/images/alpine/resolve", `{"Names":["docker.io/library/alpine:latest"]}`, nil)
-	names, err := cli.Images().Resolve(t.Context(), "alpine")
+	names, err := cli.ImageResolve(t.Context(), "alpine")
 	if err != nil || len(names) != 1 {
 		t.Fatalf("Resolve() = %v, %v", names, err)
 	}
 
 	cli = serveOne(t, "GET /libpod/images/a%2Fb/tree?whatrequires=true", `{"Tree":"x"}`, nil)
-	if tree, err := cli.Images().Tree(t.Context(), "a/b", image.TreeOptions{WhatRequires: true}); err != nil {
+	if tree, err := cli.ImageTree(t.Context(), "a/b", image.TreeOptions{WhatRequires: true}); err != nil {
 		t.Fatal(tree, err)
 	}
 
 	cli = serveOne(t, "GET /libpod/images/a/changes?diffType=image&parent=b", `[{"Path":"/x","Kind":1}]`, nil)
-	changes, err := cli.Images().Changes(t.Context(), "a", image.ChangesOptions{Parent: "b", Type: image.ChangesImage})
+	changes, err := cli.ImageChanges(t.Context(), "a", image.ChangesOptions{Parent: "b", Type: image.ChangesImage})
 	if err != nil || len(changes) != 1 || changes[0].Path != "/x" {
 		t.Fatalf("Changes() = %v, %v", changes, err)
 	}
@@ -76,16 +76,16 @@ func TestImport(t *testing.T) {
 				t.Errorf("body = %q", body)
 			}
 		})
-	id, err := cli.Images().Import(t.Context(), strings.NewReader("tar"),
+	id, err := cli.ImageImport(t.Context(), strings.NewReader("tar"),
 		image.ImportOptions{Reference: "localhost/a", Changes: []string{"CMD sh"}})
 	if err != nil || id != "abc" {
 		t.Fatalf("Import() = %q, %v", id, err)
 	}
 
 	for name, run := range map[string]func() error{
-		"neither": func() error { _, err := cli.Images().Import(t.Context(), nil, image.ImportOptions{}); return err },
+		"neither": func() error { _, err := cli.ImageImport(t.Context(), nil, image.ImportOptions{}); return err },
 		"both": func() error {
-			_, err := cli.Images().Import(t.Context(), strings.NewReader(""), image.ImportOptions{URL: "http://x"})
+			_, err := cli.ImageImport(t.Context(), strings.NewReader(""), image.ImportOptions{URL: "http://x"})
 			return err
 		},
 	} {
@@ -100,13 +100,13 @@ func TestRemoveMany(t *testing.T) {
 		"DELETE /libpod/images/remove?all=false&force=true&ignore=false&images=a&images=b&lookupManifest=false&noprune=false",
 		`{"Deleted":["a"],"Errors":["b: in use"]}`, nil)
 
-	got, err := cli.Images().RemoveMany(t.Context(), []string{"a", "b"}, image.RemoveManyOptions{Force: true})
+	got, err := cli.ImageRemoveMany(t.Context(), []string{"a", "b"}, image.RemoveManyOptions{Force: true})
 	if err == nil || !strings.Contains(err.Error(), "b: in use") || len(got.Deleted) != 1 {
 		t.Fatalf("RemoveMany() = %+v, %v", got, err)
 	}
 
 	for _, opts := range []image.RemoveManyOptions{{}, {All: true}} {
-		if _, err := cli.Images().RemoveMany(t.Context(), nil, opts); err == nil {
+		if _, err := cli.ImageRemoveMany(t.Context(), nil, opts); err == nil {
 			t.Errorf("%+v accepted", opts)
 		}
 	}
@@ -114,7 +114,7 @@ func TestRemoveMany(t *testing.T) {
 
 func TestLoadLocalAndScp(t *testing.T) {
 	cli := serveOne(t, "POST /libpod/local/images/load?path=%2Ftmp%2Fa.tar", `{"Names":["a"]}`, nil)
-	if report, err := cli.Images().LoadLocal(t.Context(), "/tmp/a.tar"); err != nil || len(report.Names) != 1 {
+	if report, err := cli.ImageLoadLocal(t.Context(), "/tmp/a.tar"); err != nil || len(report.Names) != 1 {
 		t.Fatal(report, err)
 	}
 
@@ -122,7 +122,7 @@ func TestLoadLocalAndScp(t *testing.T) {
 	cli = serveOne(t,
 		"POST /libpod/images/scp/a?compressionFormat=zstd&compressionLevel=3&destination=u%40h%3A%3A&quiet=false",
 		`{"Id":"a"}`, nil)
-	id, err := cli.Images().Scp(t.Context(), "a", image.ScpOptions{
+	id, err := cli.ImageScp(t.Context(), "a", image.ScpOptions{
 		Destination: "u@h::", CompressionFormat: image.CompressionFormatZstd, CompressionLevel: &level,
 	})
 	if err != nil || id != "a" {
@@ -138,7 +138,7 @@ func TestBuildSettings(t *testing.T) {
 		"&retry-delay=2s&setenv=A%3D1&squash=true",
 		`{"stream":"x"}`, nil)
 
-	stream, err := cli.Images().BuildLocal(t.Context(), "/src", image.BuildOptions{
+	stream, err := cli.ImageBuildLocal(t.Context(), "/src", image.BuildOptions{
 		Contexts: map[string]image.BuildContext{"deps": {Path: "/deps"}},
 		BuildSettings: image.BuildSettings{
 			Platforms: []string{"linux/amd64", "linux/arm64"}, AddCapabilities: []string{"NET_ADMIN"},
@@ -172,7 +172,7 @@ func TestBuildUploadsContexts(t *testing.T) {
 			}
 		})
 
-	stream, err := cli.Images().Build(t.Context(), strings.NewReader("main"), image.BuildOptions{
+	stream, err := cli.ImageBuild(t.Context(), strings.NewReader("main"), image.BuildOptions{
 		Contexts: map[string]image.BuildContext{"deps": {Archive: strings.NewReader("extra")}},
 	})
 	if err != nil {
@@ -181,7 +181,7 @@ func TestBuildUploadsContexts(t *testing.T) {
 	stream.Close()
 
 	invalid := map[string]image.BuildContext{"x": {}}
-	if _, err := cli.Images().Build(t.Context(), strings.NewReader(""), image.BuildOptions{Contexts: invalid}); err == nil {
+	if _, err := cli.ImageBuild(t.Context(), strings.NewReader(""), image.BuildOptions{Contexts: invalid}); err == nil {
 		t.Error("context without source accepted")
 	}
 }

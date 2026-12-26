@@ -42,7 +42,7 @@ func run() error {
 
 	id := os.Args[1]
 
-	exists, err := cli.Containers().Exists(ctx, id, container.ExistsOptions{})
+	exists, err := cli.ContainerExists(ctx, id, container.ExistsOptions{})
 	if err != nil {
 		return err
 	}

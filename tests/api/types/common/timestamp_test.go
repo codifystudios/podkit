@@ -1,11 +1,11 @@
 package common_test
 
-import . "github.com/codifystudios/podkit/api/types/common"
-
 import (
 	"encoding/json"
 	"testing"
 	"time"
+
+	. "github.com/codifystudios/podkit/api/types/common"
 )
 
 func TestTimestampUnmarshalJSON(t *testing.T) {

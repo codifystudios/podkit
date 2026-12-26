@@ -44,7 +44,7 @@ func TestRenameContainer(t *testing.T) {
 	}
 	defer c.Close()
 
-	err = c.Containers().Rename(
+	err = c.ContainerRename(
 		context.Background(),
 		"web",
 		"web-new",
@@ -69,7 +69,7 @@ func TestRenameContainerNotFound(t *testing.T) {
 	}
 	defer c.Close()
 
-	err = c.Containers().Rename(
+	err = c.ContainerRename(
 		context.Background(),
 		"missing",
 		"web-new",
@@ -95,7 +95,7 @@ func TestRenameContainerConflict(t *testing.T) {
 	}
 	defer c.Close()
 
-	err = c.Containers().Rename(
+	err = c.ContainerRename(
 		context.Background(),
 		"web",
 		"existing",
@@ -121,7 +121,7 @@ func TestRenameContainerInvalidParameter(t *testing.T) {
 	}
 	defer c.Close()
 
-	err = c.Containers().Rename(
+	err = c.ContainerRename(
 		context.Background(),
 		"web",
 		"",
@@ -149,7 +149,7 @@ func TestRenameContainerCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	err = c.Containers().Rename(ctx, "web", "web-new")
+	err = c.ContainerRename(ctx, "web", "web-new")
 
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("error = %v, want context.Canceled", err)
@@ -173,7 +173,7 @@ func TestRenameContainerSystemError(t *testing.T) {
 	}
 	defer c.Close()
 
-	err = c.Containers().Rename(
+	err = c.ContainerRename(
 		context.Background(),
 		"web",
 		"existing",

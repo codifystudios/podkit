@@ -44,7 +44,7 @@ func TestCreateQueriesRemove(t *testing.T) {
 	ctx := context.Background()
 
 	cli := newClient(t, "POST "+base+"localhost%2Flist?all=true&amend=true&annotations=%7B%22a%22%3A%221%22%2C%22b%22%3A%222%22%7D&images=x&images=y", "", 200, `{"Id":"abc"}`)
-	id, err := cli.Manifests().Create(ctx, "localhost/list", manifest.CreateOptions{
+	id, err := cli.ManifestCreate(ctx, "localhost/list", manifest.CreateOptions{
 		Images: []string{"x", "y"}, All: true, Amend: true, Annotations: map[string]string{"b": "2", "a": "1"},
 	})
 	if err != nil || id != "abc" {
@@ -54,20 +54,20 @@ func TestCreateQueriesRemove(t *testing.T) {
 	cli = newClient(t, "GET "+base+"list/json?tlsVerify=false", "", 200,
 		`{"schemaVersion":2,"manifests":[{"digest":"sha256:a","platform":{"architecture":"arm64","os.version":"1"}}]}`)
 	verify := false
-	list, err := cli.Manifests().Inspect(ctx, "list", manifest.RegistryOptions{TLSVerify: &verify})
+	list, err := cli.ManifestInspect(ctx, "list", manifest.RegistryOptions{TLSVerify: &verify})
 	if err != nil || list.Manifests[0].Platform.Architecture != "arm64" || list.Manifests[0].Platform.OSVersion != "1" {
 		t.Errorf("list = %+v, error = %v", list, err)
 	}
 
 	for status, want := range map[int]bool{204: true, 404: false} {
 		cli = newClient(t, "GET "+base+"list/exists", "", status, "")
-		if ok, err := cli.Manifests().Exists(ctx, "list"); err != nil || ok != want {
+		if ok, err := cli.ManifestExists(ctx, "list"); err != nil || ok != want {
 			t.Errorf("exists(%d) = %v, %v", status, ok, err)
 		}
 	}
 
 	cli = newClient(t, "DELETE "+base+"list?ignore=true", "", 200, `{"Deleted":["abc"],"Errors":[]}`)
-	if r, err := cli.Manifests().Remove(ctx, "list", manifest.RemoveOptions{Ignore: true}); err != nil || len(r.Deleted) != 1 {
+	if r, err := cli.ManifestRemove(ctx, "list", manifest.RemoveOptions{Ignore: true}); err != nil || len(r.Deleted) != 1 {
 		t.Errorf("remove = %+v, error = %v", r, err)
 	}
 }
@@ -76,7 +76,7 @@ func TestModify(t *testing.T) {
 	ctx := context.Background()
 
 	cli := newClient(t, "PUT "+base+"list", `{"operation":"update","images":["x"],"all":true,"arch":"arm64","os_version":"1","index_annotations":{"a":"1"}}`, 200, `{"Id":"abc","images":["x"]}`)
-	r, err := cli.Manifests().Add(ctx, "list", []string{"x"}, manifest.AddOptions{
+	r, err := cli.ManifestAdd(ctx, "list", []string{"x"}, manifest.AddOptions{
 		All:       true,
 		Overrides: manifest.Overrides{Arch: "arm64", OSVersion: "1", IndexAnnotations: map[string]string{"a": "1"}},
 	})
@@ -85,19 +85,19 @@ func TestModify(t *testing.T) {
 	}
 
 	cli = newClient(t, "PUT "+base+"list", `{"operation":"annotate","subject":"s"}`, 200, `{"Id":"abc"}`)
-	if _, err := cli.Manifests().Annotate(ctx, "list", nil, manifest.Overrides{Subject: "s"}); err != nil {
+	if _, err := cli.ManifestAnnotate(ctx, "list", nil, manifest.Overrides{Subject: "s"}); err != nil {
 		t.Error(err)
 	}
 
 	cli = newClient(t, "PUT "+base+"list", `{"operation":"remove","images":["sha256:a","sha256:b"]}`, 409,
 		`{"Id":"abc","images":["sha256:a"],"errors":[{}]}`)
-	r, err = cli.Manifests().RemoveImages(ctx, "list", []string{"sha256:a", "sha256:b"})
+	r, err = cli.ManifestRemoveImages(ctx, "list", []string{"sha256:a", "sha256:b"})
 	if !errdefs.IsConflict(err) || r.ID != "abc" || len(r.Images) != 1 || !strings.Contains(err.Error(), "1 item(s) failed") {
 		t.Errorf("partial = %+v, error = %v", r, err)
 	}
 
 	cli = newClient(t, "PUT "+base+"list", `{"operation":"remove","images":["sha256:a"]}`, 400, `{"Id":"abc","errors":["unknown digest"]}`)
-	_, err = cli.Manifests().RemoveImages(ctx, "list", []string{"sha256:a"})
+	_, err = cli.ManifestRemoveImages(ctx, "list", []string{"sha256:a"})
 	if !errdefs.IsInvalidParameter(err) || !strings.Contains(err.Error(), "unknown digest") {
 		t.Errorf("error = %v", err)
 	}
@@ -126,7 +126,7 @@ func TestAuthAndArtifact(t *testing.T) {
 		io.WriteString(w, `{"Id":"abc"}`)
 	})
 	auth := &registry.AuthConfig{Username: "u", Password: "p"}
-	if _, err := cli.Manifests().Add(ctx, "list", []string{"x"}, manifest.AddOptions{RegistryOptions: manifest.RegistryOptions{Auth: auth}}); err != nil {
+	if _, err := cli.ManifestAdd(ctx, "list", []string{"x"}, manifest.AddOptions{RegistryOptions: manifest.RegistryOptions{Auth: auth}}); err != nil {
 		t.Error(err)
 	}
 
@@ -153,14 +153,14 @@ func TestAuthAndArtifact(t *testing.T) {
 	})
 	kind := "t"
 	files := []manifest.File{{Name: "dir/a.txt", Content: strings.NewReader("one")}, {Name: "b.txt", Content: strings.NewReader("two")}}
-	r, err := cli.Manifests().AddArtifact(ctx, "list", files, manifest.ArtifactOptions{Type: &kind})
+	r, err := cli.ManifestAddArtifact(ctx, "list", files, manifest.ArtifactOptions{Type: &kind})
 	if err != nil || len(r.Files) != 2 {
 		t.Errorf("artifact = %+v, error = %v", r, err)
 	}
 
 	twice := []manifest.File{{Name: "a/x", Content: strings.NewReader("")}, {Name: "b/x", Content: strings.NewReader("")}}
 	for _, files := range [][]manifest.File{nil, twice} {
-		if _, err := cli.Manifests().AddArtifact(ctx, "list", files, manifest.ArtifactOptions{}); err == nil {
+		if _, err := cli.ManifestAddArtifact(ctx, "list", files, manifest.ArtifactOptions{}); err == nil {
 			t.Errorf("%d files accepted", len(files))
 		}
 	}
@@ -171,7 +171,7 @@ func TestPush(t *testing.T) {
 	const path = "POST " + base + "list/registry/host%2Frepo:v1"
 
 	cli := newClient(t, path+"?all=true&quiet=true", "", 200, `{"Id":"sha256:a"}`)
-	digest, err := cli.Manifests().Push(ctx, "list", "host/repo:v1", manifest.PushOptions{All: true})
+	digest, err := cli.ManifestPush(ctx, "list", "host/repo:v1", manifest.PushOptions{All: true})
 	if err != nil || digest != "sha256:a" {
 		t.Errorf("digest = %q, error = %v", digest, err)
 	}
@@ -183,7 +183,7 @@ func TestPush(t *testing.T) {
 	} {
 		var progress strings.Builder
 		cli = newClient(t, path+"?quiet=false", "", 200, response)
-		digest, err := cli.Manifests().Push(ctx, "list", "host/repo:v1", manifest.PushOptions{Progress: &progress})
+		digest, err := cli.ManifestPush(ctx, "list", "host/repo:v1", manifest.PushOptions{Progress: &progress})
 		ok := want == "" && err == nil && digest == "sha256:a" || want != "" && err != nil && strings.Contains(err.Error(), want)
 		if !ok || progress.String() != "copy\n" {
 			t.Errorf("digest = %q, progress = %q, error = %v", digest, progress.String(), err)

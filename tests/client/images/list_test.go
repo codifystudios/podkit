@@ -95,7 +95,7 @@ func TestListImages(t *testing.T) {
 	}
 	defer c.Close()
 
-	images, err := c.Images().List(
+	images, err := c.ImageList(
 		context.Background(),
 		image.ListOptions{
 			All: true,
@@ -307,7 +307,7 @@ func TestListImagesOptions(t *testing.T) {
 			}
 			defer c.Close()
 
-			_, err = c.Images().List(
+			_, err = c.ImageList(
 				context.Background(),
 				tt.opts,
 			)
@@ -353,7 +353,7 @@ func TestListImagesPreservesImages(t *testing.T) {
 	}
 	defer c.Close()
 
-	images, err := c.Images().List(
+	images, err := c.ImageList(
 		context.Background(),
 		image.ListOptions{
 			All: true,
@@ -415,7 +415,7 @@ func TestListImagesEmpty(t *testing.T) {
 			}
 			defer c.Close()
 
-			images, err := c.Images().List(
+			images, err := c.ImageList(
 				context.Background(),
 				image.ListOptions{},
 			)
@@ -487,7 +487,7 @@ func TestListImagesAPIErrors(t *testing.T) {
 			}
 			defer c.Close()
 
-			images, err := c.Images().List(
+			images, err := c.ImageList(
 				context.Background(),
 				image.ListOptions{},
 			)
@@ -527,7 +527,7 @@ func TestListImagesInvalidJSON(t *testing.T) {
 			}
 			defer c.Close()
 
-			images, err := c.Images().List(
+			images, err := c.ImageList(
 				context.Background(),
 				image.ListOptions{},
 			)
@@ -560,7 +560,7 @@ func TestListImagesCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	images, err := c.Images().List(
+	images, err := c.ImageList(
 		ctx,
 		image.ListOptions{},
 	)

@@ -52,26 +52,26 @@ func (e *Engine) Down(ctx context.Context, project string, opts DownOptions) (Re
 	label := filters.New()
 	label.Add("label", LabelProject+"="+project)
 
-	networks, err := e.cli.Networks().List(ctx, network.ListOptions{Filters: label})
+	networks, err := e.cli.NetworkList(ctx, network.ListOptions{Filters: label})
 	errs = append(errs, err)
 	for _, n := range networks {
 		if n.Labels[LabelProject] != project {
 			continue
 		}
-		if err := e.cli.Networks().Remove(ctx, n.Name, network.RemoveOptions{}); err != nil {
+		if err := e.cli.NetworkRemove(ctx, n.Name, network.RemoveOptions{}); err != nil {
 			errs = append(errs, err)
 			continue
 		}
 		report.add("network", n.Name, "removed")
 	}
 
-	secrets, err := e.cli.Secrets().List(ctx, secret.ListOptions{})
+	secrets, err := e.cli.SecretList(ctx, secret.ListOptions{})
 	errs = append(errs, err)
 	for _, s := range secrets {
 		if s.Spec.Labels[LabelProject] != project {
 			continue
 		}
-		if err := e.cli.Secrets().Remove(ctx, s.Spec.Name); err != nil {
+		if err := e.cli.SecretRemove(ctx, s.Spec.Name); err != nil {
 			errs = append(errs, err)
 			continue
 		}
@@ -81,7 +81,7 @@ func (e *Engine) Down(ctx context.Context, project string, opts DownOptions) (Re
 	if !opts.Volumes {
 		return report, errors.Join(errs...)
 	}
-	volumes, err := e.cli.Volumes().List(ctx, volume.ListOptions{Filters: label})
+	volumes, err := e.cli.VolumeList(ctx, volume.ListOptions{Filters: label})
 	errs = append(errs, err)
 	for _, v := range volumes {
 		if v.Labels[LabelProject] == project {
@@ -95,7 +95,7 @@ func (e *Engine) Down(ctx context.Context, project string, opts DownOptions) (Re
 func (e *Engine) removeVolumes(ctx context.Context, volumes []container.NamedVolume, report *Report) error {
 	var errs []error
 	for _, v := range volumes {
-		if err := e.cli.Volumes().Remove(ctx, v.Name, volume.RemoveOptions{}); err != nil {
+		if err := e.cli.VolumeRemove(ctx, v.Name, volume.RemoveOptions{}); err != nil {
 			if !errdefs.IsNotFound(err) {
 				errs = append(errs, err)
 			}

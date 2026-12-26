@@ -1,12 +1,12 @@
 package client_test
 
-import . "github.com/codifystudios/podkit/client"
-
 import (
 	"context"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	. "github.com/codifystudios/podkit/client"
 )
 
 func TestPing(t *testing.T) {

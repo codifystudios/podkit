@@ -154,7 +154,7 @@ func TestContainerDiff(t *testing.T) {
 			}
 			defer c.Close()
 
-			changes, err := c.Containers().Diff(
+			changes, err := c.ContainerDiff(
 				context.Background(),
 				"web",
 				container.DiffOptions{},
@@ -222,7 +222,7 @@ func TestContainerDiffAPIErrors(t *testing.T) {
 			}
 			defer c.Close()
 
-			changes, err := c.Containers().Diff(
+			changes, err := c.ContainerDiff(
 				context.Background(),
 				"web",
 				container.DiffOptions{},
@@ -280,7 +280,7 @@ func TestContainerDiffInvalidJSON(t *testing.T) {
 			}
 			defer c.Close()
 
-			changes, err := c.Containers().Diff(
+			changes, err := c.ContainerDiff(
 				context.Background(),
 				"web",
 				container.DiffOptions{},
@@ -317,7 +317,7 @@ func TestContainerDiffCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	changes, err := c.Containers().Diff(ctx, "web", container.DiffOptions{})
+	changes, err := c.ContainerDiff(ctx, "web", container.DiffOptions{})
 
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf(

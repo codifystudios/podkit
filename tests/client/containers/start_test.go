@@ -44,7 +44,7 @@ func TestStartContainer(t *testing.T) {
 	}
 	defer c.Close()
 
-	if err := c.Containers().Start(context.Background(), "web"); err != nil {
+	if err := c.ContainerStart(context.Background(), "web"); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -64,7 +64,7 @@ func TestStartContainerNotFound(t *testing.T) {
 	}
 	defer c.Close()
 
-	err = c.Containers().Start(context.Background(), "missing")
+	err = c.ContainerStart(context.Background(), "missing")
 
 	if !errdefs.IsNotFound(err) {
 		t.Errorf("expected not found error, got %v", err)
@@ -85,7 +85,7 @@ func TestStartContainerNotModified(t *testing.T) {
 	}
 	defer c.Close()
 
-	err = c.Containers().Start(context.Background(), "web")
+	err = c.ContainerStart(context.Background(), "web")
 
 	if !errdefs.IsNotModified(err) {
 		t.Errorf("expected not modified error, got %v", err)
@@ -109,7 +109,7 @@ func TestStartContainerCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	err = c.Containers().Start(ctx, "web")
+	err = c.ContainerStart(ctx, "web")
 
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("error = %v, want context.Canceled", err)

@@ -34,8 +34,8 @@ type SummaryContainer struct {
 	RestartCount uint
 }
 
-// Details is the full state of a pod.
-type Details struct {
+// Inspect is the full state of a pod.
+type Inspect struct {
 	ID               string `json:"Id"`
 	Name             string
 	Namespace        string

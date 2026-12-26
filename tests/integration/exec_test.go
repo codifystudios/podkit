@@ -25,7 +25,7 @@ func startSleeper(ctx context.Context, t *testing.T, cli *client.Client, spec co
 
 	spec.Command = []string{"sleep", "300"}
 	id := newCtr(ctx, t, cli, spec)
-	if err := cli.Containers().Start(ctx, id); err != nil {
+	if err := cli.ContainerStart(ctx, id); err != nil {
 		t.Fatal(err)
 	}
 	return id
@@ -35,7 +35,7 @@ func exitCode(ctx context.Context, t *testing.T, cli *client.Client, session str
 	t.Helper()
 
 	for {
-		s, err := cli.Exec().Inspect(ctx, session)
+		s, err := cli.ExecInspect(ctx, session)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -51,7 +51,7 @@ func TestExecStreams(t *testing.T) {
 	needBusybox(ctx, t, cli)
 	id := startSleeper(ctx, t, cli, container.CreateSpec{})
 
-	session, err := cli.Exec().Create(ctx, id, exec.CreateOptions{
+	session, err := cli.ExecCreate(ctx, id, exec.CreateOptions{
 		Cmd:         []string{"sh", "-c", "cat; echo $WHO >&2; exit 7"},
 		Env:         []string{"WHO=podkit"},
 		AttachStdin: true, AttachStdout: true, AttachStderr: true,
@@ -59,7 +59,7 @@ func TestExecStreams(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	conn, err := cli.Exec().Attach(ctx, session, exec.StartOptions{})
+	conn, err := cli.ExecAttach(ctx, session, exec.StartOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,7 +81,7 @@ func TestExecStreams(t *testing.T) {
 	if code := exitCode(ctx, t, cli, session); code != 7 {
 		t.Errorf("exit code = %d", code)
 	}
-	if err := cli.Exec().Remove(ctx, session, exec.RemoveOptions{}); err != nil {
+	if err := cli.ExecRemove(ctx, session, exec.RemoveOptions{}); err != nil {
 		t.Error(err)
 	}
 }
@@ -91,18 +91,18 @@ func TestExecTerminalAndDetached(t *testing.T) {
 	needBusybox(ctx, t, cli)
 	id := startSleeper(ctx, t, cli, container.CreateSpec{})
 
-	session, err := cli.Exec().Create(ctx, id, exec.CreateOptions{
+	session, err := cli.ExecCreate(ctx, id, exec.CreateOptions{
 		Cmd: []string{"sh", "-c", "sleep 1; stty size"}, Tty: true, AttachStdout: true,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	conn, err := cli.Exec().Attach(ctx, session, exec.StartOptions{Tty: true, Height: 20, Width: 70})
+	conn, err := cli.ExecAttach(ctx, session, exec.StartOptions{Tty: true, Height: 20, Width: 70})
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer conn.Close()
-	if err := cli.Exec().Resize(ctx, session, exec.ResizeOptions{Height: 33, Width: 111}); err != nil {
+	if err := cli.ExecResize(ctx, session, exec.ResizeOptions{Height: 33, Width: 111}); err != nil {
 		t.Error(err)
 	}
 	out, err := io.ReadAll(conn)
@@ -110,23 +110,23 @@ func TestExecTerminalAndDetached(t *testing.T) {
 		t.Errorf("terminal = %q, error = %v", out, err)
 	}
 
-	background, err := cli.Exec().Create(ctx, id, exec.CreateOptions{Cmd: []string{"sleep", "60"}})
+	background, err := cli.ExecCreate(ctx, id, exec.CreateOptions{Cmd: []string{"sleep", "60"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := cli.Exec().Start(ctx, background); err != nil {
+	if err := cli.ExecStart(ctx, background); err != nil {
 		t.Fatal(err)
 	}
-	if s, err := cli.Exec().Inspect(ctx, background); err != nil || !s.Running {
+	if s, err := cli.ExecInspect(ctx, background); err != nil || !s.Running {
 		t.Errorf("session = %+v, error = %v", s, err)
 	}
-	if err := cli.Exec().Resize(ctx, session, exec.ResizeOptions{Height: 1, Width: 1, IgnoreNotRunning: true}); err != nil {
+	if err := cli.ExecResize(ctx, session, exec.ResizeOptions{Height: 1, Width: 1, IgnoreNotRunning: true}); err != nil {
 		t.Errorf("resize of ended session: %v", err)
 	}
 	if !atLeast(t, cli, 6, 2) {
 		t.Skip("killing an exec session needs Podman 6.2")
 	}
-	if err := cli.Exec().Kill(ctx, background, exec.KillOptions{Signal: "KILL"}); err != nil {
+	if err := cli.ExecKill(ctx, background, exec.KillOptions{Signal: "KILL"}); err != nil {
 		t.Fatal(err)
 	}
 	if code := exitCode(ctx, t, cli, background); code != 137 {
@@ -139,15 +139,15 @@ func TestAttachBeforeStart(t *testing.T) {
 	needBusybox(ctx, t, cli)
 
 	id := newCtr(ctx, t, cli, container.CreateSpec{Command: []string{"echo", "first line"}})
-	if err := cli.Containers().Init(ctx, id); err != nil {
+	if err := cli.ContainerInit(ctx, id); err != nil {
 		t.Fatal(err)
 	}
-	conn, err := cli.Containers().Attach(ctx, id, container.AttachOptions{})
+	conn, err := cli.ContainerAttach(ctx, id, container.AttachOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer conn.Close()
-	if err := cli.Containers().Start(ctx, id); err != nil {
+	if err := cli.ContainerStart(ctx, id); err != nil {
 		t.Fatal(err)
 	}
 	var stdout bytes.Buffer
@@ -168,17 +168,17 @@ func owner(ctx context.Context, t *testing.T, cli *client.Client, id string, cho
 	if err := tw.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if err := cli.Containers().CopyTo(ctx, id, "/tmp", &archive, container.CopyOptions{Chown: chown}); err != nil {
+	if err := cli.ContainerCopyTo(ctx, id, "/tmp", &archive, container.CopyOptions{Chown: chown}); err != nil {
 		t.Fatal(err)
 	}
 
-	session, err := cli.Exec().Create(ctx, id, exec.CreateOptions{
+	session, err := cli.ExecCreate(ctx, id, exec.CreateOptions{
 		Cmd: []string{"sh", "-c", "stat -c %u /tmp/owned; rm /tmp/owned"}, AttachStdout: true,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	conn, err := cli.Exec().Attach(ctx, session, exec.StartOptions{})
+	conn, err := cli.ExecAttach(ctx, session, exec.StartOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -206,13 +206,13 @@ func TestArchiveCommitUsagePrune(t *testing.T) {
 		t.Errorf("changed owner = %q", got)
 	}
 
-	if s, err := cli.Containers().StatPath(ctx, id, "/etc/passwd"); err != nil || s.Name != "passwd" || s.Size == 0 || s.ModTime.IsZero() {
+	if s, err := cli.ContainerStatPath(ctx, id, "/etc/passwd"); err != nil || s.Name != "passwd" || s.Size == 0 || s.ModTime.IsZero() {
 		t.Errorf("stat = %+v, error = %v", s, err)
 	}
-	if _, err := cli.Containers().StatPath(ctx, id, "/missing"); err == nil {
+	if _, err := cli.ContainerStatPath(ctx, id, "/missing"); err == nil {
 		t.Error("stat of a missing path succeeded")
 	}
-	body, err := cli.Containers().CopyFrom(ctx, id, "/etc/passwd")
+	body, err := cli.ContainerCopyFrom(ctx, id, "/etc/passwd")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -222,7 +222,7 @@ func TestArchiveCommitUsagePrune(t *testing.T) {
 	}
 	body.Close()
 
-	stream, err := cli.Containers().Usage(ctx, id, container.UsageOptions{})
+	stream, err := cli.ContainerUsage(ctx, id, container.UsageOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -232,7 +232,7 @@ func TestArchiveCommitUsagePrune(t *testing.T) {
 		t.Errorf("usage = %+v, error = %v", u, err)
 	}
 
-	stream, err = cli.Containers().Usage(ctx, id, container.UsageOptions{OneShot: true})
+	stream, err = cli.ContainerUsage(ctx, id, container.UsageOptions{OneShot: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -243,7 +243,7 @@ func TestArchiveCommitUsagePrune(t *testing.T) {
 
 	repo := "localhost/" + label
 	var progress bytes.Buffer
-	image, err := cli.Containers().Commit(ctx, id, container.CommitOptions{
+	image, err := cli.ContainerCommit(ctx, id, container.CommitOptions{
 		Repository: repo, Tag: "v1", Progress: &progress,
 		Config: &container.ImageConfig{Cmd: []string{"from-override"}, Labels: map[string]string{"io.podkit.test": label}},
 	})
@@ -254,37 +254,37 @@ func TestArchiveCommitUsagePrune(t *testing.T) {
 		t.Error("no commit progress")
 	}
 	t.Cleanup(func() {
-		if _, err := cli.Images().Remove(context.Background(), repo+":v1", types.RemoveOptions{}); err != nil {
+		if _, err := cli.ImageRemove(context.Background(), repo+":v1", types.RemoveOptions{}); err != nil {
 			t.Errorf("remove committed image %s: %v", image, err)
 		}
 	})
-	if ok, err := cli.Images().Exists(ctx, repo+":v1"); err != nil || !ok {
+	if ok, err := cli.ImageExists(ctx, repo+":v1"); err != nil || !ok {
 		t.Errorf("committed image exists = %v, error = %v", ok, err)
 	}
-	info, err := cli.Images().Inspect(ctx, repo+":v1")
+	info, err := cli.ImageInspect(ctx, repo+":v1")
 	if err != nil || info.ID != image || !slices.Equal(info.Config.Cmd, []string{"from-override"}) || info.Config.Labels["io.podkit.test"] != label {
 		t.Errorf("committed %q = %+v, error = %v", image, info.Config, err)
 	}
 
-	if paths, err := cli.Containers().Mounted(ctx); err != nil || paths == nil {
+	if paths, err := cli.ContainerMounted(ctx); err != nil || paths == nil {
 		t.Errorf("mounted = %v, error = %v", paths, err)
 	}
-	if path, err := cli.Containers().Mount(ctx, id); err != nil {
+	if path, err := cli.ContainerMount(ctx, id); err != nil {
 		t.Logf("mount: %v", err)
-	} else if paths, err := cli.Containers().Mounted(ctx); err != nil || paths[id] != path {
+	} else if paths, err := cli.ContainerMounted(ctx); err != nil || paths[id] != path {
 		t.Errorf("mount path = %q, mounted = %q, error = %v", path, paths[id], err)
 	}
-	if err := cli.Containers().Unmount(ctx, id); err != nil {
+	if err := cli.ContainerUnmount(ctx, id); err != nil {
 		t.Logf("unmount: %v", err)
 	}
 
 	timeout := uint(1)
-	if err := cli.Containers().Stop(ctx, id, container.StopOptions{Timeout: &timeout}); err != nil {
+	if err := cli.ContainerStop(ctx, id, container.StopOptions{Timeout: &timeout}); err != nil {
 		t.Fatal(err)
 	}
 	f := filters.New()
 	f.Add("label", "io.podkit.test="+label)
-	reports, err := cli.Containers().Prune(ctx, container.PruneOptions{Confirm: true, Filters: f})
+	reports, err := cli.ContainerPrune(ctx, container.PruneOptions{Confirm: true, Filters: f})
 	if err != nil || len(reports) != 1 || reports[0].ID != id {
 		t.Errorf("prune = %+v, error = %v", reports, err)
 	}

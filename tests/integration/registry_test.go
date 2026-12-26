@@ -28,7 +28,7 @@ func startAuthRegistry(ctx context.Context, t *testing.T, cli *client.Client) st
 
 	const port = 38473
 	address := "127.0.0.1:" + strconv.Itoa(port)
-	created, err := cli.Containers().Create(ctx, container.CreateSpec{
+	created, err := cli.ContainerCreate(ctx, container.CreateSpec{
 		Image: registryImage,
 		Env: map[string]string{
 			"REGISTRY_HTTP_ADDR":           address,
@@ -43,10 +43,10 @@ func startAuthRegistry(ctx context.Context, t *testing.T, cli *client.Client) st
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { rmCtr(t, cli, created.ID) })
-	if err := cli.Containers().CopyTo(ctx, created.ID, "/", tarOf(t, map[string]string{"htpasswd": htpasswd}), container.CopyOptions{}); err != nil {
+	if err := cli.ContainerCopyTo(ctx, created.ID, "/", tarOf(t, map[string]string{"htpasswd": htpasswd}), container.CopyOptions{}); err != nil {
 		t.Fatal(err)
 	}
-	if err := cli.Containers().Start(ctx, created.ID); err != nil {
+	if err := cli.ContainerStart(ctx, created.ID); err != nil {
 		t.Fatal(err)
 	}
 
@@ -84,7 +84,7 @@ func TestRegistryAuth(t *testing.T) {
 	bad := &registry.AuthConfig{Username: "podkit", Password: "wrong"}
 
 	push := func(auth *registry.AuthConfig) error {
-		stream, err := cli.Images().Push(ctx, name, target, image.PushOptions{Auth: auth, TLSVerify: &insecure})
+		stream, err := cli.ImagePush(ctx, name, target, image.PushOptions{Auth: auth, TLSVerify: &insecure})
 		if err != nil {
 			return err
 		}
@@ -92,7 +92,7 @@ func TestRegistryAuth(t *testing.T) {
 		return drain(func() error { _, err := stream.Next(); return err })
 	}
 	pull := func(auth *registry.AuthConfig) error {
-		stream, err := cli.Images().Pull(ctx, target, image.PullOptions{Auth: auth, TLSVerify: &insecure})
+		stream, err := cli.ImagePull(ctx, target, image.PullOptions{Auth: auth, TLSVerify: &insecure})
 		if err != nil {
 			return err
 		}
@@ -109,11 +109,11 @@ func TestRegistryAuth(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := cli.Images().Remove(ctx, id, image.RemoveOptions{Force: true}); err != nil {
+	if _, err := cli.ImageRemove(ctx, id, image.RemoveOptions{Force: true}); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		_, _ = cli.Images().Remove(context.Background(), target, image.RemoveOptions{Ignore: true})
+		_, _ = cli.ImageRemove(context.Background(), target, image.RemoveOptions{Ignore: true})
 	})
 
 	if pull(bad) == nil {
@@ -122,20 +122,20 @@ func TestRegistryAuth(t *testing.T) {
 	if err := pull(good); err != nil {
 		t.Fatal(err)
 	}
-	info, err := cli.Images().Inspect(ctx, target)
+	info, err := cli.ImageInspect(ctx, target)
 	if err != nil || info.ID != id {
 		t.Errorf("pulled ID = %q, want %q, %v", info.ID, id, err)
 	}
 
 	// The build pulls its base image with the given credentials.
-	if _, err := cli.Images().Remove(ctx, target, image.RemoveOptions{}); err != nil {
+	if _, err := cli.ImageRemove(ctx, target, image.RemoveOptions{}); err != nil {
 		t.Fatal(err)
 	}
 	built := "localhost/" + randName(t) + ":v1"
 	removeImages(t, cli, built)
 	options := image.BuildOptions{Tags: []string{built}, TLSVerify: &insecure, PullPolicy: image.PullPolicyAlways}
 	build := func() error {
-		stream, err := cli.Images().Build(ctx, tarOf(t, map[string]string{"Containerfile": "FROM " + target + "\n"}), options)
+		stream, err := cli.ImageBuild(ctx, tarOf(t, map[string]string{"Containerfile": "FROM " + target + "\n"}), options)
 		if err != nil {
 			return err
 		}

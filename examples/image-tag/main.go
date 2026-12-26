@@ -6,8 +6,8 @@ import (
 	"os"
 	"time"
 
+	"github.com/codifystudios/podkit"
 	"github.com/codifystudios/podkit/api/types/image"
-	"github.com/codifystudios/podkit/client"
 )
 
 func run() error {
@@ -27,9 +27,9 @@ func run() error {
 		opts.Tag = os.Args[3]
 	}
 
-	cli, err := client.New(
-		client.FromEnv,
-		client.WithAPIVersionNegotiation(),
+	cli, err := podkit.New(
+		podkit.FromEnv,
+		podkit.WithAPIVersionNegotiation(),
 	)
 	if err != nil {
 		return err
@@ -40,7 +40,7 @@ func run() error {
 		return err
 	}
 
-	if err := cli.Images().Tag(ctx, reference, opts); err != nil {
+	if err := cli.ImageTag(ctx, reference, opts); err != nil {
 		return err
 	}
 

@@ -86,7 +86,7 @@ func TestCreateContainer(t *testing.T) {
 	}
 	defer c.Close()
 
-	got, err := c.Containers().Create(
+	got, err := c.ContainerCreate(
 		context.Background(),
 		container.CreateSpec{
 			Name:  "web",
@@ -152,7 +152,7 @@ func TestCreateContainerMinimal(t *testing.T) {
 	}
 	defer c.Close()
 
-	got, err := c.Containers().Create(
+	got, err := c.ContainerCreate(
 		context.Background(),
 		container.CreateSpec{
 			Image: "nginx:alpine",
@@ -182,7 +182,7 @@ func TestCreateContainerConflict(t *testing.T) {
 	}
 	defer c.Close()
 
-	_, err = c.Containers().Create(
+	_, err = c.ContainerCreate(
 		context.Background(),
 		container.CreateSpec{
 			Name:  "web",
@@ -210,7 +210,7 @@ func TestCreateContainerInvalidParameter(t *testing.T) {
 	}
 	defer c.Close()
 
-	_, err = c.Containers().Create(
+	_, err = c.ContainerCreate(
 		context.Background(),
 		container.CreateSpec{},
 	)
@@ -235,7 +235,7 @@ func TestCreateContainerInvalidJSON(t *testing.T) {
 	}
 	defer c.Close()
 
-	_, err = c.Containers().Create(
+	_, err = c.ContainerCreate(
 		context.Background(),
 		container.CreateSpec{
 			Image: "nginx:alpine",
@@ -264,7 +264,7 @@ func TestCreateContainerCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	_, err = c.Containers().Create(
+	_, err = c.ContainerCreate(
 		ctx,
 		container.CreateSpec{
 			Image: "nginx:alpine",

@@ -8,20 +8,20 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/codifystudios/podkit/client"
+	"github.com/codifystudios/podkit"
 )
 
 func run(ctx context.Context, reference string) error {
-	cli, err := client.New(
-		client.FromEnv,
-		client.WithAPIVersionNegotiation(),
+	cli, err := podkit.New(
+		podkit.FromEnv,
+		podkit.WithAPIVersionNegotiation(),
 	)
 	if err != nil {
 		return err
 	}
 	defer cli.Close()
 
-	history, err := cli.Images().History(ctx, reference)
+	history, err := cli.ImageHistory(ctx, reference)
 	if err != nil {
 		return err
 	}

@@ -296,7 +296,7 @@ func TestUpdateContainer(t *testing.T) {
 			}
 			defer c.Close()
 
-			if err := c.Containers().Update(
+			if err := c.ContainerUpdate(
 				context.Background(),
 				"web",
 				tt.opts,
@@ -321,7 +321,7 @@ func TestUpdateContainerNoContent(t *testing.T) {
 	}
 	defer c.Close()
 
-	err = c.Containers().Update(
+	err = c.ContainerUpdate(
 		context.Background(),
 		"web",
 		container.UpdateOptions{
@@ -381,7 +381,7 @@ func TestUpdateContainerAPIErrors(t *testing.T) {
 			}
 			defer c.Close()
 
-			err = c.Containers().Update(
+			err = c.ContainerUpdate(
 				context.Background(),
 				"web",
 				container.UpdateOptions{
@@ -413,7 +413,7 @@ func TestUpdateContainerCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	err = c.Containers().Update(
+	err = c.ContainerUpdate(
 		ctx,
 		"web",
 		container.UpdateOptions{

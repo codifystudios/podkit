@@ -16,7 +16,7 @@ const busybox = "docker.io/library/busybox:1.37"
 func needBusybox(ctx context.Context, t *testing.T, cli *client.Client) {
 	t.Helper()
 
-	exists, err := cli.Images().Exists(ctx, busybox)
+	exists, err := cli.ImageExists(ctx, busybox)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,7 +29,7 @@ func newCtr(ctx context.Context, t *testing.T, cli *client.Client, spec containe
 	t.Helper()
 
 	spec.Image = busybox
-	created, err := cli.Containers().Create(ctx, spec)
+	created, err := cli.ContainerCreate(ctx, spec)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,7 +43,7 @@ func rmCtr(t *testing.T, cli *client.Client, id string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	exists, err := cli.Containers().Exists(ctx, id, container.ExistsOptions{})
+	exists, err := cli.ContainerExists(ctx, id, container.ExistsOptions{})
 	if err != nil || !exists {
 		if err != nil {
 			t.Errorf("check container %s: %v", id, err)
@@ -51,7 +51,7 @@ func rmCtr(t *testing.T, cli *client.Client, id string) {
 		return
 	}
 	timeout := uint(1)
-	if _, err := cli.Containers().Remove(ctx, id, container.RemoveOptions{Force: true, Timeout: &timeout}); err != nil {
+	if _, err := cli.ContainerRemove(ctx, id, container.RemoveOptions{Force: true, Timeout: &timeout}); err != nil {
 		t.Errorf("remove container %s: %v", id, err)
 	}
 }
@@ -60,10 +60,10 @@ func run(ctx context.Context, t *testing.T, cli *client.Client, spec container.C
 	t.Helper()
 
 	id := newCtr(ctx, t, cli, spec)
-	if err := cli.Containers().Start(ctx, id); err != nil {
+	if err := cli.ContainerStart(ctx, id); err != nil {
 		t.Fatal(err)
 	}
-	code, err := cli.Containers().Wait(ctx, id, container.WaitOptions{
+	code, err := cli.ContainerWait(ctx, id, container.WaitOptions{
 		Conditions: []container.WaitCondition{container.WaitConditionExited},
 	})
 	if err != nil {

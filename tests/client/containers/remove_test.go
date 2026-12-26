@@ -98,7 +98,7 @@ func TestRemoveContainer(t *testing.T) {
 			}
 			defer c.Close()
 
-			reports, err := c.Containers().Remove(
+			reports, err := c.ContainerRemove(
 				context.Background(),
 				"web",
 				tt.opts,
@@ -137,7 +137,7 @@ func TestRemoveContainerNotFound(t *testing.T) {
 	}
 	defer c.Close()
 
-	reports, err := c.Containers().Remove(
+	reports, err := c.ContainerRemove(
 		context.Background(),
 		"missing",
 		container.RemoveOptions{},
@@ -167,7 +167,7 @@ func TestRemoveContainerConflict(t *testing.T) {
 	}
 	defer c.Close()
 
-	reports, err := c.Containers().Remove(
+	reports, err := c.ContainerRemove(
 		context.Background(),
 		"web",
 		container.RemoveOptions{},
@@ -199,7 +199,7 @@ func TestRemoveContainerSystemError(t *testing.T) {
 	}
 	defer c.Close()
 
-	reports, err := c.Containers().Remove(
+	reports, err := c.ContainerRemove(
 		context.Background(),
 		"web",
 		container.RemoveOptions{},
@@ -235,7 +235,7 @@ func TestRemoveContainerCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	reports, err := c.Containers().Remove(
+	reports, err := c.ContainerRemove(
 		ctx,
 		"web",
 		container.RemoveOptions{},
@@ -275,7 +275,7 @@ func TestRemoveContainerReportError(t *testing.T) {
 	}
 	defer c.Close()
 
-	reports, err := c.Containers().Remove(
+	reports, err := c.ContainerRemove(
 		context.Background(),
 		"web",
 		container.RemoveOptions{},
@@ -328,7 +328,7 @@ func TestRemoveContainerInvalidJSON(t *testing.T) {
 	}
 	defer c.Close()
 
-	reports, err := c.Containers().Remove(
+	reports, err := c.ContainerRemove(
 		context.Background(),
 		"web",
 		container.RemoveOptions{},

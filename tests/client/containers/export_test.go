@@ -115,7 +115,7 @@ func TestContainerExport(t *testing.T) {
 	}
 	defer c.Close()
 
-	stream, err := c.Containers().Export(
+	stream, err := c.ContainerExport(
 		context.Background(),
 		"web",
 	)
@@ -155,7 +155,7 @@ func TestContainerExportArchive(t *testing.T) {
 	}
 	defer c.Close()
 
-	stream, err := c.Containers().Export(
+	stream, err := c.ContainerExport(
 		context.Background(),
 		"web",
 	)
@@ -255,7 +255,7 @@ func TestContainerExportAPIErrors(t *testing.T) {
 			}
 			defer c.Close()
 
-			stream, err := c.Containers().Export(
+			stream, err := c.ContainerExport(
 				context.Background(),
 				"web",
 			)
@@ -289,7 +289,7 @@ func TestContainerExportCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	stream, err := c.Containers().Export(ctx, "web")
+	stream, err := c.ContainerExport(ctx, "web")
 
 	if stream != nil {
 		stream.Close()
@@ -343,7 +343,7 @@ func TestContainerExportStreaming(t *testing.T) {
 	)
 	defer cancel()
 
-	stream, err := c.Containers().Export(ctx, "web")
+	stream, err := c.ContainerExport(ctx, "web")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -401,7 +401,7 @@ func TestContainerExportCancelInFlight(t *testing.T) {
 	)
 	defer cancel()
 
-	stream, err := c.Containers().Export(ctx, "web")
+	stream, err := c.ContainerExport(ctx, "web")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -459,7 +459,7 @@ func TestContainerExportClose(t *testing.T) {
 	)
 	defer cancel()
 
-	stream, err := c.Containers().Export(ctx, "web")
+	stream, err := c.ContainerExport(ctx, "web")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -509,7 +509,7 @@ func TestContainerExportTruncatedResponse(t *testing.T) {
 	}
 	defer c.Close()
 
-	stream, err := c.Containers().Export(
+	stream, err := c.ContainerExport(
 		context.Background(),
 		"web",
 	)

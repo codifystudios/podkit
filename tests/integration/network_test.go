@@ -19,7 +19,7 @@ func TestNetworkDNSAndLifecycle(t *testing.T) {
 	name := randName(t)
 	label := filters.Args{"label": {"io.podkit.test=" + name}}
 
-	created, err := cli.Networks().Create(ctx, network.CreateOptions{
+	created, err := cli.NetworkCreate(ctx, network.CreateOptions{
 		Name:   name,
 		Labels: map[string]string{"io.podkit.test": name},
 	})
@@ -30,9 +30,9 @@ func TestNetworkDNSAndLifecycle(t *testing.T) {
 		cleanupCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 
-		exists, err := cli.Networks().Exists(cleanupCtx, name)
+		exists, err := cli.NetworkExists(cleanupCtx, name)
 		if err == nil && exists {
-			err = cli.Networks().Remove(cleanupCtx, name, network.RemoveOptions{})
+			err = cli.NetworkRemove(cleanupCtx, name, network.RemoveOptions{})
 		}
 		if err != nil {
 			t.Errorf("remove network %s: %v", name, err)
@@ -54,7 +54,7 @@ func TestNetworkDNSAndLifecycle(t *testing.T) {
 	server := onNet("sh", "-c", "echo podkit > /tmp/index.html && httpd -f -p 8080 -h /tmp")
 	server.Name = name + "-server"
 	serverID := newCtr(ctx, t, cli, server)
-	if err := cli.Containers().Start(ctx, serverID); err != nil {
+	if err := cli.ContainerStart(ctx, serverID); err != nil {
 		t.Fatal(err)
 	}
 
@@ -63,7 +63,7 @@ func TestNetworkDNSAndLifecycle(t *testing.T) {
 		t.Errorf("container name did not resolve, exit code %d", code)
 	}
 
-	inspect, err := cli.Networks().Inspect(ctx, name)
+	inspect, err := cli.NetworkInspect(ctx, name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,10 +71,10 @@ func TestNetworkDNSAndLifecycle(t *testing.T) {
 		t.Errorf("server container is missing from network: %+v", inspect.Containers)
 	}
 
-	if err := cli.Networks().Disconnect(ctx, name, serverID, network.DisconnectOptions{}); err != nil {
+	if err := cli.NetworkDisconnect(ctx, name, serverID, network.DisconnectOptions{}); err != nil {
 		t.Fatal(err)
 	}
-	if err := cli.Networks().Connect(ctx, name, serverID, network.ConnectOptions{Aliases: []string{"api"}}); err != nil {
+	if err := cli.NetworkConnect(ctx, name, serverID, network.ConnectOptions{Aliases: []string{"api"}}); err != nil {
 		t.Fatal(err)
 	}
 	alias := "for i in $(seq 20); do wget -qO- http://api:8080/ | grep -q podkit && exit 0; sleep 0.5; done; exit 1"
@@ -82,12 +82,12 @@ func TestNetworkDNSAndLifecycle(t *testing.T) {
 		t.Errorf("network alias did not resolve, exit code %d", code)
 	}
 
-	if err := cli.Networks().Remove(ctx, name, network.RemoveOptions{}); err == nil {
+	if err := cli.NetworkRemove(ctx, name, network.RemoveOptions{}); err == nil {
 		t.Fatal("removed a network that is in use")
 	}
 
 	rmCtr(t, cli, serverID)
-	reports, err := cli.Networks().Prune(ctx, network.PruneOptions{Confirm: true, Filters: label})
+	reports, err := cli.NetworkPrune(ctx, network.PruneOptions{Confirm: true, Filters: label})
 	if err != nil {
 		t.Fatal(err)
 	}

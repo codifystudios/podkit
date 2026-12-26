@@ -10,26 +10,10 @@ import (
 	"github.com/codifystudios/podkit/api/types/container"
 	"github.com/codifystudios/podkit/api/types/pod"
 	"github.com/codifystudios/podkit/internal/query"
-	"github.com/codifystudios/podkit/pkg/jsonstream"
+	"github.com/codifystudios/podkit/pkg/stream"
 )
 
-// Stream reads successive results. Next must not be called concurrently.
-type Stream[T any] struct {
-	body io.ReadCloser
-	dec  *jsonstream.Decoder[T]
-}
-
-// Next returns the next result, or io.EOF after the last one.
-func (s *Stream[T]) Next() (T, error) {
-	return s.dec.Decode()
-}
-
-// Close closes the underlying stream.
-func (s *Stream[T]) Close() error {
-	return s.body.Close()
-}
-
-func open[T any](ctx context.Context, c *Client, path string, q url.Values) (*Stream[T], error) {
+func open[T any](ctx context.Context, c *Client, path string, q url.Values) (*stream.Values[T], error) {
 	resp, err := c.backend.Get(ctx, path, q)
 	if err != nil {
 		return nil, err
@@ -37,10 +21,10 @@ func open[T any](ctx context.Context, c *Client, path string, q url.Values) (*St
 	if err := c.backend.CheckResponse(resp); err != nil {
 		return nil, err
 	}
-	return &Stream[T]{body: resp.Body, dec: jsonstream.NewDecoder[T](resp.Body)}, nil
+	return stream.NewValues[T](resp.Body), nil
 }
 
-func first[T any](s *Stream[T], err error) (T, error) {
+func first[T any](s *stream.Values[T], err error) (T, error) {
 	var result T
 	if err != nil {
 		return result, err
@@ -54,7 +38,7 @@ func first[T any](s *Stream[T], err error) (T, error) {
 	return result, err
 }
 
-func (c *Client) top(ctx context.Context, name string, opts pod.TopOptions, stream bool) (*Stream[container.TopResponse], error) {
+func (c *Client) top(ctx context.Context, name string, opts pod.TopOptions, stream bool) (*stream.Values[container.TopResponse], error) {
 	q := url.Values{}
 	query.SetBool(q, "stream", stream)
 	query.SetString(q, "ps_args", strings.Join(opts.Descriptors, ","))
@@ -70,11 +54,11 @@ func (c *Client) Top(ctx context.Context, name string, opts pod.TopOptions) (con
 }
 
 // TopStream repeats the process listing until it is closed.
-func (c *Client) TopStream(ctx context.Context, name string, opts pod.TopOptions) (*Stream[container.TopResponse], error) {
+func (c *Client) TopStream(ctx context.Context, name string, opts pod.TopOptions) (*stream.Values[container.TopResponse], error) {
 	return c.top(ctx, name, opts, true)
 }
 
-func (c *Client) stats(ctx context.Context, opts pod.StatsOptions, stream bool) (*Stream[[]pod.Usage], error) {
+func (c *Client) stats(ctx context.Context, opts pod.StatsOptions, stream bool) (*stream.Values[[]pod.Usage], error) {
 	if opts.All && len(opts.Pods) > 0 {
 		return nil, errors.New("pod stats: All and Pods exclude each other")
 	}
@@ -97,6 +81,6 @@ func (c *Client) Stats(ctx context.Context, opts pod.StatsOptions) ([]pod.Usage,
 }
 
 // StatsStream samples until it is closed.
-func (c *Client) StatsStream(ctx context.Context, opts pod.StatsOptions) (*Stream[[]pod.Usage], error) {
+func (c *Client) StatsStream(ctx context.Context, opts pod.StatsOptions) (*stream.Values[[]pod.Usage], error) {
 	return c.stats(ctx, opts, true)
 }

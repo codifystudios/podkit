@@ -7,8 +7,8 @@ import (
 	"os"
 	"time"
 
+	"github.com/codifystudios/podkit"
 	"github.com/codifystudios/podkit/api/types/image"
-	"github.com/codifystudios/podkit/client"
 )
 
 func run(args []string, all bool) error {
@@ -30,9 +30,9 @@ func run(args []string, all bool) error {
 		}
 	}
 
-	cli, err := client.New(
-		client.FromEnv,
-		client.WithAPIVersionNegotiation(),
+	cli, err := podkit.New(
+		podkit.FromEnv,
+		podkit.WithAPIVersionNegotiation(),
 	)
 	if err != nil {
 		return err
@@ -43,7 +43,7 @@ func run(args []string, all bool) error {
 		return err
 	}
 
-	if err := cli.Images().Untag(ctx, args[0], opts); err != nil {
+	if err := cli.ImageUntag(ctx, args[0], opts); err != nil {
 		return err
 	}
 

@@ -41,7 +41,7 @@ func TestCreateAndInspect(t *testing.T) {
 
 	cli := newClient(t, "POST /v6.2.1/libpod/containers/web/exec",
 		`{"Cmd":["sh"],"Env":["A=1"],"Tty":true,"AttachStdout":true,"ConsoleSize":[24,80]}`, 201, `{"Id":"abc"}`)
-	id, err := cli.Exec().Create(ctx, "web", exec.CreateOptions{
+	id, err := cli.ExecCreate(ctx, "web", exec.CreateOptions{
 		Cmd: []string{"sh"}, Env: []string{"A=1"}, Tty: true, AttachStdout: true,
 		ConsoleSize: &[2]uint16{24, 80},
 	})
@@ -50,7 +50,7 @@ func TestCreateAndInspect(t *testing.T) {
 	}
 
 	cli = newClient(t, "GET /v6.2.1/libpod/exec/abc/json", "", 200, `{"ID":"abc","Running":true,"ExitCode":3}`)
-	s, err := cli.Exec().Inspect(ctx, "abc")
+	s, err := cli.ExecInspect(ctx, "abc")
 	if err != nil || s.ID != "abc" || !s.Running || s.ExitCode != 3 {
 		t.Errorf("session = %+v, error = %v", s, err)
 	}
@@ -64,19 +64,19 @@ func TestSessionActions(t *testing.T) {
 		call          func(*client.Client) error
 	}{
 		{"POST /v6.2.1/libpod/exec/abc/start", `{"Detach":true,"Tty":false}`,
-			func(c *client.Client) error { return c.Exec().Start(ctx, "abc") }},
+			func(c *client.Client) error { return c.ExecStart(ctx, "abc") }},
 		{"POST /v6.2.1/libpod/exec/abc/resize?h=24&w=80", "",
 			func(c *client.Client) error {
-				return c.Exec().Resize(ctx, "abc", exec.ResizeOptions{Height: 24, Width: 80})
+				return c.ExecResize(ctx, "abc", exec.ResizeOptions{Height: 24, Width: 80})
 			}},
 		{"POST /v6.2.1/libpod/exec/abc/resize?h=24&running=true&w=80", "",
 			func(c *client.Client) error {
-				return c.Exec().Resize(ctx, "abc", exec.ResizeOptions{Height: 24, Width: 80, IgnoreNotRunning: true})
+				return c.ExecResize(ctx, "abc", exec.ResizeOptions{Height: 24, Width: 80, IgnoreNotRunning: true})
 			}},
 		{"POST /v6.2.1/libpod/exec/abc/kill?signal=TERM", "",
-			func(c *client.Client) error { return c.Exec().Kill(ctx, "abc", exec.KillOptions{Signal: "TERM"}) }},
+			func(c *client.Client) error { return c.ExecKill(ctx, "abc", exec.KillOptions{Signal: "TERM"}) }},
 		{"POST /v6.2.1/libpod/exec/abc/remove", `{"Force":true}`,
-			func(c *client.Client) error { return c.Exec().Remove(ctx, "abc", exec.RemoveOptions{Force: true}) }},
+			func(c *client.Client) error { return c.ExecRemove(ctx, "abc", exec.RemoveOptions{Force: true}) }},
 	} {
 		if err := tc.call(newClient(t, tc.request, tc.body, 200, "")); err != nil {
 			t.Errorf("%s: %v", tc.request, err)

@@ -1,11 +1,11 @@
 package image_test
 
-import . "github.com/codifystudios/podkit/api/types/image"
-
 import (
 	"encoding/json"
 	"reflect"
 	"testing"
+
+	. "github.com/codifystudios/podkit/api/types/image"
 )
 
 func TestRemoveReportJSON(t *testing.T) {

@@ -1,11 +1,10 @@
 package image_test
 
-import . "github.com/codifystudios/podkit/api/types/image"
-
 import (
 	"testing"
 	"time"
 
+	. "github.com/codifystudios/podkit/api/types/image"
 	"github.com/codifystudios/podkit/api/types/registry"
 )
 

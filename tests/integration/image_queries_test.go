@@ -13,10 +13,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/codifystudios/podkit/pkg/stream"
+
 	"github.com/codifystudios/podkit/api/types/container"
 	"github.com/codifystudios/podkit/api/types/image"
 	"github.com/codifystudios/podkit/client"
-	"github.com/codifystudios/podkit/client/images"
 )
 
 func tarOf(t *testing.T, files map[string]string) *bytes.Buffer {
@@ -38,7 +39,7 @@ func tarOf(t *testing.T, files map[string]string) *bytes.Buffer {
 	return &buf
 }
 
-func finish(t *testing.T, stream *images.BuildStream, err error) string {
+func finish(t *testing.T, stream *stream.Build, err error) string {
 	t.Helper()
 
 	if err != nil {
@@ -58,7 +59,7 @@ func removeImages(t *testing.T, cli *client.Client, references ...string) {
 	t.Helper()
 
 	t.Cleanup(func() {
-		_, err := cli.Images().RemoveMany(context.Background(), references, image.RemoveManyOptions{Ignore: true})
+		_, err := cli.ImageRemoveMany(context.Background(), references, image.RemoveManyOptions{Ignore: true})
 		if err != nil {
 			t.Error(err)
 		}
@@ -71,31 +72,31 @@ func TestImageImportAndQueries(t *testing.T) {
 
 	name := "localhost/" + randName(t) + ":v1"
 	removeImages(t, cli, name)
-	id, err := cli.Images().Import(ctx, tarOf(t, map[string]string{"hello": "world"}), image.ImportOptions{
+	id, err := cli.ImageImport(ctx, tarOf(t, map[string]string{"hello": "world"}), image.ImportOptions{
 		Reference: name, Changes: []string{"CMD /hello"}, Message: "podkit",
 	})
 	if err != nil || id == "" {
 		t.Fatalf("Import() = %q, %v", id, err)
 	}
 
-	tree, err := cli.Images().Tree(ctx, name, image.TreeOptions{})
+	tree, err := cli.ImageTree(ctx, name, image.TreeOptions{})
 	if err != nil || !strings.Contains(tree, name) {
 		t.Errorf("Tree() = %q, %v", tree, err)
 	}
-	changes, err := cli.Images().Changes(ctx, name, image.ChangesOptions{})
+	changes, err := cli.ImageChanges(ctx, name, image.ChangesOptions{})
 	if err != nil || !slices.ContainsFunc(changes, func(c container.Change) bool { return c.Path == "/hello" }) {
 		t.Errorf("Changes() = %v, %v", changes, err)
 	}
-	names, err := cli.Images().Resolve(ctx, "docker.io/library/busybox")
+	names, err := cli.ImageResolve(ctx, "docker.io/library/busybox")
 	if err != nil || !slices.Contains(names, "docker.io/library/busybox:latest") {
 		t.Errorf("Resolve() = %v, %v", names, err)
 	}
 
-	report, err := cli.Images().RemoveMany(ctx, []string{name}, image.RemoveManyOptions{})
+	report, err := cli.ImageRemoveMany(ctx, []string{name}, image.RemoveManyOptions{})
 	if err != nil || len(report.Deleted) == 0 {
 		t.Errorf("RemoveMany() = %+v, %v", report, err)
 	}
-	if _, err := cli.Images().RemoveMany(ctx, []string{name}, image.RemoveManyOptions{}); err == nil {
+	if _, err := cli.ImageRemoveMany(ctx, []string{name}, image.RemoveManyOptions{}); err == nil {
 		t.Error("removing a missing image succeeded")
 	}
 }
@@ -104,7 +105,7 @@ func TestImageImportAndQueries(t *testing.T) {
 func TestImageSearch(t *testing.T) {
 	ctx, cli := newClient(t)
 
-	results, err := cli.Images().Search(ctx, "docker.io/library/busybox", image.SearchOptions{Limit: 3})
+	results, err := cli.ImageSearch(ctx, "docker.io/library/busybox", image.SearchOptions{Limit: 3})
 	if err != nil {
 		t.Skipf("registry search unavailable: %v", err)
 	}
@@ -133,9 +134,9 @@ func TestBuildSettings(t *testing.T) {
 	}
 	if atLeast(t, cli, 5, 6) {
 		options.Contexts = map[string]image.BuildContext{"deps": {Archive: tarOf(t, map[string]string{"extra": "e"})}}
-		stream, err := cli.Images().Build(ctx, tarOf(t, map[string]string{"Containerfile": containerfile, "token": "s3"}), options)
+		stream, err := cli.ImageBuild(ctx, tarOf(t, map[string]string{"Containerfile": containerfile, "token": "s3"}), options)
 		finish(t, stream, err)
-		info, err := cli.Images().Inspect(ctx, name)
+		info, err := cli.ImageInspect(ctx, name)
 		if err != nil || !slices.Contains(info.Config.Env, "PODKIT=1") {
 			t.Errorf("env = %v, %v", info.Config.Env, err)
 		}
@@ -154,10 +155,10 @@ func TestBuildAndLoadLocal(t *testing.T) {
 	}
 	name := "localhost/" + randName(t) + ":v1"
 	removeImages(t, cli, name)
-	stream, err := cli.Images().BuildLocal(ctx, dir, image.BuildOptions{Tags: []string{name}, Containerfile: filepath.Join(dir, "Containerfile")})
+	stream, err := cli.ImageBuildLocal(ctx, dir, image.BuildOptions{Tags: []string{name}, Containerfile: filepath.Join(dir, "Containerfile")})
 	finish(t, stream, err)
 
-	saved, err := cli.Images().Save(ctx, name, image.SaveOptions{})
+	saved, err := cli.ImageSave(ctx, name, image.SaveOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -171,7 +172,7 @@ func TestBuildAndLoadLocal(t *testing.T) {
 	if _, err := io.Copy(file, saved); err != nil {
 		t.Fatal(err)
 	}
-	report, err := cli.Images().LoadLocal(ctx, archive)
+	report, err := cli.ImageLoadLocal(ctx, archive)
 	if err != nil || len(report.Names) == 0 {
 		t.Errorf("LoadLocal() = %+v, %v", report, err)
 	}

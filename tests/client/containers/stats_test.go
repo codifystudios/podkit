@@ -141,7 +141,7 @@ func TestContainerStats(t *testing.T) {
 			}
 			defer c.Close()
 
-			stream, err := c.Containers().Stats(
+			stream, err := c.ContainerStats(
 				context.Background(),
 				tt.opts,
 			)
@@ -261,7 +261,7 @@ func TestContainerStatsMultipleContainers(t *testing.T) {
 	}
 	defer c.Close()
 
-	stream, err := c.Containers().Stats(
+	stream, err := c.ContainerStats(
 		context.Background(),
 		container.StatsOptions{
 			Containers: []string{"web", "db"},
@@ -304,7 +304,7 @@ func TestContainerStatsEmptyReport(t *testing.T) {
 	}
 	defer c.Close()
 
-	stream, err := c.Containers().Stats(
+	stream, err := c.ContainerStats(
 		context.Background(),
 		container.StatsOptions{},
 	)
@@ -366,7 +366,7 @@ func TestContainerStatsAPIErrors(t *testing.T) {
 			}
 			defer c.Close()
 
-			stream, err := c.Containers().Stats(
+			stream, err := c.ContainerStats(
 				context.Background(),
 				container.StatsOptions{},
 			)
@@ -417,7 +417,7 @@ func TestContainerStatsReportError(t *testing.T) {
 			}
 			defer c.Close()
 
-			stream, err := c.Containers().Stats(
+			stream, err := c.ContainerStats(
 				context.Background(),
 				container.StatsOptions{},
 			)
@@ -453,7 +453,7 @@ func TestContainerStatsInvalidJSON(t *testing.T) {
 	}
 	defer c.Close()
 
-	stream, err := c.Containers().Stats(
+	stream, err := c.ContainerStats(
 		context.Background(),
 		container.StatsOptions{},
 	)
@@ -483,7 +483,7 @@ func TestContainerStatsInvalidInterval(t *testing.T) {
 	}
 	defer c.Close()
 
-	stream, err := c.Containers().Stats(
+	stream, err := c.ContainerStats(
 		context.Background(),
 		container.StatsOptions{
 			Interval: -1,
@@ -517,7 +517,7 @@ func TestContainerStatsCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	stream, err := c.Containers().Stats(
+	stream, err := c.ContainerStats(
 		ctx,
 		container.StatsOptions{},
 	)
@@ -570,7 +570,7 @@ func TestContainerStatsStreaming(t *testing.T) {
 	)
 	defer cancel()
 
-	stream, err := c.Containers().Stats(
+	stream, err := c.ContainerStats(
 		ctx,
 		container.StatsOptions{
 			Stream: true,
@@ -634,7 +634,7 @@ func TestContainerStatsCancelInFlight(t *testing.T) {
 	)
 	defer cancel()
 
-	stream, err := c.Containers().Stats(
+	stream, err := c.ContainerStats(
 		ctx,
 		container.StatsOptions{
 			Stream: true,
@@ -686,7 +686,7 @@ func TestContainerStatsClose(t *testing.T) {
 	)
 	defer cancel()
 
-	stream, err := c.Containers().Stats(
+	stream, err := c.ContainerStats(
 		ctx,
 		container.StatsOptions{
 			Stream: true,

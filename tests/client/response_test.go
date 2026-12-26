@@ -16,7 +16,7 @@ const maxErrorBodySize = 64 * 1024
 func TestCheckResponseSuccess(t *testing.T) {
 	cli, body := respond(t, http.StatusOK, "archive")
 
-	stream, err := cli.Containers().Export(context.Background(), "test")
+	stream, err := cli.ContainerExport(context.Background(), "test")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,7 +30,7 @@ func TestCheckResponseSuccess(t *testing.T) {
 func TestCheckResponseError(t *testing.T) {
 	cli, body := respond(t, http.StatusNotFound, `{"message":"container not found"}`)
 
-	_, err := cli.Containers().Inspect(context.Background(), "test", container.InspectOptions{})
+	_, err := cli.ContainerInspect(context.Background(), "test", container.InspectOptions{})
 
 	var apiErr *client.APIError
 
@@ -54,7 +54,7 @@ func TestCheckResponseError(t *testing.T) {
 func TestCheckResponseBodyLimit(t *testing.T) {
 	cli, body := respond(t, http.StatusInternalServerError, strings.Repeat("x", maxErrorBodySize*2))
 
-	_, err := cli.Containers().Inspect(context.Background(), "test", container.InspectOptions{})
+	_, err := cli.ContainerInspect(context.Background(), "test", container.InspectOptions{})
 
 	var apiErr *client.APIError
 
@@ -74,7 +74,7 @@ func TestCheckResponseBodyLimit(t *testing.T) {
 func TestDecodeResponse(t *testing.T) {
 	cli, body := respond(t, http.StatusOK, `{"Id":"abc123"}`)
 
-	result, err := cli.Containers().Inspect(context.Background(), "test", container.InspectOptions{})
+	result, err := cli.ContainerInspect(context.Background(), "test", container.InspectOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,7 +91,7 @@ func TestDecodeResponse(t *testing.T) {
 func TestDecodeResponseInvalidJSON(t *testing.T) {
 	cli, body := respond(t, http.StatusOK, "invalid JSON")
 
-	if _, err := cli.Containers().Inspect(context.Background(), "test", container.InspectOptions{}); err == nil {
+	if _, err := cli.ContainerInspect(context.Background(), "test", container.InspectOptions{}); err == nil {
 		t.Fatal("expected decoding error")
 	}
 
@@ -103,7 +103,7 @@ func TestDecodeResponseInvalidJSON(t *testing.T) {
 func TestDecodeResponseNoContent(t *testing.T) {
 	cli, body := respond(t, http.StatusNoContent, "")
 
-	if _, err := cli.Containers().Inspect(context.Background(), "test", container.InspectOptions{}); err != nil {
+	if _, err := cli.ContainerInspect(context.Background(), "test", container.InspectOptions{}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -115,7 +115,7 @@ func TestDecodeResponseNoContent(t *testing.T) {
 func TestCloseResponse(t *testing.T) {
 	cli, body := respond(t, http.StatusOK, "response content")
 
-	if err := cli.Containers().Start(context.Background(), "test"); err != nil {
+	if err := cli.ContainerStart(context.Background(), "test"); err != nil {
 		t.Fatal(err)
 	}
 

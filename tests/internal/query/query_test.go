@@ -1,13 +1,12 @@
 package query_test
 
-import . "github.com/codifystudios/podkit/internal/query"
-
 import (
 	"net/url"
 	"reflect"
 	"testing"
 
 	"github.com/codifystudios/podkit/api/types/filters"
+	. "github.com/codifystudios/podkit/internal/query"
 )
 
 func TestSetString(t *testing.T) {

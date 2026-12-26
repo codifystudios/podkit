@@ -29,7 +29,7 @@ Export multiple images:
 
 ## SDK Usage
 
-    stream, err := cli.Images().Save(
+    stream, err := cli.ImageSave(
         ctx,
         "localhost/myapp:latest",
         image.SaveOptions{

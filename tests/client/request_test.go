@@ -25,7 +25,7 @@ func TestBuildURL(t *testing.T) {
 	}{
 		{
 			name: "versioned endpoint",
-			call: func(c *client.Client) { _, _ = c.Containers().Inspect(ctx, "test", container.InspectOptions{}) },
+			call: func(c *client.Client) { _, _ = c.ContainerInspect(ctx, "test", container.InspectOptions{}) },
 			want: "http://localhost:8080/v5.0.0/libpod/containers/test/json",
 		},
 		{
@@ -35,13 +35,13 @@ func TestBuildURL(t *testing.T) {
 		},
 		{
 			name: "query parameters",
-			call: func(c *client.Client) { _, _ = c.Images().List(ctx, image.ListOptions{All: true}) },
+			call: func(c *client.Client) { _, _ = c.ImageList(ctx, image.ListOptions{All: true}) },
 			want: "http://localhost:8080/v5.0.0/libpod/images/json?all=true",
 		},
 		{
 			name: "escaped query",
 			call: func(c *client.Client) {
-				_, _ = c.Images().List(ctx, image.ListOptions{Filters: filters.Args{"reference": {"hello world"}}})
+				_, _ = c.ImageList(ctx, image.ListOptions{Filters: filters.Args{"reference": {"hello world"}}})
 			},
 			want: "http://localhost:8080/v5.0.0/libpod/images/json?all=false&filters=%7B%22reference%22%3A%5B%22hello+world%22%5D%7D",
 		},
@@ -100,7 +100,7 @@ func TestGet(t *testing.T) {
 		w.Write([]byte("[]"))
 	}, client.WithVersion("5.0.0"))
 
-	if _, err := cli.Containers().List(context.Background(), container.ListOptions{All: true}); err != nil {
+	if _, err := cli.ContainerList(context.Background(), container.ListOptions{All: true}); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -131,7 +131,7 @@ func TestPost(t *testing.T) {
 		w.Write([]byte(`{"Id":"abc123"}`))
 	})
 
-	if _, err := cli.Containers().Create(context.Background(), container.CreateSpec{Name: "test-container"}); err != nil {
+	if _, err := cli.ContainerCreate(context.Background(), container.CreateSpec{Name: "test-container"}); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -145,7 +145,7 @@ func TestDelete(t *testing.T) {
 		w.Write([]byte("[]"))
 	})
 
-	if _, err := cli.Containers().Remove(context.Background(), "test", container.RemoveOptions{}); err != nil {
+	if _, err := cli.ContainerRemove(context.Background(), "test", container.RemoveOptions{}); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -160,7 +160,7 @@ func TestRequestCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	_, err = cli.Containers().List(ctx, container.ListOptions{})
+	_, err = cli.ContainerList(ctx, container.ListOptions{})
 
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("expected context.Canceled, got %v", err)
@@ -186,7 +186,7 @@ func TestRequestAutomaticNegotiation(t *testing.T) {
 	}, client.WithAPIVersionNegotiation())
 
 	for i := 0; i < 2; i++ {
-		if _, err := cli.Containers().List(context.Background(), container.ListOptions{}); err != nil {
+		if _, err := cli.ContainerList(context.Background(), container.ListOptions{}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -211,7 +211,7 @@ func TestRequestEscapedPath(t *testing.T) {
 		w.Write([]byte("{}"))
 	}, client.WithVersion("5.0.0"))
 
-	if _, err := cli.Images().Inspect(context.Background(), "docker.io/library/nginx:alpine"); err != nil {
+	if _, err := cli.ImageInspect(context.Background(), "docker.io/library/nginx:alpine"); err != nil {
 		t.Fatal(err)
 	}
 }

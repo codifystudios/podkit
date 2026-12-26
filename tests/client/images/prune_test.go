@@ -191,7 +191,7 @@ func TestPruneImages(t *testing.T) {
 			}
 			defer cli.Close()
 
-			reports, err := cli.Images().Prune(
+			reports, err := cli.ImagePrune(
 				context.Background(),
 				tt.options,
 			)
@@ -296,7 +296,7 @@ func TestPruneImagesInvalidOptions(t *testing.T) {
 			}
 			defer cli.Close()
 
-			reports, err := cli.Images().Prune(
+			reports, err := cli.ImagePrune(
 				context.Background(),
 				tt.options,
 			)

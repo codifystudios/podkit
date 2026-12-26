@@ -44,7 +44,7 @@ func newEnv(t *testing.T) *env {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ok, err := cli.Images().Exists(ctx, busybox); err != nil || !ok {
+	if ok, err := cli.ImageExists(ctx, busybox); err != nil || !ok {
 		t.Skipf("%s is not available locally; run: podman pull %s", busybox, busybox)
 	}
 
@@ -64,12 +64,12 @@ func newEnv(t *testing.T) *env {
 func removeImages(t *testing.T, cli *client.Client, project string) {
 	label := filters.New()
 	label.Add("label", compose.LabelProject+"="+project)
-	list, err := cli.Images().List(context.Background(), image.ListOptions{Filters: label})
+	list, err := cli.ImageList(context.Background(), image.ListOptions{Filters: label})
 	if err != nil {
 		t.Error(err)
 	}
 	for _, built := range list {
-		_, err := cli.Images().Remove(context.Background(), built.ID, image.RemoveOptions{Force: true})
+		_, err := cli.ImageRemove(context.Background(), built.ID, image.RemoveOptions{Force: true})
 		if err != nil && !errdefs.IsNotFound(err) {
 			t.Error(err)
 		}
@@ -115,7 +115,7 @@ func (e *env) read(t *testing.T, ctr, file string) string {
 
 	var last error
 	for range 50 {
-		archive, err := e.cli.Containers().CopyFrom(e.ctx, e.name+"-"+ctr, file)
+		archive, err := e.cli.ContainerCopyFrom(e.ctx, e.name+"-"+ctr, file)
 		if err == nil {
 			reader := tar.NewReader(archive)
 			_, err = reader.Next()

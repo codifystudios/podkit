@@ -72,7 +72,7 @@ func TestAttachHalfClose(t *testing.T) {
 				io.WriteString(conn, "got "+string(in))
 			})
 
-			conn, err := cli.Exec().Attach(context.Background(), "abc", exec.StartOptions{})
+			conn, err := cli.ExecAttach(context.Background(), "abc", exec.StartOptions{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -97,7 +97,7 @@ func TestAttachCancel(t *testing.T) {
 	})
 
 	ctx, cancel := context.WithCancel(context.Background())
-	conn, err := cli.Exec().Attach(ctx, "abc", exec.StartOptions{})
+	conn, err := cli.ExecAttach(ctx, "abc", exec.StartOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -128,7 +128,7 @@ func TestAttachRefused(t *testing.T) {
 		cli := upgrade(t, "tcp", func(conn net.Conn, _ *bufio.Reader) {
 			io.WriteString(conn, response)
 		})
-		_, err := cli.Exec().Attach(context.Background(), "abc", exec.StartOptions{})
+		_, err := cli.ExecAttach(context.Background(), "abc", exec.StartOptions{})
 		if err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("error = %v, want %q", err, want)
 		}

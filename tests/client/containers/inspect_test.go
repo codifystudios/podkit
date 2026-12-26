@@ -104,7 +104,7 @@ func TestInspectContainer(t *testing.T) {
 	}
 	defer c.Close()
 
-	got, err := c.Containers().Inspect(context.Background(), "web", container.InspectOptions{})
+	got, err := c.ContainerInspect(context.Background(), "web", container.InspectOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -222,7 +222,7 @@ func TestInspectContainerLegacyEntrypoint(t *testing.T) {
 	}
 	defer c.Close()
 
-	got, err := c.Containers().Inspect(context.Background(), "abc123", container.InspectOptions{})
+	got, err := c.ContainerInspect(context.Background(), "abc123", container.InspectOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -252,7 +252,7 @@ func TestInspectContainerNotFound(t *testing.T) {
 	}
 	defer c.Close()
 
-	_, err = c.Containers().Inspect(context.Background(), "missing", container.InspectOptions{})
+	_, err = c.ContainerInspect(context.Background(), "missing", container.InspectOptions{})
 
 	if !errdefs.IsNotFound(err) {
 		t.Errorf("expected not found error, got %v", err)
@@ -273,7 +273,7 @@ func TestInspectContainerInvalidJSON(t *testing.T) {
 	}
 	defer c.Close()
 
-	_, err = c.Containers().Inspect(context.Background(), "web", container.InspectOptions{})
+	_, err = c.ContainerInspect(context.Background(), "web", container.InspectOptions{})
 
 	if err == nil {
 		t.Fatal("expected JSON decoding error")
@@ -297,7 +297,7 @@ func TestInspectContainerCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	_, err = c.Containers().Inspect(ctx, "web", container.InspectOptions{})
+	_, err = c.ContainerInspect(ctx, "web", container.InspectOptions{})
 
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("error = %v, want context.Canceled", err)

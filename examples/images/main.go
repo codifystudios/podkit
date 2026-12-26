@@ -98,7 +98,7 @@ func run() error {
 	}
 	defer cli.Close()
 
-	images, err := cli.Images().List(
+	images, err := cli.ImageList(
 		ctx,
 		image.ListOptions{
 			All:     *all,

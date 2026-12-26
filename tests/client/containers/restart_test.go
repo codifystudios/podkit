@@ -74,7 +74,7 @@ func TestRestartContainer(t *testing.T) {
 			}
 			defer c.Close()
 
-			err = c.Containers().Restart(
+			err = c.ContainerRestart(
 				context.Background(),
 				"web",
 				container.RestartOptions{
@@ -103,7 +103,7 @@ func TestRestartContainerNotFound(t *testing.T) {
 	}
 	defer c.Close()
 
-	err = c.Containers().Restart(
+	err = c.ContainerRestart(
 		context.Background(),
 		"missing",
 		container.RestartOptions{},
@@ -129,7 +129,7 @@ func TestRestartContainerSystemError(t *testing.T) {
 	}
 	defer c.Close()
 
-	err = c.Containers().Restart(
+	err = c.ContainerRestart(
 		context.Background(),
 		"web",
 		container.RestartOptions{},
@@ -157,7 +157,7 @@ func TestRestartContainerCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	err = c.Containers().Restart(
+	err = c.ContainerRestart(
 		ctx,
 		"web",
 		container.RestartOptions{},

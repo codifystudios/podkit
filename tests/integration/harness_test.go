@@ -83,7 +83,7 @@ func buildImage(ctx context.Context, t *testing.T, cli *client.Client, reference
 	}
 
 	layers := false
-	stream, err := cli.Images().Build(ctx, &archive, image.BuildOptions{
+	stream, err := cli.ImageBuild(ctx, &archive, image.BuildOptions{
 		Containerfile: "Containerfile",
 		Tags:          []string{reference},
 		Layers:        &layers,
@@ -107,7 +107,7 @@ func buildImage(ctx context.Context, t *testing.T, cli *client.Client, reference
 		cleanupCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 
-		if _, err := cli.Images().Remove(cleanupCtx, id, image.RemoveOptions{}); err != nil && !errdefs.IsNotFound(err) {
+		if _, err := cli.ImageRemove(cleanupCtx, id, image.RemoveOptions{}); err != nil && !errdefs.IsNotFound(err) {
 			t.Errorf("remove fixture image %s: %v", id, err)
 		}
 	})
@@ -119,7 +119,7 @@ func checkImages(ctx context.Context, t *testing.T, cli *client.Client) {
 	t.Helper()
 
 	snapshot := func(ctx context.Context) []string {
-		images, err := cli.Images().List(ctx, image.ListOptions{All: true})
+		images, err := cli.ImageList(ctx, image.ListOptions{All: true})
 		if err != nil {
 			t.Errorf("list images: %v", err)
 			return nil

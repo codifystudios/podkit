@@ -76,7 +76,7 @@ func TestPauseContainer(t *testing.T) {
 			}
 			defer c.Close()
 
-			err = c.Containers().Pause(context.Background(), "web")
+			err = c.ContainerPause(context.Background(), "web")
 
 			if tt.check == nil {
 				if err != nil {
@@ -109,7 +109,7 @@ func TestPauseContainerCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	err = c.Containers().Pause(ctx, "web")
+	err = c.ContainerPause(ctx, "web")
 
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("error = %v, want context.Canceled", err)

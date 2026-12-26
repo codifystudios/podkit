@@ -117,7 +117,7 @@ func TestContainerExists(t *testing.T) {
 			}
 			defer c.Close()
 
-			exists, err := c.Containers().Exists(
+			exists, err := c.ContainerExists(
 				context.Background(),
 				tt.id,
 				container.ExistsOptions{},
@@ -163,7 +163,7 @@ func TestContainerExistsCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	exists, err := c.Containers().Exists(ctx, "web", container.ExistsOptions{})
+	exists, err := c.ContainerExists(ctx, "web", container.ExistsOptions{})
 
 	if exists {
 		t.Error("expected exists to be false")
@@ -193,7 +193,7 @@ func TestContainerExistsConnectionError(t *testing.T) {
 	}
 	defer c.Close()
 
-	exists, err := c.Containers().Exists(
+	exists, err := c.ContainerExists(
 		context.Background(),
 		"web",
 		container.ExistsOptions{},

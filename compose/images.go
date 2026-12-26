@@ -67,7 +67,7 @@ func (e *Engine) image(ctx context.Context, p *types.Project, service string, op
 	}
 
 	name := imageName(p, service)
-	exists, err := e.cli.Images().Exists(ctx, name)
+	exists, err := e.cli.ImageExists(ctx, name)
 	if err != nil {
 		return "", err
 	}
@@ -101,7 +101,7 @@ func (e *Engine) image(ctx context.Context, p *types.Project, service string, op
 			pull.Variant = parts[2]
 		}
 	}
-	stream, err := e.cli.Images().Pull(ctx, reference, pull)
+	stream, err := e.cli.ImagePull(ctx, reference, pull)
 	if err != nil {
 		return "", fmt.Errorf("pull %s: %w", reference, err)
 	}
@@ -197,7 +197,7 @@ func (e *Engine) build(ctx context.Context, p *types.Project, service string, b 
 		body = reader
 	}
 
-	stream, err := e.cli.Images().Build(ctx, body, opts)
+	stream, err := e.cli.ImageBuild(ctx, body, opts)
 	if err != nil {
 		return err
 	}

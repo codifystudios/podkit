@@ -103,7 +103,7 @@ func TestKillContainer(t *testing.T) {
 			}
 			defer c.Close()
 
-			err = c.Containers().Kill(
+			err = c.ContainerKill(
 				context.Background(),
 				"web",
 				container.KillOptions{
@@ -142,7 +142,7 @@ func TestKillContainerCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	err = c.Containers().Kill(
+	err = c.ContainerKill(
 		ctx,
 		"web",
 		container.KillOptions{},

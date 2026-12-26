@@ -1,7 +1,5 @@
 package registryauth_test
 
-import . "github.com/codifystudios/podkit/internal/registryauth"
-
 import (
 	"encoding/base64"
 	"encoding/json"
@@ -9,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/codifystudios/podkit/api/types/registry"
+	. "github.com/codifystudios/podkit/internal/registryauth"
 )
 
 func TestHeaderName(t *testing.T) {

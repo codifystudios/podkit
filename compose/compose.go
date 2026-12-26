@@ -69,7 +69,7 @@ func (i instance) oneOff() bool {
 func (e *Engine) instances(ctx context.Context, project string) ([]instance, error) {
 	args := filters.New()
 	args.Add("label", LabelProject+"="+project)
-	list, err := e.cli.Containers().List(ctx, container.ListOptions{All: true, Filters: args})
+	list, err := e.cli.ContainerList(ctx, container.ListOptions{All: true, Filters: args})
 	if err != nil {
 		return nil, err
 	}

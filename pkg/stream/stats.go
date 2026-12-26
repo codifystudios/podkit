@@ -1,21 +1,18 @@
-package containers
+package stream
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"fmt"
 	"io"
-	"net/url"
 
 	"github.com/codifystudios/podkit/api/types/container"
-	"github.com/codifystudios/podkit/internal/query"
 	"github.com/codifystudios/podkit/pkg/jsonstream"
 )
 
-// StatsStream reads sequential container statistics reports.
+// Stats reads sequential container statistics reports.
 // Next must not be called concurrently.
-type StatsStream struct {
+type Stats struct {
 	body    io.ReadCloser
 	decoder *jsonstream.Decoder[statsMessage]
 }
@@ -28,7 +25,7 @@ type statsMessage struct {
 
 // Next reads the next statistics report.
 // It returns io.EOF when the stream is exhausted.
-func (s *StatsStream) Next() (container.StatsReport, error) {
+func (s *Stats) Next() (container.StatsReport, error) {
 	message, err := s.decoder.Decode()
 	if err != nil {
 		return container.StatsReport{}, err
@@ -42,7 +39,7 @@ func (s *StatsStream) Next() (container.StatsReport, error) {
 }
 
 // Close closes the underlying statistics stream.
-func (s *StatsStream) Close() error {
+func (s *Stats) Close() error {
 	return s.body.Close()
 }
 
@@ -66,45 +63,7 @@ func statsReportError(raw json.RawMessage) error {
 	return fmt.Errorf("container stats: %s", raw)
 }
 
-// Stats opens a stream of native container statistics.
-// The caller must close the returned stream.
-func (c *Client) Stats(
-	ctx context.Context,
-	opts container.StatsOptions,
-) (*StatsStream, error) {
-	if opts.Interval < 0 {
-		return nil, fmt.Errorf(
-			"stats interval must not be negative",
-		)
-	}
-
-	q := url.Values{}
-
-	query.SetBool(q, "all", opts.All)
-	query.SetBool(q, "stream", opts.Stream)
-	query.SetStrings(q, "containers", opts.Containers)
-
-	if opts.Interval > 0 {
-		query.SetInt(q, "interval", opts.Interval)
-	}
-
-	resp, err := c.backend.Get(
-		ctx,
-		"/libpod/containers/stats",
-		q,
-	)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := c.backend.CheckResponse(resp); err != nil {
-		return nil, err
-	}
-
-	return &StatsStream{
-		body: resp.Body,
-		decoder: jsonstream.NewDecoder[statsMessage](
-			resp.Body,
-		),
-	}, nil
+// NewStats reads statistics reports from body.
+func NewStats(body io.ReadCloser) *Stats {
+	return &Stats{body: body, decoder: jsonstream.NewDecoder[statsMessage](body)}
 }

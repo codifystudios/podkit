@@ -122,7 +122,7 @@ func run() int {
 
 	started := time.Now()
 
-	report, err := cli.Images().Remove(ctx, reference, opts)
+	report, err := cli.ImageRemove(ctx, reference, opts)
 	if err != nil {
 		return reportError(err)
 	}

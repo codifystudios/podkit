@@ -59,11 +59,11 @@ func (e *Engine) Logs(ctx context.Context, project string, opts LogsOptions, out
 }
 
 func (e *Engine) log(ctx context.Context, id string, opts LogsOptions, out io.Writer) error {
-	info, err := e.cli.Containers().Inspect(ctx, id, container.InspectOptions{})
+	info, err := e.cli.ContainerInspect(ctx, id, container.InspectOptions{})
 	if err != nil {
 		return err
 	}
-	stream, err := e.cli.Containers().Logs(ctx, id, container.LogsOptions{
+	stream, err := e.cli.ContainerLogs(ctx, id, container.LogsOptions{
 		Follow: opts.Follow, Stdout: true, Stderr: true,
 		Timestamps: opts.Timestamps, Tail: opts.Tail, Since: opts.Since,
 	})
@@ -176,14 +176,14 @@ func (e *Engine) Exec(ctx context.Context, project, service string, opts ExecOpt
 		return -1, fmt.Errorf("service %s has no container %d", service, number)
 	}
 
-	session, err := e.cli.Exec().Create(ctx, found[i].ID, exec.CreateOptions{
+	session, err := e.cli.ExecCreate(ctx, found[i].ID, exec.CreateOptions{
 		Cmd: opts.Command, Env: opts.Env, User: opts.User, WorkingDir: opts.WorkingDir, Tty: opts.TTY,
 		AttachStdin: opts.Stdin != nil, AttachStdout: true, AttachStderr: true,
 	})
 	if err != nil {
 		return -1, err
 	}
-	conn, err := e.cli.Exec().Attach(ctx, session, exec.StartOptions{Tty: opts.TTY})
+	conn, err := e.cli.ExecAttach(ctx, session, exec.StartOptions{Tty: opts.TTY})
 	if err != nil {
 		return -1, err
 	}
@@ -191,7 +191,7 @@ func (e *Engine) Exec(ctx context.Context, project, service string, opts ExecOpt
 	if err := opts.IO.copy(conn, opts.TTY); err != nil {
 		return -1, err
 	}
-	state, err := e.cli.Exec().Inspect(ctx, session)
+	state, err := e.cli.ExecInspect(ctx, session)
 	if err != nil {
 		return -1, err
 	}
@@ -282,34 +282,34 @@ func (e *Engine) Run(ctx context.Context, p *types.Project, service string, opts
 }
 
 func (e *Engine) oneOff(ctx context.Context, spec container.CreateSpec, opts RunOptions) (code int, err error) {
-	created, err := e.cli.Containers().Create(ctx, spec)
+	created, err := e.cli.ContainerCreate(ctx, spec)
 	if err != nil {
 		return -1, err
 	}
 	if !opts.Keep {
 		defer func() {
 			// The container goes away even if ctx was canceled.
-			_, removal := e.cli.Containers().Remove(context.WithoutCancel(ctx), created.ID,
+			_, removal := e.cli.ContainerRemove(context.WithoutCancel(ctx), created.ID,
 				container.RemoveOptions{Force: true, Volumes: true})
 			err = errors.Join(err, removal)
 		}()
 	}
 
 	// Attaching before the start loses no output.
-	conn, err := e.cli.Containers().Attach(ctx, created.ID, container.AttachOptions{
+	conn, err := e.cli.ContainerAttach(ctx, created.ID, container.AttachOptions{
 		Stdin: opts.Stdin != nil, Stdout: true, Stderr: true,
 	})
 	if err != nil {
 		return -1, err
 	}
 	defer conn.Close()
-	if err := e.cli.Containers().Start(ctx, created.ID); err != nil {
+	if err := e.cli.ContainerStart(ctx, created.ID); err != nil {
 		return -1, err
 	}
 	if err := opts.IO.copy(conn, opts.TTY); err != nil {
 		return -1, err
 	}
-	status, err := e.cli.Containers().Wait(ctx, created.ID, container.WaitOptions{
+	status, err := e.cli.ContainerWait(ctx, created.ID, container.WaitOptions{
 		Conditions: []container.WaitCondition{container.WaitConditionExited, container.WaitConditionStopped},
 	})
 	return int(status), err

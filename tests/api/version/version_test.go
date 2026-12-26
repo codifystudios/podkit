@@ -1,8 +1,10 @@
 package version_test
 
-import . "github.com/codifystudios/podkit/api/version"
+import (
+	"testing"
 
-import "testing"
+	. "github.com/codifystudios/podkit/api/version"
+)
 
 func TestParse(t *testing.T) {
 	tests := []struct {

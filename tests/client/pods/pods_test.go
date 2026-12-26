@@ -47,7 +47,7 @@ func TestCreateAndQueries(t *testing.T) {
 	cli := newClient(t, "POST "+base+"create",
 		`{"name":"web","shared_namespaces":["net"],"netns":{"nsmode":"bridge"},"Networks":{"front":{}},"portmappings":[{"host_port":8080,"container_port":80}],"hostadd":["a:1.2.3.4"],"pod_devices":["/dev/null"]}`,
 		201, `{"Id":"abc"}`)
-	id, err := cli.Pods().Create(ctx, pod.CreateSpec{
+	id, err := cli.PodCreate(ctx, pod.CreateSpec{
 		Name: "web", SharedNamespaces: []string{"net"},
 		NetNS:        &container.Namespace{Mode: "bridge"},
 		Networks:     map[string]container.NetworkOptions{"front": {}},
@@ -62,14 +62,14 @@ func TestCreateAndQueries(t *testing.T) {
 	f.Add("label", "a=1")
 	cli = newClient(t, "GET "+base+"json?filters=%7B%22label%22%3A%5B%22a%3D1%22%5D%7D", "", 200,
 		`[{"Id":"abc","InfraId":"i","Containers":[{"Id":"c","Names":"web-1"}]}]`)
-	list, err := cli.Pods().List(ctx, pod.ListOptions{Filters: f})
+	list, err := cli.PodList(ctx, pod.ListOptions{Filters: f})
 	if err != nil || len(list) != 1 || list[0].InfraID != "i" || list[0].Containers[0].Name != "web-1" {
 		t.Errorf("list = %+v, error = %v", list, err)
 	}
 
 	cli = newClient(t, "GET "+base+"web/json", "", 200,
 		`{"Id":"abc","State":"Running","mounts":[{"Type":"bind","Source":"/a","Destination":"/b"}],"device_read_bps":[{"Path":"/dev/sda","Rate":5}],"InfraConfig":{"DNSServer":["1.1.1.1"],"PortBindings":{"80/tcp":[{"HostIp":"","HostPort":"8080"}]}}}`)
-	d, err := cli.Pods().Inspect(ctx, "web")
+	d, err := cli.PodInspect(ctx, "web")
 	if err != nil || d.State != "Running" || d.InfraConfig.PortBindings["80/tcp"][0].HostPort != "8080" || d.InfraConfig.DNSServers[0] != "1.1.1.1" ||
 		d.Mounts[0].Destination != "/b" || d.DeviceReadBps[0].Rate != 5 {
 		t.Errorf("details = %+v, error = %v", d, err)
@@ -77,7 +77,7 @@ func TestCreateAndQueries(t *testing.T) {
 
 	for status, want := range map[int]bool{204: true, 404: false} {
 		cli = newClient(t, "GET "+base+"web/exists", "", status, "")
-		if ok, err := cli.Pods().Exists(ctx, "web"); err != nil || ok != want {
+		if ok, err := cli.PodExists(ctx, "web"); err != nil || ok != want {
 			t.Errorf("exists(%d) = %v, %v", status, ok, err)
 		}
 	}
@@ -88,14 +88,14 @@ func TestLifecycle(t *testing.T) {
 	ctx := context.Background()
 
 	for request, call := range map[string]func(*client.Client) error{
-		"start":              func(c *client.Client) error { return c.Pods().Start(ctx, "web") },
-		"stop":               func(c *client.Client) error { return c.Pods().Stop(ctx, "web", pod.StopOptions{}) },
-		"stop?t=5":           func(c *client.Client) error { return c.Pods().Stop(ctx, "web", pod.StopOptions{Timeout: &five}) },
-		"restart":            func(c *client.Client) error { return c.Pods().Restart(ctx, "web") },
-		"pause":              func(c *client.Client) error { return c.Pods().Pause(ctx, "web") },
-		"unpause":            func(c *client.Client) error { return c.Pods().Unpause(ctx, "web") },
-		"kill":               func(c *client.Client) error { return c.Pods().Kill(ctx, "web", pod.KillOptions{}) },
-		"kill?signal=SIGINT": func(c *client.Client) error { return c.Pods().Kill(ctx, "web", pod.KillOptions{Signal: "SIGINT"}) },
+		"start":              func(c *client.Client) error { return c.PodStart(ctx, "web") },
+		"stop":               func(c *client.Client) error { return c.PodStop(ctx, "web", pod.StopOptions{}) },
+		"stop?t=5":           func(c *client.Client) error { return c.PodStop(ctx, "web", pod.StopOptions{Timeout: &five}) },
+		"restart":            func(c *client.Client) error { return c.PodRestart(ctx, "web") },
+		"pause":              func(c *client.Client) error { return c.PodPause(ctx, "web") },
+		"unpause":            func(c *client.Client) error { return c.PodUnpause(ctx, "web") },
+		"kill":               func(c *client.Client) error { return c.PodKill(ctx, "web", pod.KillOptions{}) },
+		"kill?signal=SIGINT": func(c *client.Client) error { return c.PodKill(ctx, "web", pod.KillOptions{Signal: "SIGINT"}) },
 	} {
 		if err := call(newClient(t, "POST "+base+"web/"+request, "", 200, `{"Errs":null,"Id":"abc"}`)); err != nil {
 			t.Errorf("%s: %v", request, err)
@@ -118,7 +118,7 @@ func TestActionFailures(t *testing.T) {
 		{304, "", "status 304", errdefs.IsNotModified},
 	} {
 		cli := newClient(t, "POST "+base+"web/start", "", tc.status, tc.response)
-		err := cli.Pods().Start(ctx, "web")
+		err := cli.PodStart(ctx, "web")
 		if err == nil || !tc.is(err) || !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("status %d: error = %v, want %q", tc.status, err, tc.want)
 		}
@@ -130,18 +130,18 @@ func TestRemoveAndPrune(t *testing.T) {
 	timeout := uint(0)
 
 	cli := newClient(t, "DELETE "+base+"web?force=true&timeout=0", "", 200, `{"Id":"abc","RemovedCtrs":{"b":null,"a":null}}`)
-	r, err := cli.Pods().Remove(ctx, "web", pod.RemoveOptions{Force: true, Timeout: &timeout})
+	r, err := cli.PodRemove(ctx, "web", pod.RemoveOptions{Force: true, Timeout: &timeout})
 	if err != nil || r.ID != "abc" || strings.Join(r.Containers, ",") != "a,b" {
 		t.Errorf("remove = %+v, error = %v", r, err)
 	}
 
 	cli = newClient(t, "", "", 200, "")
-	if _, err := cli.Pods().Prune(ctx, pod.PruneOptions{}); err == nil {
+	if _, err := cli.PodPrune(ctx, pod.PruneOptions{}); err == nil {
 		t.Error("prune without confirmation succeeded")
 	}
 
 	cli = newClient(t, "POST "+base+"prune", "", 200, `[{"Id":"a","Err":null},{"Id":"b","Err":{}}]`)
-	reports, err := cli.Pods().Prune(ctx, pod.PruneOptions{Confirm: true})
+	reports, err := cli.PodPrune(ctx, pod.PruneOptions{Confirm: true})
 	if len(reports) != 2 || reports[0].Error != "" || err == nil || !strings.Contains(err.Error(), `"b"`) {
 		t.Errorf("prune = %+v, error = %v", reports, err)
 	}
@@ -151,24 +151,24 @@ func TestTopAndStats(t *testing.T) {
 	ctx := context.Background()
 
 	cli := newClient(t, "GET "+base+"web/top?ps_args=pid%2Cargs&stream=false", "", 200, `{"Titles":["PID"],"Processes":[["1"]]}`)
-	top, err := cli.Pods().Top(ctx, "web", pod.TopOptions{Descriptors: []string{"pid", "args"}, Delay: 3})
+	top, err := cli.PodTop(ctx, "web", pod.TopOptions{Descriptors: []string{"pid", "args"}, Delay: 3})
 	if err != nil || len(top.Processes) != 1 {
 		t.Errorf("top = %+v, error = %v", top, err)
 	}
 
 	cli = newClient(t, "GET "+base+"web/top?stream=false", "", 200, "")
-	if _, err := cli.Pods().Top(ctx, "web", pod.TopOptions{}); err != nil {
+	if _, err := cli.PodTop(ctx, "web", pod.TopOptions{}); err != nil {
 		t.Errorf("empty top: %v", err)
 	}
 
 	cli = newClient(t, "GET "+base+"stats?namesOrIDs=a&namesOrIDs=b&stream=false", "", 200, `[{"Name":"x","CPU":"1%"}]`)
-	usage, err := cli.Pods().Stats(ctx, pod.StatsOptions{Pods: []string{"a", "b"}})
+	usage, err := cli.PodStats(ctx, pod.StatsOptions{Pods: []string{"a", "b"}})
 	if err != nil || len(usage) != 1 || usage[0].CPU != "1%" {
 		t.Errorf("stats = %+v, error = %v", usage, err)
 	}
 
 	cli = newClient(t, "GET "+base+"stats?all=true&delay=2&stream=true", "", 200, "[{\"Name\":\"x\"}]\n[{\"Name\":\"y\"}]\n")
-	stream, err := cli.Pods().StatsStream(ctx, pod.StatsOptions{All: true, Delay: 2})
+	stream, err := cli.PodStatsStream(ctx, pod.StatsOptions{All: true, Delay: 2})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -183,13 +183,13 @@ func TestTopAndStats(t *testing.T) {
 	}
 
 	cli = newClient(t, "GET "+base+"web/top?delay=1&stream=true", "", 200, "")
-	procs, err := cli.Pods().TopStream(ctx, "web", pod.TopOptions{Delay: 1})
+	procs, err := cli.PodTopStream(ctx, "web", pod.TopOptions{Delay: 1})
 	if err != nil {
 		t.Fatal(err)
 	}
 	procs.Close()
 
-	if _, err := cli.Pods().Stats(ctx, pod.StatsOptions{All: true, Pods: []string{"a"}}); err == nil {
+	if _, err := cli.PodStats(ctx, pod.StatsOptions{All: true, Pods: []string{"a"}}); err == nil {
 		t.Error("All with Pods succeeded")
 	}
 }
@@ -201,7 +201,7 @@ func TestCreateResourceLimits(t *testing.T) {
 	cli := newClient(t, "POST "+base+"create",
 		`{"resource_limits":{"memory":{"swappiness":0},"blockIO":{"weight":500,"throttleReadBpsDevice":[{"major":8,"minor":0,"rate":1}]},"unified":{"memory.high":"1"}}}`,
 		201, `{"Id":"abc"}`)
-	_, err := cli.Pods().Create(context.Background(), pod.CreateSpec{ResourceLimits: &container.ResourceLimits{
+	_, err := cli.PodCreate(context.Background(), pod.CreateSpec{ResourceLimits: &container.ResourceLimits{
 		Memory:  &container.MemoryResources{Swappiness: &swappiness},
 		BlockIO: &container.BlockIOResources{Weight: &weight, ReadBps: []container.DeviceThrottle{{Major: 8, Rate: 1}}},
 		Unified: map[string]string{"memory.high": "1"},

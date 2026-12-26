@@ -105,7 +105,7 @@ func run() error {
 	}
 	defer cli.Close()
 
-	stream, err := cli.Containers().Logs(
+	stream, err := cli.ContainerLogs(
 		ctx,
 		id,
 		container.LogsOptions{

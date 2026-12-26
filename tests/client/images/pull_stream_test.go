@@ -1,7 +1,5 @@
 package images_test
 
-import . "github.com/codifystudios/podkit/client/images"
-
 import (
 	"errors"
 	"io"
@@ -10,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/codifystudios/podkit/api/types/image"
+	. "github.com/codifystudios/podkit/pkg/stream"
 )
 
 func TestPullStreamReports(t *testing.T) {

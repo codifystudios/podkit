@@ -27,8 +27,8 @@ func (c *Client) List(ctx context.Context, opts secret.ListOptions) ([]secret.Su
 }
 
 // Inspect returns a secret.
-func (c *Client) Inspect(ctx context.Context, name string, opts secret.InspectOptions) (secret.Details, error) {
-	var details secret.Details
+func (c *Client) Inspect(ctx context.Context, name string, opts secret.InspectOptions) (secret.Inspect, error) {
+	var details secret.Inspect
 
 	q := url.Values{}
 	if opts.ShowValue {

@@ -1,13 +1,13 @@
 package jsonstream_test
 
-import . "github.com/codifystudios/podkit/pkg/jsonstream"
-
 import (
 	"encoding/json"
 	"errors"
 	"io"
 	"strings"
 	"testing"
+
+	. "github.com/codifystudios/podkit/pkg/jsonstream"
 )
 
 type testEvent struct {

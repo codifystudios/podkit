@@ -16,7 +16,7 @@ import (
 func TestSystemQueries(t *testing.T) {
 	ctx, cli := newClient(t)
 
-	info, err := cli.System().Info(ctx)
+	info, err := cli.Info(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,7 +24,7 @@ func TestSystemQueries(t *testing.T) {
 		t.Errorf("incomplete info: %+v", info)
 	}
 
-	v, err := cli.System().Version(ctx)
+	v, err := cli.ServerVersion(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,7 +40,7 @@ func TestSystemQueries(t *testing.T) {
 		t.Errorf("incomplete version: %+v", v)
 	}
 
-	du, err := cli.System().DiskUsage(ctx)
+	du, err := cli.DiskUsage(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,7 +49,7 @@ func TestSystemQueries(t *testing.T) {
 	}
 
 	// Without Repair the check only reads.
-	if _, err := cli.System().Check(ctx, system.CheckOptions{Quick: true}); err != nil {
+	if _, err := cli.SystemCheck(ctx, system.CheckOptions{Quick: true}); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -59,7 +59,7 @@ func TestEventStream(t *testing.T) {
 	needBusybox(ctx, t, cli)
 
 	name := randName(t)
-	stream, err := cli.System().Events(ctx, events.Options{
+	stream, err := cli.Events(ctx, events.Options{
 		Since:   strconv.FormatInt(time.Now().Unix(), 10),
 		Filters: filters.Args{"container": {name}},
 	})

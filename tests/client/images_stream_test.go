@@ -9,9 +9,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/codifystudios/podkit/pkg/stream"
+
 	"github.com/codifystudios/podkit/api/types/image"
 	"github.com/codifystudios/podkit/client"
-	"github.com/codifystudios/podkit/client/images"
 )
 
 func TestLegacyImageStreamErrors(t *testing.T) {
@@ -26,15 +27,15 @@ func TestLegacyImageStreamErrors(t *testing.T) {
 		},
 		{
 			name:       "incomplete_build",
-			incomplete: images.ErrIncompleteBuild,
+			incomplete: stream.ErrIncompleteBuild,
 		},
 		{
 			name:       "incomplete_pull",
-			incomplete: images.ErrIncompletePull,
+			incomplete: stream.ErrIncompletePull,
 		},
 		{
 			name:       "incomplete_push",
-			incomplete: images.ErrIncompletePush,
+			incomplete: stream.ErrIncompletePush,
 		},
 	}
 
@@ -61,9 +62,9 @@ func TestLegacyImageStreamErrors(t *testing.T) {
 			ctx := context.Background()
 
 			if tt.incomplete == nil ||
-				tt.incomplete == images.ErrIncompleteBuild {
+				tt.incomplete == stream.ErrIncompleteBuild {
 				t.Run("build", func(t *testing.T) {
-					stream, err := cli.Images().Build(
+					s, err := cli.ImageBuild(
 						ctx,
 						strings.NewReader("build context"),
 						image.BuildOptions{},
@@ -71,22 +72,22 @@ func TestLegacyImageStreamErrors(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					defer stream.Close()
+					defer s.Close()
 
-					_, first := stream.Next()
+					_, first := s.Next()
 
 					if tt.incomplete != nil {
-						if !errors.Is(first, images.ErrIncompleteBuild) {
+						if !errors.Is(first, stream.ErrIncompleteBuild) {
 							t.Fatalf("unexpected error: %v", first)
 						}
 					} else {
-						var failure *images.BuildError
+						var failure *stream.BuildError
 						if !errors.As(first, &failure) {
 							t.Fatalf("unexpected error type: %T", first)
 						}
 					}
 
-					_, repeated := stream.Next()
+					_, repeated := s.Next()
 
 					if first != repeated {
 						t.Error("terminal error identity changed")
@@ -95,9 +96,9 @@ func TestLegacyImageStreamErrors(t *testing.T) {
 			}
 
 			if tt.incomplete == nil ||
-				tt.incomplete == images.ErrIncompletePull {
+				tt.incomplete == stream.ErrIncompletePull {
 				t.Run("pull", func(t *testing.T) {
-					stream, err := cli.Images().Pull(
+					s, err := cli.ImagePull(
 						ctx,
 						"busybox:latest",
 						image.PullOptions{},
@@ -105,22 +106,22 @@ func TestLegacyImageStreamErrors(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					defer stream.Close()
+					defer s.Close()
 
-					_, first := stream.Next()
+					_, first := s.Next()
 
 					if tt.incomplete != nil {
-						if !errors.Is(first, images.ErrIncompletePull) {
+						if !errors.Is(first, stream.ErrIncompletePull) {
 							t.Fatalf("unexpected error: %v", first)
 						}
 					} else {
-						var failure *images.PullError
+						var failure *stream.PullError
 						if !errors.As(first, &failure) {
 							t.Fatalf("unexpected error type: %T", first)
 						}
 					}
 
-					_, repeated := stream.Next()
+					_, repeated := s.Next()
 
 					if first != repeated {
 						t.Error("terminal error identity changed")
@@ -129,9 +130,9 @@ func TestLegacyImageStreamErrors(t *testing.T) {
 			}
 
 			if tt.incomplete == nil ||
-				tt.incomplete == images.ErrIncompletePush {
+				tt.incomplete == stream.ErrIncompletePush {
 				t.Run("push", func(t *testing.T) {
-					stream, err := cli.Images().Push(
+					s, err := cli.ImagePush(
 						ctx,
 						"busybox:latest",
 						"localhost:5000/test:latest",
@@ -140,22 +141,22 @@ func TestLegacyImageStreamErrors(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					defer stream.Close()
+					defer s.Close()
 
-					_, first := stream.Next()
+					_, first := s.Next()
 
 					if tt.incomplete != nil {
-						if !errors.Is(first, images.ErrIncompletePush) {
+						if !errors.Is(first, stream.ErrIncompletePush) {
 							t.Fatalf("unexpected error: %v", first)
 						}
 					} else {
-						var failure *images.PushError
+						var failure *stream.PushError
 						if !errors.As(first, &failure) {
 							t.Fatalf("unexpected error type: %T", first)
 						}
 					}
 
-					_, repeated := stream.Next()
+					_, repeated := s.Next()
 
 					if first != repeated {
 						t.Error("terminal error identity changed")

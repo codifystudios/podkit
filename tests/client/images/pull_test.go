@@ -78,7 +78,7 @@ func TestPullImage(t *testing.T) {
 	}
 	defer c.Close()
 
-	stream, err := c.Images().Pull(
+	stream, err := c.ImagePull(
 		context.Background(),
 		"docker.io/library/alpine:latest",
 		image.PullOptions{},
@@ -182,7 +182,7 @@ func TestPullImageOptions(t *testing.T) {
 	}
 	defer c.Close()
 
-	stream, err := c.Images().Pull(
+	stream, err := c.ImagePull(
 		context.Background(),
 		"localhost:5000/team/app:latest",
 		image.PullOptions{
@@ -238,7 +238,7 @@ func TestPullImageReferences(t *testing.T) {
 			}
 			defer c.Close()
 
-			stream, err := c.Images().Pull(
+			stream, err := c.ImagePull(
 				context.Background(),
 				reference,
 				image.PullOptions{},
@@ -306,7 +306,7 @@ func TestPullImageAPIErrors(t *testing.T) {
 			}
 			defer c.Close()
 
-			stream, err := c.Images().Pull(
+			stream, err := c.ImagePull(
 				context.Background(),
 				"alpine:latest",
 				image.PullOptions{},
@@ -361,7 +361,7 @@ func TestPullImageInvalidOptions(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			stream, err := c.Images().Pull(
+			stream, err := c.ImagePull(
 				context.Background(),
 				tt.reference,
 				tt.opts,
@@ -396,7 +396,7 @@ func TestPullImageCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	stream, err := c.Images().Pull(
+	stream, err := c.ImagePull(
 		ctx,
 		"alpine:latest",
 		image.PullOptions{},
@@ -445,7 +445,7 @@ func TestPullImageStreaming(t *testing.T) {
 	)
 	defer cancel()
 
-	stream, err := c.Images().Pull(
+	stream, err := c.ImagePull(
 		ctx,
 		"alpine:latest",
 		image.PullOptions{},
@@ -505,7 +505,7 @@ func TestPullImageStreamCancellation(t *testing.T) {
 	)
 	defer cancel()
 
-	stream, err := c.Images().Pull(
+	stream, err := c.ImagePull(
 		ctx,
 		"alpine:latest",
 		image.PullOptions{},

@@ -14,7 +14,7 @@ Load an archive from standard input:
 
 ## SDK Usage
 
-    report, err := cli.Images().Load(ctx, archive)
+    report, err := cli.ImageLoad(ctx, archive)
 
 The archive is supplied as an io.Reader.
 The returned LoadReport contains the loaded image names.

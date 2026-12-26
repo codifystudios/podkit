@@ -147,7 +147,7 @@ func TestRemoveImage(t *testing.T) {
 			}
 			defer c.Close()
 
-			report, err := c.Images().Remove(
+			report, err := c.ImageRemove(
 				context.Background(),
 				"localhost/app:latest",
 				tt.opts,
@@ -259,7 +259,7 @@ func TestRemoveImageReferences(t *testing.T) {
 			}
 			defer c.Close()
 
-			_, err = c.Images().Remove(
+			_, err = c.ImageRemove(
 				context.Background(),
 				tt.reference,
 				image.RemoveOptions{},
@@ -347,7 +347,7 @@ func TestRemoveImageReports(t *testing.T) {
 			}
 			defer c.Close()
 
-			report, err := c.Images().Remove(
+			report, err := c.ImageRemove(
 				context.Background(),
 				"app:latest",
 				image.RemoveOptions{},
@@ -421,7 +421,7 @@ func TestRemoveImageAPIErrors(t *testing.T) {
 			}
 			defer c.Close()
 
-			report, err := c.Images().Remove(
+			report, err := c.ImageRemove(
 				context.Background(),
 				"app:latest",
 				image.RemoveOptions{},
@@ -488,7 +488,7 @@ func TestRemoveImageInvalidJSON(t *testing.T) {
 			}
 			defer c.Close()
 
-			report, err := c.Images().Remove(
+			report, err := c.ImageRemove(
 				context.Background(),
 				"app:latest",
 				image.RemoveOptions{},
@@ -522,7 +522,7 @@ func TestRemoveImageCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	report, err := c.Images().Remove(
+	report, err := c.ImageRemove(
 		ctx,
 		"app:latest",
 		image.RemoveOptions{},
@@ -553,7 +553,7 @@ func TestRemoveImageTransportError(t *testing.T) {
 	}
 	defer c.Close()
 
-	report, err := c.Images().Remove(
+	report, err := c.ImageRemove(
 		context.Background(),
 		"app:latest",
 		image.RemoveOptions{},

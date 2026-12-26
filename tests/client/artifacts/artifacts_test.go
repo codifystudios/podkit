@@ -58,18 +58,18 @@ func TestQueries(t *testing.T) {
 	const one = `{"Name":"host/a:v1","Digest":"sha256:a","Manifest":{"layers":[{"size":3,"annotations":{"org.opencontainers.image.title":"f"}}]}}`
 
 	cli := newClient(t, "GET "+base+"json", "", 200, "["+one+"]")
-	list, err := cli.Artifacts().List(ctx)
+	list, err := cli.ArtifactList(ctx)
 	if err != nil || len(list) != 1 || list[0].Manifest.Layers[0].Size != 3 {
 		t.Errorf("list = %+v, error = %v", list, err)
 	}
 
 	cli = newClient(t, "GET "+base+"host%2Fa:v1/json", "", 200, one)
-	if a, err := cli.Artifacts().Inspect(ctx, "host/a:v1"); err != nil || a.Digest != "sha256:a" {
+	if a, err := cli.ArtifactInspect(ctx, "host/a:v1"); err != nil || a.Digest != "sha256:a" {
 		t.Errorf("artifact = %+v, error = %v", a, err)
 	}
 
 	cli = newClient(t, "GET "+base+"a/extract?excludetitle=true&title=f", "", 200, "tar")
-	body, err := cli.Artifacts().Extract(ctx, "a", artifact.ExtractOptions{Title: "f", ExcludeTitle: true})
+	body, err := cli.ArtifactExtract(ctx, "a", artifact.ExtractOptions{Title: "f", ExcludeTitle: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,17 +83,17 @@ func TestAdd(t *testing.T) {
 	ctx := context.Background()
 
 	cli := newClient(t, "POST "+base+"add?annotations=a%3D1&append=true&fileName=f&name=n", "data", 201, `{"ArtifactDigest":"sha256:a"}`)
-	digest, err := cli.Artifacts().Add(ctx, "n", "f", strings.NewReader("data"),
+	digest, err := cli.ArtifactAdd(ctx, "n", "f", strings.NewReader("data"),
 		artifact.AddOptions{Annotations: map[string]string{"a": "1"}, Append: true})
 	if err != nil || digest != "sha256:a" {
 		t.Errorf("digest = %q, error = %v", digest, err)
 	}
-	if _, err := cli.Artifacts().Add(ctx, "n", "f", strings.NewReader(""), artifact.AddOptions{Annotations: map[string]string{"a=b": "1"}}); err == nil {
+	if _, err := cli.ArtifactAdd(ctx, "n", "f", strings.NewReader(""), artifact.AddOptions{Annotations: map[string]string{"a=b": "1"}}); err == nil {
 		t.Error("key with = accepted")
 	}
 
 	cli = newClient(t, "POST "+base+"local/add?fileName=f&name=n&path=%2Fsrv%2Ff", "", 201, `{"ArtifactDigest":"sha256:a"}`)
-	if _, err := cli.Artifacts().AddLocal(ctx, "n", "f", "/srv/f", artifact.AddOptions{}); err != nil {
+	if _, err := cli.ArtifactAddLocal(ctx, "n", "f", "/srv/f", artifact.AddOptions{}); err != nil {
 		t.Error(err)
 	}
 }
@@ -116,13 +116,13 @@ func TestTransfer(t *testing.T) {
 		io.WriteString(w, `{"ArtifactDigest":"sha256:a"}`)
 	})
 	retry, verify, auth := uint(2), false, &registry.AuthConfig{Username: "u"}
-	if _, err := cli.Artifacts().Pull(ctx, "host/a:v1", artifact.RegistryOptions{Auth: auth, Retry: &retry, RetryDelay: time.Second, TLSVerify: &verify}); err != nil {
+	if _, err := cli.ArtifactPull(ctx, "host/a:v1", artifact.RegistryOptions{Auth: auth, Retry: &retry, RetryDelay: time.Second, TLSVerify: &verify}); err != nil {
 		t.Error(err)
 	}
-	if _, err := cli.Artifacts().Push(ctx, "host/a:v1", artifact.RegistryOptions{Auth: auth, RetryDelay: time.Second}); err != nil {
+	if _, err := cli.ArtifactPush(ctx, "host/a:v1", artifact.RegistryOptions{Auth: auth, RetryDelay: time.Second}); err != nil {
 		t.Error(err)
 	}
-	if _, err := cli.Artifacts().Push(ctx, "a", artifact.RegistryOptions{RetryDelay: -time.Second}); err == nil {
+	if _, err := cli.ArtifactPush(ctx, "a", artifact.RegistryOptions{RetryDelay: -time.Second}); err == nil {
 		t.Error("negative delay accepted")
 	}
 }
@@ -132,24 +132,24 @@ func TestRemove(t *testing.T) {
 	const response = `{"ArtifactDigests":["sha256:a"]}`
 
 	cli := newClient(t, "DELETE "+base+"a", "", 200, response)
-	if removed, err := cli.Artifacts().Remove(ctx, "a"); err != nil || len(removed) != 1 {
+	if removed, err := cli.ArtifactRemove(ctx, "a"); err != nil || len(removed) != 1 {
 		t.Errorf("removed = %v, error = %v", removed, err)
 	}
 
 	cli = newClient(t, "DELETE "+base+"remove?artifacts=a&artifacts=b&ignore=true", "", 200, response)
-	if _, err := cli.Artifacts().RemoveMany(ctx, []string{"a", "b"}, artifact.RemoveOptions{Ignore: true}); err != nil {
+	if _, err := cli.ArtifactRemoveMany(ctx, []string{"a", "b"}, artifact.RemoveOptions{Ignore: true}); err != nil {
 		t.Error(err)
 	}
 
 	cli = newClient(t, "", "", 200, "")
 	for _, opts := range []artifact.RemoveOptions{{All: true}, {}} {
-		if _, err := cli.Artifacts().RemoveMany(ctx, nil, opts); err == nil {
+		if _, err := cli.ArtifactRemoveMany(ctx, nil, opts); err == nil {
 			t.Errorf("%+v accepted", opts)
 		}
 	}
 
 	cli = newClient(t, "DELETE "+base+"remove?all=true", "", 200, response)
-	if _, err := cli.Artifacts().RemoveMany(ctx, nil, artifact.RemoveOptions{All: true, Confirm: true}); err != nil {
+	if _, err := cli.ArtifactRemoveMany(ctx, nil, artifact.RemoveOptions{All: true, Confirm: true}); err != nil {
 		t.Error(err)
 	}
 }

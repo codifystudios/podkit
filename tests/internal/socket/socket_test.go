@@ -1,11 +1,11 @@
 package socket_test
 
-import . "github.com/codifystudios/podkit/internal/socket"
-
 import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	. "github.com/codifystudios/podkit/internal/socket"
 )
 
 func TestDiscover(t *testing.T) {

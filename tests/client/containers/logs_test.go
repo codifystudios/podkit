@@ -147,7 +147,7 @@ func TestContainerLogs(t *testing.T) {
 			}
 			defer c.Close()
 
-			stream, err := c.Containers().Logs(
+			stream, err := c.ContainerLogs(
 				context.Background(),
 				"web",
 				tt.opts,
@@ -183,7 +183,7 @@ func TestContainerLogsEmpty(t *testing.T) {
 	}
 	defer c.Close()
 
-	stream, err := c.Containers().Logs(
+	stream, err := c.ContainerLogs(
 		context.Background(),
 		"web",
 		container.LogsOptions{
@@ -249,7 +249,7 @@ func TestContainerLogsAPIErrors(t *testing.T) {
 			}
 			defer c.Close()
 
-			stream, err := c.Containers().Logs(
+			stream, err := c.ContainerLogs(
 				context.Background(),
 				"web",
 				container.LogsOptions{
@@ -286,7 +286,7 @@ func TestContainerLogsCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	stream, err := c.Containers().Logs(
+	stream, err := c.ContainerLogs(
 		ctx,
 		"web",
 		container.LogsOptions{
@@ -338,7 +338,7 @@ func TestContainerLogsFollow(t *testing.T) {
 	)
 	defer cancel()
 
-	stream, err := c.Containers().Logs(
+	stream, err := c.ContainerLogs(
 		ctx,
 		"web",
 		container.LogsOptions{
@@ -399,7 +399,7 @@ func TestContainerLogsCancelInFlight(t *testing.T) {
 	)
 	defer cancel()
 
-	stream, err := c.Containers().Logs(
+	stream, err := c.ContainerLogs(
 		ctx,
 		"web",
 		container.LogsOptions{
@@ -457,7 +457,7 @@ func TestContainerLogsClose(t *testing.T) {
 	)
 	defer cancel()
 
-	stream, err := c.Containers().Logs(
+	stream, err := c.ContainerLogs(
 		ctx,
 		"web",
 		container.LogsOptions{

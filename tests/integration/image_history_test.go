@@ -60,7 +60,7 @@ func TestImageHistory(t *testing.T) {
 	}
 
 	for _, name := range []string{reference, id} {
-		history, err := cli.Images().History(ctx, name)
+		history, err := cli.ImageHistory(ctx, name)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -69,7 +69,7 @@ func TestImageHistory(t *testing.T) {
 		}
 	}
 
-	if _, err := cli.Images().History(ctx, reference+"-missing"); !errdefs.IsNotFound(err) {
+	if _, err := cli.ImageHistory(ctx, reference+"-missing"); !errdefs.IsNotFound(err) {
 		t.Errorf("history of missing image: %v", err)
 	}
 }

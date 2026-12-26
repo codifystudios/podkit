@@ -1,13 +1,13 @@
 package images_test
 
-import . "github.com/codifystudios/podkit/client/images"
-
 import (
 	"errors"
-	"github.com/codifystudios/podkit/internal/testutil"
 	"io"
 	"strings"
 	"testing"
+
+	"github.com/codifystudios/podkit/internal/testutil"
+	. "github.com/codifystudios/podkit/pkg/stream"
 )
 
 func TestPushStreamSuccess(t *testing.T) {

@@ -1,7 +1,5 @@
 package transport_test
 
-import . "github.com/codifystudios/podkit/internal/transport"
-
 import (
 	"context"
 	"io"
@@ -12,6 +10,8 @@ import (
 	"runtime"
 	"testing"
 	"time"
+
+	. "github.com/codifystudios/podkit/internal/transport"
 )
 
 func TestNew(t *testing.T) {

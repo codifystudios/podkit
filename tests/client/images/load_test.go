@@ -139,7 +139,7 @@ func TestLoadImage(t *testing.T) {
 			}
 			defer cli.Close()
 
-			report, err := cli.Images().Load(
+			report, err := cli.ImageLoad(
 				context.Background(),
 				bytes.NewReader(payload),
 			)
@@ -194,7 +194,7 @@ func TestLoadImageNilReader(t *testing.T) {
 	}
 	defer cli.Close()
 
-	report, err := cli.Images().Load(
+	report, err := cli.ImageLoad(
 		context.Background(),
 		nil,
 	)

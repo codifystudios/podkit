@@ -76,7 +76,7 @@ func TestListContainers(t *testing.T) {
 	}
 	defer c.Close()
 
-	result, err := c.Containers().List(
+	result, err := c.ContainerList(
 		context.Background(),
 		container.ListOptions{All: true},
 	)
@@ -183,7 +183,7 @@ func TestListContainersOptions(t *testing.T) {
 	}
 	defer c.Close()
 
-	_, err = c.Containers().List(
+	_, err = c.ContainerList(
 		context.Background(),
 		container.ListOptions{
 			All:   true,
@@ -230,7 +230,7 @@ func TestListContainersEmpty(t *testing.T) {
 	}
 	defer c.Close()
 
-	result, err := c.Containers().List(
+	result, err := c.ContainerList(
 		context.Background(),
 		container.ListOptions{},
 	)
@@ -260,7 +260,7 @@ func TestListContainersAPIError(t *testing.T) {
 	}
 	defer c.Close()
 
-	_, err = c.Containers().List(
+	_, err = c.ContainerList(
 		context.Background(),
 		container.ListOptions{},
 	)
@@ -302,7 +302,7 @@ func TestListContainersInvalidJSON(t *testing.T) {
 	}
 	defer c.Close()
 
-	_, err = c.Containers().List(
+	_, err = c.ContainerList(
 		context.Background(),
 		container.ListOptions{},
 	)
@@ -328,7 +328,7 @@ func TestListContainersCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	_, err = c.Containers().List(ctx, container.ListOptions{})
+	_, err = c.ContainerList(ctx, container.ListOptions{})
 
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("error = %v, want context.Canceled", err)

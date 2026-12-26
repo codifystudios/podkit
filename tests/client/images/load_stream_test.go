@@ -91,7 +91,7 @@ func TestLoadImageStreaming(t *testing.T) {
 		writerDone <- err
 	}()
 
-	report, err := cli.Images().Load(ctx, reader)
+	report, err := cli.ImageLoad(ctx, reader)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -132,7 +132,7 @@ func TestLoadImageReaderError(t *testing.T) {
 
 	expected := errors.New("archive read failed")
 
-	report, err := cli.Images().Load(
+	report, err := cli.ImageLoad(
 		context.Background(),
 		loadErrorReader{err: expected},
 	)

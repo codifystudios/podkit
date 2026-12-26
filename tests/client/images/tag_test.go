@@ -172,7 +172,7 @@ func TestTagImage(t *testing.T) {
 			}
 			defer cli.Close()
 
-			err = cli.Images().Tag(
+			err = cli.ImageTag(
 				context.Background(),
 				tt.source,
 				tt.options,

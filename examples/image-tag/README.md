@@ -24,7 +24,7 @@ Tag an image using the server-selected default tag:
 
 ## SDK Usage
 
-    err := cli.Images().Tag(
+    err := cli.ImageTag(
         ctx,
         "localhost/myapp:latest",
         image.TagOptions{

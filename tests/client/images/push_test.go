@@ -5,14 +5,15 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
-	"github.com/codifystudios/podkit/client/images"
-	"github.com/codifystudios/podkit/internal/testutil"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
 	"testing"
 	"time"
+
+	"github.com/codifystudios/podkit/internal/testutil"
+	"github.com/codifystudios/podkit/pkg/stream"
 
 	"github.com/codifystudios/podkit/api/types/image"
 	"github.com/codifystudios/podkit/api/types/registry"
@@ -59,7 +60,7 @@ func TestPushImageInvalidArguments(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			c := &client.Client{}
 
-			stream, err := c.Images().Push(
+			stream, err := c.ImagePush(
 				context.Background(),
 				tt.source,
 				tt.destination,
@@ -141,7 +142,7 @@ func TestPushImageRequest(t *testing.T) {
 
 	c := newPushTestClient(t, server.URL)
 
-	stream, err := c.Images().Push(
+	stream, err := c.ImagePush(
 		context.Background(),
 		"docker.io/library/busybox:1.37",
 		"127.0.0.1:5000/podkit/busybox:latest",
@@ -235,7 +236,7 @@ func TestPushImageOptions(t *testing.T) {
 
 	c := newPushTestClient(t, server.URL)
 
-	stream, err := c.Images().Push(
+	stream, err := c.ImagePush(
 		context.Background(),
 		"busybox:1.37",
 		"127.0.0.1:5000/podkit/test:latest",
@@ -339,7 +340,7 @@ func TestPushImageReferences(t *testing.T) {
 
 			c := newPushTestClient(t, server.URL)
 
-			stream, err := c.Images().Push(
+			stream, err := c.ImagePush(
 				context.Background(),
 				tt.source,
 				tt.destination,
@@ -389,7 +390,7 @@ func TestPushImageHTTPErrors(t *testing.T) {
 
 			c := newPushTestClient(t, server.URL)
 
-			stream, err := c.Images().Push(
+			stream, err := c.ImagePush(
 				context.Background(),
 				"busybox:1.37",
 				"localhost:5000/test:latest",
@@ -433,7 +434,7 @@ func TestPushImageStreamError(t *testing.T) {
 
 	c := newPushTestClient(t, server.URL)
 
-	stream, err := c.Images().Push(
+	progress, err := c.ImagePush(
 		context.Background(),
 		"busybox:1.37",
 		"localhost:5000/test:latest",
@@ -442,15 +443,15 @@ func TestPushImageStreamError(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer stream.Close()
+	defer progress.Close()
 
-	if _, err := stream.Next(); err != nil {
+	if _, err := progress.Next(); err != nil {
 		t.Fatal(err)
 	}
 
-	report, err := stream.Next()
+	report, err := progress.Next()
 
-	var pushErr *images.PushError
+	var pushErr *stream.PushError
 
 	if !errors.As(err, &pushErr) {
 		t.Fatalf("expected PushError, got %v", err)
@@ -480,7 +481,7 @@ func TestPushImageCanceledContext(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	stream, err := c.Images().Push(
+	stream, err := c.ImagePush(
 		ctx,
 		"busybox:1.37",
 		"localhost:5000/test:latest",
@@ -532,7 +533,7 @@ func TestPushImageIncrementalStreaming(t *testing.T) {
 	)
 	defer cancel()
 
-	stream, err := c.Images().Push(
+	stream, err := c.ImagePush(
 		ctx,
 		"busybox:1.37",
 		"localhost:5000/test:latest",
@@ -580,7 +581,7 @@ func TestPushImageStreamCancellation(t *testing.T) {
 	)
 	defer cancel()
 
-	stream, err := c.Images().Push(
+	stream, err := c.ImagePush(
 		ctx,
 		"busybox:1.37",
 		"localhost:5000/test:latest",

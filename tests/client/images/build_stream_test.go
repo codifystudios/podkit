@@ -1,7 +1,5 @@
 package images_test
 
-import . "github.com/codifystudios/podkit/client/images"
-
 import (
 	"context"
 	"encoding/json"
@@ -13,12 +11,13 @@ import (
 
 	"github.com/codifystudios/podkit/api/types/image"
 	"github.com/codifystudios/podkit/internal/testutil"
+	. "github.com/codifystudios/podkit/pkg/stream"
 )
 
 func newTestBuildStream(
 	t *testing.T,
 	reports ...image.BuildReport,
-) *BuildStream {
+) *Build {
 	t.Helper()
 
 	var body strings.Builder

@@ -61,7 +61,7 @@ func owned(kind, name, project, hash string, labels map[string]string) error {
 }
 
 func (e *Engine) network(ctx context.Context, project, name string, n types.Network, report *Report) error {
-	exists, err := e.cli.Networks().Exists(ctx, name)
+	exists, err := e.cli.NetworkExists(ctx, name)
 	if err != nil {
 		return err
 	}
@@ -77,7 +77,7 @@ func (e *Engine) network(ctx context.Context, project, name string, n types.Netw
 		return err
 	}
 	if exists {
-		info, err := e.cli.Networks().Inspect(ctx, name)
+		info, err := e.cli.NetworkInspect(ctx, name)
 		if err != nil {
 			return err
 		}
@@ -103,7 +103,7 @@ func (e *Engine) network(ctx context.Context, project, name string, n types.Netw
 		}
 		opts.Subnets = append(opts.Subnets, subnet)
 	}
-	if _, err := e.cli.Networks().Create(ctx, opts); err != nil {
+	if _, err := e.cli.NetworkCreate(ctx, opts); err != nil {
 		return err
 	}
 	report.add("network", name, "created")
@@ -126,7 +126,7 @@ func leaseRange(cidr string) (*network.LeaseRange, error) {
 }
 
 func (e *Engine) volume(ctx context.Context, project, name string, v types.Volume, report *Report) error {
-	exists, err := e.cli.Volumes().Exists(ctx, name)
+	exists, err := e.cli.VolumeExists(ctx, name)
 	if err != nil {
 		return err
 	}
@@ -142,7 +142,7 @@ func (e *Engine) volume(ctx context.Context, project, name string, v types.Volum
 		return err
 	}
 	if exists {
-		info, err := e.cli.Volumes().Inspect(ctx, name)
+		info, err := e.cli.VolumeInspect(ctx, name)
 		if err != nil {
 			return err
 		}
@@ -153,7 +153,7 @@ func (e *Engine) volume(ctx context.Context, project, name string, v types.Volum
 	maps.Copy(labels, v.Labels)
 	labels[LabelProject], labels[LabelHash] = project, hash
 	opts := volume.CreateOptions{Name: name, Driver: v.Driver, Options: v.DriverOpts, Labels: labels}
-	if _, err := e.cli.Volumes().Create(ctx, opts); err != nil {
+	if _, err := e.cli.VolumeCreate(ctx, opts); err != nil {
 		return err
 	}
 	report.add("volume", name, "created")
@@ -173,7 +173,7 @@ func secretValue(s types.Secret) ([]byte, error) {
 // secret creates or replaces a secret and returns the digest of its value.
 // Containers keep the value they were created with.
 func (e *Engine) secret(ctx context.Context, project, name string, s types.Secret, report *Report) (string, error) {
-	exists, err := e.cli.Secrets().Exists(ctx, name)
+	exists, err := e.cli.SecretExists(ctx, name)
 	if err != nil {
 		return "", err
 	}
@@ -181,7 +181,7 @@ func (e *Engine) secret(ctx context.Context, project, name string, s types.Secre
 		if !exists {
 			return "", fmt.Errorf("external secret %s does not exist", name)
 		}
-		info, err := e.cli.Secrets().Inspect(ctx, name, secret.InspectOptions{})
+		info, err := e.cli.SecretInspect(ctx, name, secret.InspectOptions{})
 		if err != nil {
 			return "", err
 		}
@@ -199,7 +199,7 @@ func (e *Engine) secret(ctx context.Context, project, name string, s types.Secre
 
 	action := "created"
 	if exists {
-		info, err := e.cli.Secrets().Inspect(ctx, name, secret.InspectOptions{})
+		info, err := e.cli.SecretInspect(ctx, name, secret.InspectOptions{})
 		if err != nil {
 			return "", err
 		}
@@ -215,7 +215,7 @@ func (e *Engine) secret(ctx context.Context, project, name string, s types.Secre
 	labels := map[string]string{}
 	maps.Copy(labels, s.Labels)
 	labels[LabelProject], labels[LabelHash] = project, hash
-	if _, err := e.cli.Secrets().Create(ctx, name, value, secret.CreateOptions{Labels: labels, Replace: exists}); err != nil {
+	if _, err := e.cli.SecretCreate(ctx, name, value, secret.CreateOptions{Labels: labels, Replace: exists}); err != nil {
 		return "", err
 	}
 	report.add("secret", name, action)

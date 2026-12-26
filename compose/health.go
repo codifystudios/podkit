@@ -65,7 +65,7 @@ func healthcheck(h *types.Healthcheck, inherited *image.HealthConfig) (*containe
 func (e *Engine) healthy(ctx context.Context, name string) error {
 	var due time.Time
 	for {
-		info, err := e.cli.Containers().Inspect(ctx, name, container.InspectOptions{})
+		info, err := e.cli.ContainerInspect(ctx, name, container.InspectOptions{})
 		if err != nil {
 			return err
 		}
@@ -97,7 +97,7 @@ func (e *Engine) healthy(ctx context.Context, name string) error {
 		}
 		if !time.Now().Before(due) {
 			// The result shows up in the next inspection.
-			if _, err := e.cli.Containers().HealthCheck(ctx, name); err != nil && ctx.Err() != nil {
+			if _, err := e.cli.ContainerHealthCheck(ctx, name); err != nil && ctx.Err() != nil {
 				return ctx.Err()
 			}
 			due = time.Now().Add(interval)
@@ -110,7 +110,7 @@ func (e *Engine) healthy(ctx context.Context, name string) error {
 
 // completed waits until a container exited successfully.
 func (e *Engine) completed(ctx context.Context, name string) error {
-	code, err := e.cli.Containers().Wait(ctx, name, container.WaitOptions{
+	code, err := e.cli.ContainerWait(ctx, name, container.WaitOptions{
 		Conditions: []container.WaitCondition{container.WaitConditionExited, container.WaitConditionStopped},
 	})
 	if err != nil {

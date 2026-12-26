@@ -44,7 +44,7 @@ func run() error {
 	}
 	defer cli.Close()
 
-	result, err := cli.Containers().Top(
+	result, err := cli.ContainerTop(
 		ctx,
 		id,
 		container.TopOptions{

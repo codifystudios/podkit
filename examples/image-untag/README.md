@@ -19,7 +19,7 @@ Explicitly remove every tag:
 
 ## SDK Usage
 
-    err := cli.Images().Untag(
+    err := cli.ImageUntag(
         ctx,
         "localhost/myapp:latest",
         image.UntagOptions{

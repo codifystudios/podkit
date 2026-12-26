@@ -100,7 +100,7 @@ func newAPIError(t *testing.T, status int, body []byte) *client.APIError {
 
 	cli, _ := respond(t, status, string(body))
 
-	_, err := cli.Containers().Inspect(context.Background(), "test", container.InspectOptions{})
+	_, err := cli.ContainerInspect(context.Background(), "test", container.InspectOptions{})
 
 	var apiErr *client.APIError
 	if !errors.As(err, &apiErr) {

@@ -22,7 +22,7 @@ import (
 func newPod(ctx context.Context, t *testing.T, cli *client.Client, spec pod.CreateSpec) string {
 	t.Helper()
 
-	id, err := cli.Pods().Create(ctx, spec)
+	id, err := cli.PodCreate(ctx, spec)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,10 +30,10 @@ func newPod(ctx context.Context, t *testing.T, cli *client.Client, spec pod.Crea
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 
-		ok, err := cli.Pods().Exists(ctx, id)
+		ok, err := cli.PodExists(ctx, id)
 		if err == nil && ok {
 			timeout := uint(1)
-			_, err = cli.Pods().Remove(ctx, id, pod.RemoveOptions{Force: true, Timeout: &timeout})
+			_, err = cli.PodRemove(ctx, id, pod.RemoveOptions{Force: true, Timeout: &timeout})
 		}
 		if err != nil {
 			t.Errorf("remove pod %s: %v", id, err)
@@ -45,7 +45,7 @@ func newPod(ctx context.Context, t *testing.T, cli *client.Client, spec pod.Crea
 func member(ctx context.Context, t *testing.T, cli *client.Client, podID string, command ...string) string {
 	t.Helper()
 
-	created, err := cli.Containers().Create(ctx, container.CreateSpec{Image: busybox, Pod: podID, Command: command})
+	created, err := cli.ContainerCreate(ctx, container.CreateSpec{Image: busybox, Pod: podID, Command: command})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +55,7 @@ func member(ctx context.Context, t *testing.T, cli *client.Client, podID string,
 func wantState(ctx context.Context, t *testing.T, cli *client.Client, id, want string) {
 	t.Helper()
 
-	d, err := cli.Pods().Inspect(ctx, id)
+	d, err := cli.PodInspect(ctx, id)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -86,18 +86,18 @@ func TestPodLifecycle(t *testing.T) {
 
 	f := filters.New()
 	f.Add("label", "io.podkit.test="+name)
-	list, err := cli.Pods().List(ctx, pod.ListOptions{Filters: f})
+	list, err := cli.PodList(ctx, pod.ListOptions{Filters: f})
 	if err != nil || len(list) != 1 || list[0].ID != id || len(list[0].Containers) != 3 {
 		t.Errorf("list = %+v, error = %v", list, err)
 	}
 
-	if err := cli.Pods().Start(ctx, name); err != nil {
+	if err := cli.PodStart(ctx, name); err != nil {
 		t.Fatal(err)
 	}
-	if err := cli.Pods().Start(ctx, name); !errdefs.IsNotModified(err) {
+	if err := cli.PodStart(ctx, name); !errdefs.IsNotModified(err) {
 		t.Errorf("second start = %v", err)
 	}
-	d, err := cli.Pods().Inspect(ctx, name)
+	d, err := cli.PodInspect(ctx, name)
 	if err != nil || d.State != "Running" || d.InfraContainerID == "" || d.NumContainers != 3 ||
 		d.MemoryLimit != uint64(memory) || !slices.Contains(d.SharedNamespaces, "net") || d.InfraConfig == nil || len(d.InfraConfig.PortBindings["8080/tcp"]) != 1 {
 		t.Errorf("details = %+v, infra = %+v, error = %v", d, d.InfraConfig, err)
@@ -108,15 +108,15 @@ func TestPodLifecycle(t *testing.T) {
 		t.Errorf("request over localhost = %q", out)
 	}
 
-	top, err := cli.Pods().Top(ctx, id, pod.TopOptions{})
+	top, err := cli.PodTop(ctx, id, pod.TopOptions{})
 	if err != nil || len(top.Titles) == 0 || len(top.Processes) < 2 {
 		t.Errorf("top = %+v, error = %v", top, err)
 	}
-	selected, err := cli.Pods().Top(ctx, id, pod.TopOptions{Descriptors: []string{"pid", "args"}})
+	selected, err := cli.PodTop(ctx, id, pod.TopOptions{Descriptors: []string{"pid", "args"}})
 	if err != nil || len(selected.Titles) != 2 {
 		t.Errorf("selected columns = %+v, error = %v", selected, err)
 	}
-	procs, err := cli.Pods().TopStream(ctx, id, pod.TopOptions{Delay: 1})
+	procs, err := cli.PodTopStream(ctx, id, pod.TopOptions{Delay: 1})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -127,11 +127,11 @@ func TestPodLifecycle(t *testing.T) {
 	}
 	procs.Close()
 
-	usage, err := cli.Pods().Stats(ctx, pod.StatsOptions{Pods: []string{id}})
+	usage, err := cli.PodStats(ctx, pod.StatsOptions{Pods: []string{id}})
 	if err != nil || len(usage) < 2 || usage[0].MemUsage == "" || usage[0].CID == "" {
 		t.Errorf("stats = %+v, error = %v", usage, err)
 	}
-	stream, err := cli.Pods().StatsStream(ctx, pod.StatsOptions{Pods: []string{id}, Delay: 1})
+	stream, err := cli.PodStatsStream(ctx, pod.StatsOptions{Pods: []string{id}, Delay: 1})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -142,36 +142,36 @@ func TestPodLifecycle(t *testing.T) {
 	}
 	stream.Close()
 
-	if err := cli.Pods().Pause(ctx, id); err != nil {
+	if err := cli.PodPause(ctx, id); err != nil {
 		t.Fatal(err)
 	}
 	wantState(ctx, t, cli, id, "Paused")
-	if err := cli.Pods().Unpause(ctx, id); err != nil {
+	if err := cli.PodUnpause(ctx, id); err != nil {
 		t.Fatal(err)
 	}
-	if err := cli.Pods().Restart(ctx, id); err != nil {
+	if err := cli.PodRestart(ctx, id); err != nil {
 		t.Fatal(err)
 	}
 	wantState(ctx, t, cli, id, "Running")
-	if err := cli.Pods().Kill(ctx, id, pod.KillOptions{}); err != nil {
+	if err := cli.PodKill(ctx, id, pod.KillOptions{}); err != nil {
 		t.Fatal(err)
 	}
-	if err := cli.Pods().Kill(ctx, id, pod.KillOptions{}); !errdefs.IsConflict(err) {
+	if err := cli.PodKill(ctx, id, pod.KillOptions{}); !errdefs.IsConflict(err) {
 		t.Errorf("kill of stopped pod = %v", err)
 	}
-	if err := cli.Pods().Start(ctx, id); err != nil {
+	if err := cli.PodStart(ctx, id); err != nil {
 		t.Fatal(err)
 	}
 	second := uint(1)
-	if err := cli.Pods().Stop(ctx, id, pod.StopOptions{Timeout: &second}); err != nil {
+	if err := cli.PodStop(ctx, id, pod.StopOptions{Timeout: &second}); err != nil {
 		t.Fatal(err)
 	}
 
-	report, err := cli.Pods().Remove(ctx, id, pod.RemoveOptions{Force: true})
+	report, err := cli.PodRemove(ctx, id, pod.RemoveOptions{Force: true})
 	if err != nil || report.ID != id || !slices.Contains(report.Containers, server) || len(report.Containers) != 3 {
 		t.Errorf("remove = %+v, error = %v", report, err)
 	}
-	if ok, err := cli.Pods().Exists(ctx, id); err != nil || ok {
+	if ok, err := cli.PodExists(ctx, id); err != nil || ok {
 		t.Errorf("exists = %v, error = %v", ok, err)
 	}
 }
@@ -182,12 +182,12 @@ func TestPodPartialFailureAndDefaults(t *testing.T) {
 
 	id := newPod(ctx, t, cli, pod.CreateSpec{Name: randName(t)})
 	member(ctx, t, cli, id, "/no/such/command")
-	err := cli.Pods().Start(ctx, id)
+	err := cli.PodStart(ctx, id)
 	t.Logf("start: %v", err)
 	if !errdefs.IsConflict(err) {
 		t.Errorf("start = %v, want conflict", err)
 	}
-	d, err := cli.Pods().Inspect(ctx, id)
+	d, err := cli.PodInspect(ctx, id)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -202,7 +202,7 @@ func TestPodPrune(t *testing.T) {
 	ctx, cli := newClient(t)
 	needBusybox(ctx, t, cli)
 
-	existing, err := cli.Pods().List(ctx, pod.ListOptions{})
+	existing, err := cli.PodList(ctx, pod.ListOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -211,18 +211,18 @@ func TestPodPrune(t *testing.T) {
 	}
 
 	id := newPod(ctx, t, cli, pod.CreateSpec{Name: randName(t)})
-	reports, err := cli.Pods().Prune(ctx, pod.PruneOptions{Confirm: true})
+	reports, err := cli.PodPrune(ctx, pod.PruneOptions{Confirm: true})
 	if err != nil || len(reports) != 0 {
 		t.Errorf("prune of a new pod = %+v, error = %v", reports, err)
 	}
-	if err := cli.Pods().Start(ctx, id); err != nil {
+	if err := cli.PodStart(ctx, id); err != nil {
 		t.Fatal(err)
 	}
-	if err := cli.Pods().Kill(ctx, id, pod.KillOptions{}); err != nil {
+	if err := cli.PodKill(ctx, id, pod.KillOptions{}); err != nil {
 		t.Fatal(err)
 	}
 	time.Sleep(2 * time.Second)
-	reports, err = cli.Pods().Prune(ctx, pod.PruneOptions{Confirm: true})
+	reports, err = cli.PodPrune(ctx, pod.PruneOptions{Confirm: true})
 	if err != nil || len(reports) != 1 || reports[0].ID != id {
 		t.Errorf("prune = %+v, error = %v", reports, err)
 	}
@@ -231,7 +231,7 @@ func TestPodPrune(t *testing.T) {
 func logText(ctx context.Context, t *testing.T, cli *client.Client, id string) string {
 	t.Helper()
 
-	logs, err := cli.Containers().Logs(ctx, id, container.LogsOptions{Stdout: true})
+	logs, err := cli.ContainerLogs(ctx, id, container.LogsOptions{Stdout: true})
 	if err != nil {
 		t.Fatal(err)
 	}

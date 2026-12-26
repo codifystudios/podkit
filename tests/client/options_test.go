@@ -68,7 +68,7 @@ func TestWithAPIVersionNegotiation(t *testing.T) {
 	}
 	defer cli.Close()
 
-	if err := cli.Containers().Start(context.Background(), "test"); err != nil {
+	if err := cli.ContainerStart(context.Background(), "test"); err != nil {
 		t.Fatal(err)
 	}
 

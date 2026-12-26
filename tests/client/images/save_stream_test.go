@@ -48,7 +48,7 @@ func TestSaveImageStreaming(t *testing.T) {
 	)
 	defer cancel()
 
-	stream, err := cli.Images().Save(
+	stream, err := cli.ImageSave(
 		ctx,
 		"localhost/myapp",
 		image.SaveOptions{},
@@ -111,7 +111,7 @@ func TestSaveImageEarlyClose(t *testing.T) {
 	)
 	defer cancel()
 
-	stream, err := cli.Images().Save(
+	stream, err := cli.ImageSave(
 		ctx,
 		"localhost/myapp",
 		image.SaveOptions{},

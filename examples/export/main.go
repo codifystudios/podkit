@@ -55,7 +55,7 @@ func run() error {
 
 	started := time.Now()
 
-	stream, err := cli.Containers().Export(ctx, id)
+	stream, err := cli.ContainerExport(ctx, id)
 	if err != nil {
 		return err
 	}

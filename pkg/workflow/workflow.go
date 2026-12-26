@@ -19,7 +19,7 @@ func EnsureImage(ctx context.Context, cli *client.Client, reference string, opts
 	if opts.Policy == "" {
 		opts.Policy = image.PullPolicyMissing
 	}
-	stream, err := cli.Images().Pull(ctx, reference, opts)
+	stream, err := cli.ImagePull(ctx, reference, opts)
 	if err != nil {
 		return err
 	}
@@ -40,7 +40,7 @@ func Start(ctx context.Context, cli *client.Client, spec container.CreateSpec, p
 	if err != nil {
 		return "", err
 	}
-	if err := cli.Containers().Start(ctx, id); err != nil {
+	if err := cli.ContainerStart(ctx, id); err != nil {
 		return "", errors.Join(err, remove(ctx, cli, id))
 	}
 	return id, nil
@@ -67,12 +67,12 @@ func Run(ctx context.Context, cli *client.Client, spec container.CreateSpec, opt
 	}()
 
 	// Attaching before the start loses no output.
-	conn, err := cli.Containers().Attach(ctx, id, container.AttachOptions{Stdout: true, Stderr: true})
+	conn, err := cli.ContainerAttach(ctx, id, container.AttachOptions{Stdout: true, Stderr: true})
 	if err != nil {
 		return -1, err
 	}
 	defer conn.Close()
-	if err := cli.Containers().Start(ctx, id); err != nil {
+	if err := cli.ContainerStart(ctx, id); err != nil {
 		return -1, err
 	}
 
@@ -92,7 +92,7 @@ func Run(ctx context.Context, cli *client.Client, spec container.CreateSpec, opt
 		return -1, fmt.Errorf("read output: %w", err)
 	}
 
-	status, err := cli.Containers().Wait(ctx, id, container.WaitOptions{
+	status, err := cli.ContainerWait(ctx, id, container.WaitOptions{
 		Conditions: []container.WaitCondition{container.WaitConditionExited, container.WaitConditionStopped},
 	})
 	return int(status), err
@@ -104,13 +104,13 @@ func create(ctx context.Context, cli *client.Client, spec container.CreateSpec, 
 			return "", fmt.Errorf("image %s: %w", spec.Image, err)
 		}
 	}
-	created, err := cli.Containers().Create(ctx, spec)
+	created, err := cli.ContainerCreate(ctx, spec)
 	return created.ID, err
 }
 
 // remove also works if ctx was canceled.
 func remove(ctx context.Context, cli *client.Client, id string) error {
-	_, err := cli.Containers().Remove(context.WithoutCancel(ctx), id,
+	_, err := cli.ContainerRemove(context.WithoutCancel(ctx), id,
 		container.RemoveOptions{Force: true, Volumes: true})
 	return err
 }

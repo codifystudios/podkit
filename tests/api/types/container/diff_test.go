@@ -1,10 +1,10 @@
 package container_test
 
-import . "github.com/codifystudios/podkit/api/types/container"
-
 import (
 	"encoding/json"
 	"testing"
+
+	. "github.com/codifystudios/podkit/api/types/container"
 )
 
 func TestChangeKindString(t *testing.T) {

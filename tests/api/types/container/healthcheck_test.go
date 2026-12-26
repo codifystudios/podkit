@@ -1,8 +1,10 @@
 package container_test
 
-import . "github.com/codifystudios/podkit/api/types/container"
+import (
+	"testing"
 
-import "testing"
+	. "github.com/codifystudios/podkit/api/types/container"
+)
 
 func TestHealthCheckResultIsHealthy(t *testing.T) {
 	tests := []struct {

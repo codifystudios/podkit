@@ -55,14 +55,14 @@ func run() error {
 			return fmt.Errorf("usage: control pause <container>")
 		}
 
-		err = cli.Containers().Pause(ctx, id)
+		err = cli.ContainerPause(ctx, id)
 
 	case "unpause":
 		if len(os.Args) != 3 {
 			return fmt.Errorf("usage: control unpause <container>")
 		}
 
-		err = cli.Containers().Unpause(ctx, id)
+		err = cli.ContainerUnpause(ctx, id)
 
 	case "kill":
 		opts := container.KillOptions{}
@@ -71,7 +71,7 @@ func run() error {
 			opts.Signal = os.Args[3]
 		}
 
-		err = cli.Containers().Kill(ctx, id, opts)
+		err = cli.ContainerKill(ctx, id, opts)
 
 	case "wait":
 		opts := container.WaitOptions{}
@@ -84,7 +84,7 @@ func run() error {
 
 		fmt.Printf("Waiting for container %s...\n", id)
 
-		code, err := cli.Containers().Wait(ctx, id, opts)
+		code, err := cli.ContainerWait(ctx, id, opts)
 		if err != nil {
 			return err
 		}
@@ -103,7 +103,7 @@ func run() error {
 
 	fmt.Printf("Container %s: %s successful\n", id, action)
 
-	info, err := cli.Containers().Inspect(ctx, id, container.InspectOptions{})
+	info, err := cli.ContainerInspect(ctx, id, container.InspectOptions{})
 	if err != nil {
 		return err
 	}

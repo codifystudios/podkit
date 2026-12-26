@@ -89,9 +89,9 @@ func (e *Engine) Start(ctx context.Context, project string, opts StartOptions) (
 			continue
 		}
 		if i.State == "paused" {
-			err = e.cli.Containers().Unpause(ctx, i.ID)
+			err = e.cli.ContainerUnpause(ctx, i.ID)
 		} else {
-			err = e.cli.Containers().Start(ctx, i.ID)
+			err = e.cli.ContainerStart(ctx, i.ID)
 		}
 		if err != nil {
 			return report, fmt.Errorf("start %s: %w", i.name, err)
@@ -121,7 +121,7 @@ func (e *Engine) Stop(ctx context.Context, project string, opts StopOptions) (Re
 		if i.State != "running" && i.State != "paused" {
 			continue
 		}
-		err := e.cli.Containers().Stop(ctx, i.ID, container.StopOptions{Timeout: opts.Timeout})
+		err := e.cli.ContainerStop(ctx, i.ID, container.StopOptions{Timeout: opts.Timeout})
 		if err != nil && !errdefs.IsNotModified(err) {
 			return report, fmt.Errorf("stop %s: %w", i.name, err)
 		}
@@ -149,7 +149,7 @@ func (e *Engine) Restart(ctx context.Context, project string, opts RestartOption
 		if i.oneOff() {
 			continue
 		}
-		if err := e.cli.Containers().Restart(ctx, i.ID, container.RestartOptions{Timeout: opts.Timeout}); err != nil {
+		if err := e.cli.ContainerRestart(ctx, i.ID, container.RestartOptions{Timeout: opts.Timeout}); err != nil {
 			return report, fmt.Errorf("restart %s: %w", i.name, err)
 		}
 		report.add("container", i.name, "restarted")
@@ -298,7 +298,7 @@ func (e *Engine) Push(ctx context.Context, p *types.Project, opts PushOptions) (
 		if s.Build == nil || s.Image == "" {
 			continue
 		}
-		stream, err := e.cli.Images().Push(ctx, s.Image, qualified(s.Image), image.PushOptions{
+		stream, err := e.cli.ImagePush(ctx, s.Image, qualified(s.Image), image.PushOptions{
 			Auth: credentials(opts.Auth, s.Image), TLSVerify: opts.TLSVerify,
 		})
 		if err != nil {

@@ -2,7 +2,6 @@ package containers
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -14,6 +13,7 @@ import (
 	"github.com/codifystudios/podkit/internal/apiclient"
 	"github.com/codifystudios/podkit/internal/query"
 	"github.com/codifystudios/podkit/pkg/jsonstream"
+	"github.com/codifystudios/podkit/pkg/stream"
 )
 
 // Init prepares a created container without starting its process. A container
@@ -277,32 +277,9 @@ func (c *Client) RestoreImport(ctx context.Context, archive io.Reader, opts cont
 	return report, err
 }
 
-// UsageStream reads usage samples of a single container.
-// Next must not be called concurrently.
-type UsageStream struct {
-	body io.ReadCloser
-	dec  *jsonstream.Decoder[json.RawMessage]
-}
-
-// Next returns the next sample, or io.EOF after the last one.
-func (s *UsageStream) Next() (container.Usage, error) {
-	var usage container.Usage
-	raw, err := s.dec.Decode()
-	if err != nil {
-		return usage, err
-	}
-	err = json.Unmarshal(raw, &usage)
-	return usage, err
-}
-
-// Close closes the underlying stream.
-func (s *UsageStream) Close() error {
-	return s.body.Close()
-}
-
 // Usage reads the resource usage of one container. Without Stream a single
 // sample is returned.
-func (c *Client) Usage(ctx context.Context, id string, opts container.UsageOptions) (*UsageStream, error) {
+func (c *Client) Usage(ctx context.Context, id string, opts container.UsageOptions) (*stream.Usage, error) {
 	q := url.Values{}
 	query.SetBool(q, "stream", opts.Stream)
 	if opts.OneShot {
@@ -316,5 +293,5 @@ func (c *Client) Usage(ctx context.Context, id string, opts container.UsageOptio
 	if err := c.backend.CheckResponse(resp); err != nil {
 		return nil, err
 	}
-	return &UsageStream{body: resp.Body, dec: jsonstream.NewDecoder[json.RawMessage](resp.Body)}, nil
+	return stream.NewUsage(resp.Body), nil
 }

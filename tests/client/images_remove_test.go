@@ -89,7 +89,7 @@ func TestRemoveImageResponseBodyClosure(t *testing.T) {
 			}
 			defer c.Close()
 
-			report, err := c.Images().Remove(
+			report, err := c.ImageRemove(
 				context.Background(),
 				"abc123",
 				image.RemoveOptions{},

@@ -67,7 +67,7 @@ func TestPlay(t *testing.T) {
 		io.WriteString(w, `{"Pods":[{"ID":"p","ContainerErrors":["no such command"]}]}`)
 	})
 	start := false
-	report, err := cli.Kube().Play(ctx, strings.NewReader("kind: Pod"), kube.PlayOptions{
+	report, err := cli.KubePlay(ctx, strings.NewReader("kind: Pod"), kube.PlayOptions{
 		Labels: map[string]string{"a": "b"}, Networks: []string{"n"}, Replace: true, Start: &start,
 		Auth: &registry.AuthConfig{Username: "u"},
 	})
@@ -81,7 +81,7 @@ func TestPlay(t *testing.T) {
 		}
 		io.WriteString(w, `{}`)
 	})
-	if _, err := cli.Kube().PlayArchive(ctx, strings.NewReader("tar"), kube.PlayOptions{}); err != nil {
+	if _, err := cli.KubePlayArchive(ctx, strings.NewReader("tar"), kube.PlayOptions{}); err != nil {
 		t.Error(err)
 	}
 }
@@ -91,7 +91,7 @@ func TestDownAndApply(t *testing.T) {
 
 	cli := newClient(t, "DELETE /v6.2.1/libpod/play/kube?force=true", "kind: Pod", 200,
 		`{"StopReport":[{"Id":"p","Errs":null}],"RmReport":[{"Id":"p","Err":null,"RemovedCtrs":{"c":null}}],"VolumeRmReport":[{"Id":"v","Err":{}},{"Id":"d","Err":null},{"Id":"d","Err":"no such volume"}],"SecretRmReport":[{"ID":"s","Err":null}]}`)
-	report, err := cli.Kube().Down(ctx, strings.NewReader("kind: Pod"), kube.DownOptions{Force: true})
+	report, err := cli.KubeDown(ctx, strings.NewReader("kind: Pod"), kube.DownOptions{Force: true})
 	if len(report.StoppedPods) != 1 || len(report.RemovedPods) != 1 || len(report.RemovedSecrets) != 1 || len(report.RemovedVolumes) != 1 {
 		t.Errorf("report = %+v", report)
 	}
@@ -100,7 +100,7 @@ func TestDownAndApply(t *testing.T) {
 	}
 
 	cli = newClient(t, "POST /v6.2.1/libpod/kube/apply?kubeconfig=%2Fk&namespace=ns", "kind: Pod", 200, "Deployed!")
-	if err := cli.Kube().Apply(ctx, strings.NewReader("kind: Pod"), kube.ApplyOptions{Kubeconfig: "/k", Namespace: "ns"}); err != nil {
+	if err := cli.KubeApply(ctx, strings.NewReader("kind: Pod"), kube.ApplyOptions{Kubeconfig: "/k", Namespace: "ns"}); err != nil {
 		t.Error(err)
 	}
 }

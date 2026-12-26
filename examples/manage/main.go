@@ -49,7 +49,7 @@ func run() error {
 		id := os.Args[2]
 		name := os.Args[3]
 
-		if err := cli.Containers().Rename(ctx, id, name); err != nil {
+		if err := cli.ContainerRename(ctx, id, name); err != nil {
 			return err
 		}
 
@@ -82,7 +82,7 @@ func run() error {
 
 		id := flags.Arg(0)
 
-		reports, err := cli.Containers().Remove(
+		reports, err := cli.ContainerRemove(
 			ctx,
 			id,
 			container.RemoveOptions{

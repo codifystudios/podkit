@@ -17,7 +17,7 @@ import (
 func wantRunning(ctx context.Context, t *testing.T, cli *client.Client, id string, want bool) {
 	t.Helper()
 
-	info, err := cli.Containers().Inspect(ctx, id, container.InspectOptions{})
+	info, err := cli.ContainerInspect(ctx, id, container.InspectOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,7 +29,7 @@ func wantRunning(ctx context.Context, t *testing.T, cli *client.Client, id strin
 // Checkpointing needs CRIU and a rootful Podman service.
 func TestCheckpointRestore(t *testing.T) {
 	ctx, cli := newClient(t)
-	info, err := cli.System().Info(ctx)
+	info, err := cli.Info(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,11 +39,11 @@ func TestCheckpointRestore(t *testing.T) {
 	needBusybox(ctx, t, cli)
 	// A single long sleep ends right after a restore, so loop instead.
 	id := newCtr(ctx, t, cli, container.CreateSpec{Command: []string{"sh", "-c", "while true; do sleep 1; done"}})
-	if err := cli.Containers().Start(ctx, id); err != nil {
+	if err := cli.ContainerStart(ctx, id); err != nil {
 		t.Fatal(err)
 	}
 
-	report, err := cli.Containers().Checkpoint(ctx, id, container.CheckpointOptions{PrintStats: true})
+	report, err := cli.ContainerCheckpoint(ctx, id, container.CheckpointOptions{PrintStats: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,7 @@ func TestCheckpointRestore(t *testing.T) {
 		t.Errorf("checkpoint = %+v", report)
 	}
 	wantRunning(ctx, t, cli, id, false)
-	if report, err = cli.Containers().Restore(ctx, id, container.RestoreOptions{}); err != nil || report.ID != id {
+	if report, err = cli.ContainerRestore(ctx, id, container.RestoreOptions{}); err != nil || report.ID != id {
 		t.Fatalf("restore = %+v, error = %v", report, err)
 	}
 	time.Sleep(2 * time.Second)
@@ -59,11 +59,11 @@ func TestCheckpointRestore(t *testing.T) {
 
 	checkpointImage := "localhost/" + randName(t)
 	t.Cleanup(func() {
-		if _, err := cli.Images().Remove(context.Background(), checkpointImage, image.RemoveOptions{}); err != nil {
+		if _, err := cli.ImageRemove(context.Background(), checkpointImage, image.RemoveOptions{}); err != nil {
 			t.Errorf("remove checkpoint image: %v", err)
 		}
 	})
-	if _, err := cli.Containers().Checkpoint(ctx, id, container.CheckpointOptions{LeaveRunning: true, CreateImage: checkpointImage}); err != nil {
+	if _, err := cli.ContainerCheckpoint(ctx, id, container.CheckpointOptions{LeaveRunning: true, CreateImage: checkpointImage}); err != nil {
 		t.Fatal(err)
 	}
 	wantRunning(ctx, t, cli, id, true)
@@ -79,11 +79,11 @@ func TestCheckpointRestore(t *testing.T) {
 		}
 		wantRunning(ctx, t, cli, report.ID, true)
 	}
-	clone(cli.Containers().Restore(ctx, checkpointImage, container.RestoreOptions{
+	clone(cli.ContainerRestore(ctx, checkpointImage, container.RestoreOptions{
 		Name: randName(t), IgnoreStaticIP: true, IgnoreStaticMAC: true,
 	}))
 
-	body, err := cli.Containers().CheckpointExport(ctx, id, container.CheckpointOptions{})
+	body, err := cli.ContainerCheckpointExport(ctx, id, container.CheckpointOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +93,7 @@ func TestCheckpointRestore(t *testing.T) {
 	if err != nil || archive.Len() == 0 {
 		t.Fatalf("export = %d bytes, error = %v", archive.Len(), err)
 	}
-	clone(cli.Containers().RestoreImport(ctx, &archive, container.RestoreOptions{
+	clone(cli.ContainerRestoreImport(ctx, &archive, container.RestoreOptions{
 		Name: randName(t), IgnoreStaticIP: true, IgnoreStaticMAC: true,
 	}))
 }

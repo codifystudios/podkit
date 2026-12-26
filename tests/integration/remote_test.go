@@ -84,18 +84,18 @@ func checkRemote(t *testing.T, cli *client.Client) {
 	if _, err := cli.Ping(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := cli.Containers().Inspect(ctx, id, container.InspectOptions{}); err != nil {
+	if _, err := cli.ContainerInspect(ctx, id, container.InspectOptions{}); err != nil {
 		t.Fatal(err)
 	}
 
-	session, err := cli.Exec().Create(ctx, id, types.CreateOptions{
+	session, err := cli.ExecCreate(ctx, id, types.CreateOptions{
 		Cmd:         []string{"cat"},
 		AttachStdin: true, AttachStdout: true,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	conn, err := cli.Exec().Attach(ctx, session, types.StartOptions{})
+	conn, err := cli.ExecAttach(ctx, session, types.StartOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,7 +121,7 @@ func checkRemote(t *testing.T, cli *client.Client) {
 
 	streamCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	stream, err := cli.System().Events(streamCtx, events.Options{})
+	stream, err := cli.Events(streamCtx, events.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -202,7 +202,7 @@ func TestSSH(t *testing.T) {
 
 	t.Run("socket", func(t *testing.T) { checkRemote(t, dial(t, socket, known)) })
 	t.Run("default socket", func(t *testing.T) {
-		if _, err := dial(t, "", known).System().Info(t.Context()); err != nil {
+		if _, err := dial(t, "", known).Info(t.Context()); err != nil {
 			t.Fatal(err)
 		}
 	})

@@ -166,7 +166,7 @@ func TestUntagImage(t *testing.T) {
 			}
 			defer cli.Close()
 
-			err = cli.Images().Untag(
+			err = cli.ImageUntag(
 				context.Background(),
 				tt.source,
 				tt.options,
@@ -250,7 +250,7 @@ func TestUntagImageInvalidOptions(t *testing.T) {
 			}
 			defer cli.Close()
 
-			err = cli.Images().Untag(
+			err = cli.ImageUntag(
 				context.Background(),
 				"localhost/myapp",
 				tt.options,

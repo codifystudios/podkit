@@ -145,7 +145,7 @@ func TestInspectImage(t *testing.T) {
 	}
 	defer c.Close()
 
-	got, err := c.Images().Inspect(
+	got, err := c.ImageInspect(
 		context.Background(),
 		"docker.io/library/nginx:alpine",
 	)
@@ -402,7 +402,7 @@ func TestInspectImageReferences(t *testing.T) {
 			}
 			defer c.Close()
 
-			result, err := c.Images().Inspect(
+			result, err := c.ImageInspect(
 				context.Background(),
 				tt.reference,
 			)
@@ -455,7 +455,7 @@ func TestInspectImageOptionalFields(t *testing.T) {
 			}
 			defer c.Close()
 
-			result, err := c.Images().Inspect(
+			result, err := c.ImageInspect(
 				context.Background(),
 				"abc123",
 			)
@@ -544,7 +544,7 @@ func TestInspectImageAPIErrors(t *testing.T) {
 			}
 			defer c.Close()
 
-			result, err := c.Images().Inspect(
+			result, err := c.ImageInspect(
 				context.Background(),
 				"missing",
 			)
@@ -587,7 +587,7 @@ func TestInspectImageInvalidJSON(t *testing.T) {
 			}
 			defer c.Close()
 
-			result, err := c.Images().Inspect(
+			result, err := c.ImageInspect(
 				context.Background(),
 				"abc123",
 			)
@@ -620,7 +620,7 @@ func TestInspectImageCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	result, err := c.Images().Inspect(ctx, "nginx:alpine")
+	result, err := c.ImageInspect(ctx, "nginx:alpine")
 
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf(

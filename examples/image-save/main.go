@@ -9,8 +9,8 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/codifystudios/podkit"
 	"github.com/codifystudios/podkit/api/types/image"
-	"github.com/codifystudios/podkit/client"
 )
 
 func run(
@@ -19,9 +19,9 @@ func run(
 	many bool,
 	opts image.SaveManyOptions,
 ) error {
-	cli, err := client.New(
-		client.FromEnv,
-		client.WithAPIVersionNegotiation(),
+	cli, err := podkit.New(
+		podkit.FromEnv,
+		podkit.WithAPIVersionNegotiation(),
 	)
 	if err != nil {
 		return err
@@ -35,13 +35,13 @@ func run(
 	var stream io.ReadCloser
 
 	if many {
-		stream, err = cli.Images().SaveMany(
+		stream, err = cli.ImageSaveMany(
 			ctx,
 			references,
 			opts,
 		)
 	} else {
-		stream, err = cli.Images().Save(
+		stream, err = cli.ImageSave(
 			ctx,
 			references[0],
 			opts.SaveOptions,

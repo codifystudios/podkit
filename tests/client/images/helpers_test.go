@@ -6,9 +6,10 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/codifystudios/podkit/pkg/stream"
+
 	"github.com/codifystudios/podkit/api/types/image"
 	"github.com/codifystudios/podkit/client"
-	"github.com/codifystudios/podkit/client/images"
 )
 
 type streamTransport struct{ body io.ReadCloser }
@@ -29,24 +30,24 @@ func streamCli(body io.ReadCloser) *client.Client {
 	return cli
 }
 
-func newBuildStream(body io.ReadCloser) *images.BuildStream {
-	stream, err := streamCli(body).Images().Build(context.Background(), strings.NewReader("context"), image.BuildOptions{})
+func newBuildStream(body io.ReadCloser) *stream.Build {
+	stream, err := streamCli(body).ImageBuild(context.Background(), strings.NewReader("context"), image.BuildOptions{})
 	if err != nil {
 		panic(err)
 	}
 	return stream
 }
 
-func newPullStream(body io.ReadCloser) *images.PullStream {
-	stream, err := streamCli(body).Images().Pull(context.Background(), "localhost/test:latest", image.PullOptions{})
+func newPullStream(body io.ReadCloser) *stream.Pull {
+	stream, err := streamCli(body).ImagePull(context.Background(), "localhost/test:latest", image.PullOptions{})
 	if err != nil {
 		panic(err)
 	}
 	return stream
 }
 
-func newPushStream(body io.ReadCloser) *images.PushStream {
-	stream, err := streamCli(body).Images().Push(context.Background(), "test", "localhost/test:latest", image.PushOptions{})
+func newPushStream(body io.ReadCloser) *stream.Push {
+	stream, err := streamCli(body).ImagePush(context.Background(), "test", "localhost/test:latest", image.PushOptions{})
 	if err != nil {
 		panic(err)
 	}

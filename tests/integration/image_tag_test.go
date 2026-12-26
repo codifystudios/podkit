@@ -15,7 +15,7 @@ import (
 func assertTags(ctx context.Context, t *testing.T, cli *client.Client, id string, want ...string) {
 	t.Helper()
 
-	inspect, err := cli.Images().Inspect(ctx, id)
+	inspect, err := cli.ImageInspect(ctx, id)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,13 +38,13 @@ func TestImageTagUntag(t *testing.T) {
 
 	tag := func(name, tag string) {
 		t.Helper()
-		if err := cli.Images().Tag(ctx, name, image.TagOptions{Repository: repository, Tag: tag}); err != nil {
+		if err := cli.ImageTag(ctx, name, image.TagOptions{Repository: repository, Tag: tag}); err != nil {
 			t.Fatal(err)
 		}
 	}
 	untag := func(name string, opts image.UntagOptions) {
 		t.Helper()
-		if err := cli.Images().Untag(ctx, name, opts); err != nil {
+		if err := cli.ImageUntag(ctx, name, opts); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -54,10 +54,10 @@ func TestImageTagUntag(t *testing.T) {
 	assertTags(ctx, t, cli, id, source, stable, latest)
 
 	missing := repository + ":missing"
-	if err := cli.Images().Tag(ctx, missing, image.TagOptions{Repository: repository}); !errdefs.IsNotFound(err) {
+	if err := cli.ImageTag(ctx, missing, image.TagOptions{Repository: repository}); !errdefs.IsNotFound(err) {
 		t.Fatalf("tag missing image: %v", err)
 	}
-	if err := cli.Images().Untag(ctx, missing, image.UntagOptions{Repository: repository}); !errdefs.IsNotFound(err) {
+	if err := cli.ImageUntag(ctx, missing, image.UntagOptions{Repository: repository}); !errdefs.IsNotFound(err) {
 		t.Fatalf("untag missing image: %v", err)
 	}
 	assertTags(ctx, t, cli, id, source, stable, latest)

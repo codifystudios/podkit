@@ -109,7 +109,7 @@ func TestWaitContainer(t *testing.T) {
 			}
 			defer c.Close()
 
-			got, err := c.Containers().Wait(
+			got, err := c.ContainerWait(
 				context.Background(),
 				"web",
 				tt.opts,
@@ -164,7 +164,7 @@ func TestWaitContainerAPIErrors(t *testing.T) {
 			}
 			defer c.Close()
 
-			got, err := c.Containers().Wait(
+			got, err := c.ContainerWait(
 				context.Background(),
 				"web",
 				container.WaitOptions{},
@@ -196,7 +196,7 @@ func TestWaitContainerInvalidJSON(t *testing.T) {
 	}
 	defer c.Close()
 
-	got, err := c.Containers().Wait(
+	got, err := c.ContainerWait(
 		context.Background(),
 		"web",
 		container.WaitOptions{},
@@ -225,7 +225,7 @@ func TestWaitContainerInvalidInterval(t *testing.T) {
 	}
 	defer c.Close()
 
-	got, err := c.Containers().Wait(
+	got, err := c.ContainerWait(
 		context.Background(),
 		"web",
 		container.WaitOptions{
@@ -259,7 +259,7 @@ func TestWaitContainerCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	got, err := c.Containers().Wait(
+	got, err := c.ContainerWait(
 		ctx,
 		"web",
 		container.WaitOptions{},
@@ -308,7 +308,7 @@ func TestWaitContainerCancelInFlight(t *testing.T) {
 	results := make(chan result, 1)
 
 	go func() {
-		code, err := c.Containers().Wait(
+		code, err := c.ContainerWait(
 			ctx,
 			"web",
 			container.WaitOptions{},

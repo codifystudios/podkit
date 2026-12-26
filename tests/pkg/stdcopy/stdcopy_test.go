@@ -1,7 +1,5 @@
 package stdcopy_test
 
-import . "github.com/codifystudios/podkit/pkg/stdcopy"
-
 import (
 	"bytes"
 	"encoding/binary"
@@ -9,6 +7,8 @@ import (
 	"io"
 	"strings"
 	"testing"
+
+	. "github.com/codifystudios/podkit/pkg/stdcopy"
 )
 
 const (

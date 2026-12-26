@@ -170,7 +170,7 @@ func TestSettings(t *testing.T) {
 		t.Error(err)
 	}
 
-	info, err := e.cli.Containers().Inspect(e.ctx, e.name+"-app-1", container.InspectOptions{})
+	info, err := e.cli.ContainerInspect(e.ctx, e.name+"-app-1", container.InspectOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}

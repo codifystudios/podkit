@@ -198,7 +198,7 @@ func (r *run) desired(ctx context.Context, n names, digests map[string]string, n
 	if err != nil {
 		return desired{}, err
 	}
-	info, err := r.engine.cli.Images().Inspect(ctx, reference)
+	info, err := r.engine.cli.ImageInspect(ctx, reference)
 	if err != nil {
 		return desired{}, err
 	}
@@ -290,11 +290,11 @@ func (r *run) converge(ctx context.Context, n names, name string, want desired) 
 		}
 		switch {
 		case c.State == "paused":
-			err = r.engine.cli.Containers().Unpause(ctx, c.ID)
+			err = r.engine.cli.ContainerUnpause(ctx, c.ID)
 		case c.State != "running":
-			err = r.engine.cli.Containers().Start(ctx, c.ID)
+			err = r.engine.cli.ContainerStart(ctx, c.ID)
 		case restart:
-			err = r.engine.cli.Containers().Restart(ctx, c.ID, container.RestartOptions{Timeout: r.opts.Timeout})
+			err = r.engine.cli.ContainerRestart(ctx, c.ID, container.RestartOptions{Timeout: r.opts.Timeout})
 		default:
 			continue
 		}
@@ -330,7 +330,7 @@ func (r *run) create(ctx context.Context, name string, number int, want desired,
 	if err := r.hostPaths(spec); err != nil {
 		return err
 	}
-	if _, err := r.engine.cli.Containers().Create(ctx, spec); err != nil {
+	if _, err := r.engine.cli.ContainerCreate(ctx, spec); err != nil {
 		return err
 	}
 	r.report.add("container", name, action)
@@ -415,7 +415,7 @@ func (r *run) await(ctx context.Context, n names, name string) error {
 // anonymousVolumes lists the volumes of a container that have no name of
 // their own.
 func (e *Engine) anonymousVolumes(ctx context.Context, id string) ([]container.NamedVolume, error) {
-	info, err := e.cli.Containers().Inspect(ctx, id, container.InspectOptions{})
+	info, err := e.cli.ContainerInspect(ctx, id, container.InspectOptions{})
 	if err != nil {
 		return nil, err
 	}
@@ -424,7 +424,7 @@ func (e *Engine) anonymousVolumes(ctx context.Context, id string) ([]container.N
 		if m.Type != "volume" {
 			continue
 		}
-		volume, err := e.cli.Volumes().Inspect(ctx, m.Name)
+		volume, err := e.cli.VolumeInspect(ctx, m.Name)
 		if errdefs.IsNotFound(err) {
 			continue
 		}
@@ -441,12 +441,12 @@ func (e *Engine) anonymousVolumes(ctx context.Context, id string) ([]container.N
 // discard stops a container gracefully and removes it, keeping its volumes.
 func (e *Engine) discard(ctx context.Context, i instance, timeout *uint, report *Report) error {
 	if i.State == "running" || i.State == "paused" || i.State == "restarting" {
-		err := e.cli.Containers().Stop(ctx, i.ID, container.StopOptions{Timeout: timeout})
+		err := e.cli.ContainerStop(ctx, i.ID, container.StopOptions{Timeout: timeout})
 		if err != nil && !errdefs.IsNotModified(err) && !errdefs.IsNotFound(err) && i.State == "running" {
 			return fmt.Errorf("stop %s: %w", i.name, err)
 		}
 	}
-	_, err := e.cli.Containers().Remove(ctx, i.ID, container.RemoveOptions{Force: true, Timeout: timeout})
+	_, err := e.cli.ContainerRemove(ctx, i.ID, container.RemoveOptions{Force: true, Timeout: timeout})
 	if errdefs.IsNotFound(err) {
 		return nil
 	}

@@ -40,17 +40,17 @@ func TestContainerSettings(t *testing.T) {
 		IpcNS:       &container.Namespace{Mode: "private"},
 	})
 
-	info, err := cli.Containers().Inspect(ctx, id, container.InspectOptions{})
+	info, err := cli.ContainerInspect(ctx, id, container.InspectOptions{})
 	if err != nil || info.HostConfig.OOMScoreAdj != 500 || info.HostConfig.ShmSize != shm {
 		t.Errorf("inspect = %+v, %v", info.HostConfig, err)
 	}
-	if err := cli.Containers().Start(ctx, id); err != nil {
+	if err := cli.ContainerStart(ctx, id); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := cli.Containers().Wait(ctx, id, container.WaitOptions{}); err != nil {
+	if _, err := cli.ContainerWait(ctx, id, container.WaitOptions{}); err != nil {
 		t.Fatal(err)
 	}
-	logs, err := cli.Containers().Logs(ctx, id, container.LogsOptions{Stdout: true, Stderr: true})
+	logs, err := cli.ContainerLogs(ctx, id, container.LogsOptions{Stdout: true, Stderr: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,12 +73,12 @@ func TestStopTimeout(t *testing.T) {
 
 	// sleep ignores the signal as PID 1, so only the timeout ends it.
 	id := newCtr(ctx, t, cli, container.CreateSpec{Command: []string{"sleep", "300"}})
-	if err := cli.Containers().Start(ctx, id); err != nil {
+	if err := cli.ContainerStart(ctx, id); err != nil {
 		t.Fatal(err)
 	}
 	timeout := uint(1)
 	start := time.Now()
-	if err := cli.Containers().Stop(ctx, id, container.StopOptions{Timeout: &timeout}); err != nil {
+	if err := cli.ContainerStop(ctx, id, container.StopOptions{Timeout: &timeout}); err != nil {
 		t.Fatal(err)
 	}
 	if took := time.Since(start); took > 5*time.Second {
@@ -91,14 +91,14 @@ func TestContainerQueries(t *testing.T) {
 	needBusybox(ctx, t, cli)
 
 	id := newCtr(ctx, t, cli, container.CreateSpec{Command: []string{"echo", "hello"}})
-	if err := cli.Containers().Start(ctx, id); err != nil {
+	if err := cli.ContainerStart(ctx, id); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := cli.Containers().Wait(ctx, id, container.WaitOptions{}); err != nil {
+	if _, err := cli.ContainerWait(ctx, id, container.WaitOptions{}); err != nil {
 		t.Fatal(err)
 	}
 
-	stream, err := cli.Containers().Logs(ctx, id, container.LogsOptions{})
+	stream, err := cli.ContainerLogs(ctx, id, container.LogsOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,11 +108,11 @@ func TestContainerQueries(t *testing.T) {
 		t.Errorf("logs = %q, %v", out.String(), err)
 	}
 
-	info, err := cli.Containers().Inspect(ctx, id, container.InspectOptions{Size: true})
+	info, err := cli.ContainerInspect(ctx, id, container.InspectOptions{Size: true})
 	if err != nil || info.SizeRootFs == 0 {
 		t.Errorf("size = %d, %v", info.SizeRootFs, err)
 	}
-	if ok, err := cli.Containers().Exists(ctx, id, container.ExistsOptions{External: true}); err != nil || !ok {
+	if ok, err := cli.ContainerExists(ctx, id, container.ExistsOptions{External: true}); err != nil || !ok {
 		t.Errorf("exists = %v, %v", ok, err)
 	}
 }

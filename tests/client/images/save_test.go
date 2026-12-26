@@ -158,7 +158,7 @@ func TestSaveImage(t *testing.T) {
 			}
 			defer cli.Close()
 
-			stream, err := cli.Images().Save(
+			stream, err := cli.ImageSave(
 				context.Background(),
 				tt.source,
 				tt.options,
@@ -252,7 +252,7 @@ func TestSaveManyImages(t *testing.T) {
 	}
 	defer cli.Close()
 
-	stream, err := cli.Images().SaveMany(
+	stream, err := cli.ImageSaveMany(
 		context.Background(),
 		references,
 		image.SaveManyOptions{
