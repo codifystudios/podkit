@@ -1,7 +1,7 @@
 //go:build matrix
 
 // Package matrix runs the integration tests against several Podman versions,
-// each in a privileged container of quay.io/podman/stable.
+// rootful and rootless, each in a privileged container of quay.io/podman/stable.
 //
 // PODKIT_PODMAN is the command that runs the containers, "podman" or
 // "sudo podman". PODKIT_VERSIONS overrides the image tags. If PODKIT_COVERDIR
@@ -20,7 +20,8 @@ import (
 )
 
 const (
-	versions = "v5.8 v6.1 v6.2 v6.2-rootless"
+	// The long-term support release and the current one.
+	versions = "v5.8 v5.8-rootless v6.2 v6.2-rootless"
 	busybox  = "docker.io/library/busybox:1.37"
 	registry = "docker.io/library/registry:2"
 )

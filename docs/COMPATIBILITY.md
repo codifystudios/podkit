@@ -2,14 +2,15 @@
 
 ## Podman versions
 
-The integration tests run in `quay.io/podman/stable` containers against these versions of the Podman service, rootful, and against 6.2 also rootless.
+The integration tests run in `quay.io/podman/stable` containers against these versions of the Podman service, rootful and rootless.
 
 | Podman | Status |
 | --- | --- |
-| 6.2 | Supported |
-| 6.1 | Supported, with the limits below |
-| 5.8 | Supported, with the limits below |
-| Older than 5.8 | Not tested |
+| 6.2 | Supported, the main target |
+| 5.8 | Supported, with the limits below. Long-term support until June 2027 |
+| Others | Not tested |
+
+Only the current release and the [long-term support releases](https://github.com/podman-container-tools/community/blob/main/SUPPORT.md#long-term-support-lts-versions) of Podman are tested.
 
 | Feature | Needs |
 | --- | --- |
@@ -19,9 +20,9 @@ The integration tests run in `quay.io/podman/stable` containers against these ve
 | `OCIRuntime.Features` in `System().Info` | Podman 6.2 |
 | `BuildContext.Archive` | Podman 5.6 |
 
-Older servers answer a missing endpoint with a not found error. Podman 6.0 was not tested.
+Older servers answer a missing endpoint with a not found error.
 
-Podman 6.2 is the main target. Requests use API version 6.2.0 unless `WithVersion` or `WithAPIVersionNegotiation` is set; Podman 5.8 accepts it as well.
+Requests use API version 6.2.0 unless `WithVersion` or `WithAPIVersionNegotiation` is set; Podman 5.8 accepts it as well.
 
 Not covered by the version tests: SSH, checkpoint and restore, pruning all pods, `Images().Scp` and `Kube().Apply`. SSH was tested against Podman 6.2.1.
 

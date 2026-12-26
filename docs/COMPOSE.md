@@ -105,5 +105,4 @@ Among others: `links`, `external_links`, `develop`, `post_start`, `pre_stop`,
 
 ## Tested
 
-The integration tests run against Podman 5.8, 6.1 and 6.2, and rootless with
-6.2.
+The integration tests run against Podman 5.8 and 6.2, rootful and rootless.
