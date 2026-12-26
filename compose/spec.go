@@ -181,11 +181,10 @@ func expose(spec *container.CreateSpec, s types.Service) error {
 
 func security(spec *container.CreateSpec, s types.Service) error {
 	for _, option := range s.SecurityOpt {
-		key, value, _ := strings.Cut(option, "=")
-		if k, v, ok := strings.Cut(option, ":"); ok && !strings.Contains(key, ":") && len(k) < len(key) {
-			key, value = k, v
-		} else if ok && !strings.Contains(option, "=") {
-			key, value = k, v
+		// Both key=value and the older key:value are in use.
+		key, value := option, ""
+		if i := strings.IndexAny(option, "=:"); i >= 0 {
+			key, value = option[:i], option[i+1:]
 		}
 		switch key {
 		case "no-new-privileges":

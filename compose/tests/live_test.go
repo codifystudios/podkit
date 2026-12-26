@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/codifystudios/podkit/api/types/filters"
 	"github.com/codifystudios/podkit/api/types/image"
 	"github.com/codifystudios/podkit/client"
 	"github.com/codifystudios/podkit/compose"
@@ -53,15 +54,27 @@ func newEnv(t *testing.T) *env {
 		if _, err := e.engine.Down(context.Background(), e.name, compose.DownOptions{Volumes: true, Timeout: &timeout}); err != nil {
 			t.Error(err)
 		}
-		// The images the tests build.
-		for _, service := range []string{"web", "app"} {
-			if _, err := cli.Images().Remove(context.Background(), e.name+"-"+service, image.RemoveOptions{}); err != nil && !errdefs.IsNotFound(err) {
-				t.Error(err)
-			}
-		}
+		removeImages(t, cli, e.name)
 		cli.Close()
 	})
 	return e
+}
+
+// removeImages deletes what the project built, also images that lost their tag.
+func removeImages(t *testing.T, cli *client.Client, project string) {
+	label := filters.New()
+	label.Add("label", compose.LabelProject+"="+project)
+	list, err := cli.Images().List(context.Background(), image.ListOptions{Filters: label})
+	if err != nil {
+		t.Error(err)
+	}
+	force := true
+	for _, built := range list {
+		_, err := cli.Images().Remove(context.Background(), built.ID, image.RemoveOptions{Force: &force})
+		if err != nil && !errdefs.IsNotFound(err) {
+			t.Error(err)
+		}
+	}
 }
 
 func (e *env) project(t *testing.T, content string, vars map[string]string) *types.Project {
