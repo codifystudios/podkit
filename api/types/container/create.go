@@ -11,8 +11,8 @@ type CreateSpec struct {
 	Hostname   string            `json:"hostname,omitempty"`
 	User       string            `json:"user,omitempty"`
 	WorkDir    string            `json:"work_dir,omitempty"`
-	Command    []string          `json:"command,omitempty"`
-	Entrypoint []string          `json:"entrypoint,omitempty"`
+	Command    []string          `json:"command,omitzero"`
+	Entrypoint []string          `json:"entrypoint,omitzero"`
 	Env        map[string]string `json:"env,omitempty"`
 	// SecretEnv maps environment variable names to secret names.
 	SecretEnv      map[string]string         `json:"secret_env,omitempty"`

@@ -86,6 +86,7 @@ func selectProfiles(p *types.Project, active []string) error {
 	}
 	for name := range inactive {
 		delete(p.Services, name)
+		p.Inactive = append(p.Inactive, name)
 	}
 	for name, service := range p.Services {
 		for dep, spec := range service.DependsOn {

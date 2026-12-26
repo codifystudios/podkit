@@ -36,7 +36,7 @@ func run(t *testing.T, args ...string) {
 	}
 }
 
-// prepare builds the test binary and saves the images the tests use.
+// prepare builds the test binaries and saves the images the tests use.
 func prepare(t *testing.T) string {
 	t.Helper()
 
@@ -45,10 +45,17 @@ func prepare(t *testing.T) string {
 		t.Fatal(err)
 	}
 
-	build := exec.Command("go", "test", "-c", "-tags", "integration", "-o", filepath.Join(dir, "it.test"), "../integration")
-	build.Env = append(os.Environ(), "CGO_ENABLED=0")
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build tests: %v\n%s", err, out)
+	// Compose is a module of its own.
+	for file, source := range map[string]struct{ module, pkg string }{
+		"it.test":      {"..", "./integration"},
+		"compose.test": {"../../compose", "./tests"},
+	} {
+		build := exec.Command("go", "test", "-c", "-tags", "integration", "-o", filepath.Join(dir, file), source.pkg)
+		build.Dir = source.module
+		build.Env = append(os.Environ(), "CGO_ENABLED=0")
+		if out, err := build.CombinedOutput(); err != nil {
+			t.Fatalf("build %s: %v\n%s", file, err, out)
+		}
 	}
 
 	conf, err := os.ReadFile("containers.conf")
@@ -118,9 +125,9 @@ func test(t *testing.T, dir, target string) {
 		return podman("exec", name, "test", "-S", "/tmp/podman.sock").Run() == nil
 	})
 
-	suite := func(env []string, flags ...string) {
+	suite := func(binary string, env []string, flags ...string) {
 		args := append([]string{"-e", "CONTAINER_HOST=unix:///tmp/podman.sock"}, env...)
-		command := append([]string{"/p/it.test", "-test.v", "-test.timeout=5m"}, flags...)
+		command := append([]string{"/p/" + binary, "-test.v", "-test.timeout=5m"}, flags...)
 		out, err := podman(inside(args, command...)...).CombinedOutput()
 		if err != nil {
 			t.Errorf("tests failed: %v\n%s", err, out)
@@ -136,9 +143,10 @@ func test(t *testing.T, dir, target string) {
 	}
 
 	// Checkpointing freezes the outer container together with the inner one.
-	suite([]string{"-e", "PODKIT_IT_PRUNE=1"}, "-test.skip=TestCheckpointRestore")
+	suite("it.test", []string{"-e", "PODKIT_IT_PRUNE=1"}, "-test.skip=TestCheckpointRestore")
+	suite("compose.test", nil)
 	// These remove images and pods, so they run after everything else.
-	suite([]string{"-e", "PODKIT_IT_ISOLATED=1"},
+	suite("it.test", []string{"-e", "PODKIT_IT_ISOLATED=1"},
 		"-test.run=TestImagePrune|TestRemoveAllArtifactsAndQuadlets|TestImageAndPodRemoveAll")
 }
 

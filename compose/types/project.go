@@ -10,6 +10,8 @@ type Project struct {
 	Volumes  map[string]Volume  `yaml:"volumes,omitempty"`
 	Secrets  map[string]Secret  `yaml:"secrets,omitempty"`
 	Configs  map[string]Secret  `yaml:"configs,omitempty"`
+	// Inactive lists the services left out by their profiles.
+	Inactive []string `yaml:"-"`
 }
 
 // Network is a network of the project.

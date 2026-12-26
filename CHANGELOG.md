@@ -9,7 +9,11 @@
 
 ### Added
 
-- Compose module `github.com/codifystudios/podkit/compose` with a loader for Compose files.
+- Compose module `github.com/codifystudios/podkit/compose` with a loader for Compose files and an engine for `up` and `down`.
+
+### Fixed
+
+- `Containers().Stop` ignored the timeout.
 
 ### Changed
 
