@@ -21,7 +21,7 @@ Issues and progress are tracked in the
 
 - [x] Review of the public API ([#76](https://github.com/codifystudios/podkit/issues/76))
 - [x] Documentation split into guides
-- [ ] Tag and release notes ([#42](https://github.com/codifystudios/podkit/issues/42))
+- [x] Tag and release notes ([#42](https://github.com/codifystudios/podkit/issues/42))
 
 ## Before v0.1.0
 

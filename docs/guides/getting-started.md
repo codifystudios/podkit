@@ -1,7 +1,7 @@
 # Getting started
 
 ```bash
-go get github.com/codifystudios/podkit@main
+go get github.com/codifystudios/podkit
 systemctl --user enable --now podman.socket
 ```
 

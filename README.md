@@ -24,7 +24,7 @@
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-> **Status:** in development, no stable release yet. The API may change before v1.0.0.
+> **Status:** early release. The API may change before v1.0.0.
 
 ## Features
 
@@ -41,7 +41,7 @@ rootless.
 ## Quick start
 
 ```bash
-go get github.com/codifystudios/podkit@main
+go get github.com/codifystudios/podkit
 systemctl --user enable --now podman.socket
 ```
 
@@ -81,7 +81,7 @@ Every action is a method of the client, such as `cli.ContainerStart`,
 Compose is a module of its own:
 
 ```bash
-go get github.com/codifystudios/podkit/compose@main
+go get github.com/codifystudios/podkit/compose
 ```
 
 Access to the Podman socket is privileged access to its containers. See the
