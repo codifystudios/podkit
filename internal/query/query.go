@@ -58,6 +58,20 @@ func SetOptionalUint64(q url.Values, key string, value *uint64) {
 	}
 }
 
+// SetOptionalUint sets an unsigned integer parameter if provided.
+func SetOptionalUint(q url.Values, key string, value *uint) {
+	if value != nil {
+		q.Set(key, strconv.FormatUint(uint64(*value), 10))
+	}
+}
+
+// SetFlag sets a boolean parameter only if it is true.
+func SetFlag(q url.Values, key string, on bool) {
+	if on {
+		SetBool(q, key, true)
+	}
+}
+
 // SetStrings sets a parameter with multiple values.
 func SetStrings(q url.Values, key string, values []string) {
 	if len(values) == 0 {

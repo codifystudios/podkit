@@ -19,3 +19,15 @@ type ListOptions struct {
 	// Filters restricts the returned containers.
 	Filters filters.Args
 }
+
+// InspectOptions configures reading a container.
+type InspectOptions struct {
+	// Size also measures the file system, which takes a while.
+	Size bool
+}
+
+// ExistsOptions configures looking a container up.
+type ExistsOptions struct {
+	// External also finds containers of other tools, such as Buildah.
+	External bool
+}

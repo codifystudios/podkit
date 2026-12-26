@@ -119,17 +119,15 @@ type teardown struct {
 }
 
 // Down removes the workloads of a YAML document, including its secrets.
-// force also removes its volumes. Networks are kept.
-func (c *Client) Down(ctx context.Context, yaml io.Reader, force bool) (kube.Report, error) {
+// Networks are kept.
+func (c *Client) Down(ctx context.Context, yaml io.Reader, opts kube.DownOptions) (kube.Report, error) {
 	var result kube.Report
 	if yaml == nil {
 		return result, errors.New("kube down: input must not be nil")
 	}
 
 	q := url.Values{}
-	if force {
-		query.SetBool(q, "force", true)
-	}
+	query.SetFlag(q, "force", opts.Force)
 	headers := http.Header{}
 	headers.Set("Content-Type", "application/yaml")
 

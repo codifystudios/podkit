@@ -70,6 +70,12 @@ type Secret struct {
 	CreateReport *struct{ ID string }
 }
 
+// DownOptions configures removing the workloads of YAML.
+type DownOptions struct {
+	// Force also removes their volumes, which deletes data.
+	Force bool
+}
+
 // ApplyOptions configures deploying YAML to a Kubernetes cluster. Paths are
 // on the Podman host.
 type ApplyOptions struct {
@@ -101,7 +107,7 @@ type SystemdOptions struct {
 	RestartPolicy    *string
 	RestartSec       uint
 	StopTimeout      *uint
-	StartTimeout     uint
+	StartTimeout     *uint
 	ContainerPrefix  *string
 	PodPrefix        *string
 	Separator        *string

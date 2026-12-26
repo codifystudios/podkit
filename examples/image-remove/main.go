@@ -80,11 +80,11 @@ func run() int {
 	flag.Visit(func(f *flag.Flag) {
 		switch f.Name {
 		case "force":
-			opts.Force = force
+			opts.Force = *force
 		case "ignore":
-			opts.Ignore = ignore
+			opts.Ignore = *ignore
 		case "lookup-manifest":
-			opts.LookupManifest = lookupManifest
+			opts.LookupManifest = *lookupManifest
 		}
 	})
 
@@ -113,7 +113,7 @@ func run() int {
 	fmt.Fprintf(os.Stderr, "Host: %s\n", cli.Host())
 	fmt.Fprintf(os.Stderr, "Image: %s\n", reference)
 
-	if opts.Force != nil && *opts.Force {
+	if opts.Force {
 		fmt.Fprintln(
 			os.Stderr,
 			"Warning: forced removal may remove associated containers.",

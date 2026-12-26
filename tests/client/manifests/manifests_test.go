@@ -67,7 +67,7 @@ func TestCreateQueriesRemove(t *testing.T) {
 	}
 
 	cli = newClient(t, "DELETE "+base+"list?ignore=true", "", 200, `{"Deleted":["abc"],"Errors":[]}`)
-	if r, err := cli.Manifests().Remove(ctx, "list", true); err != nil || len(r.Deleted) != 1 {
+	if r, err := cli.Manifests().Remove(ctx, "list", manifest.RemoveOptions{Ignore: true}); err != nil || len(r.Deleted) != 1 {
 		t.Errorf("remove = %+v, error = %v", r, err)
 	}
 }

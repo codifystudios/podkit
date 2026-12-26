@@ -76,16 +76,21 @@ func settingsQuery(q url.Values, s image.BuildSettings) error {
 	}
 
 	for key, value := range map[string]*bool{
-		"allplatforms": s.AllPlatforms, "nohosts": s.NoHosts, "httpproxy": s.HTTPProxy,
 		"identitylabel": s.IdentityLabel, "forceCompressionFormat": s.ForceCompressionFormat,
-		"squash": s.Squash, "omithistory": s.OmitHistory,
-		"skipunusedstages": s.SkipUnusedStages, "save-stages": s.SaveStages,
-		"stage-labels": s.StageLabels, "inheritlabels": s.InheritLabels,
+		"skipunusedstages": s.SkipUnusedStages, "inheritlabels": s.InheritLabels,
 		"inheritannotations": s.InheritAnnotations, "createdannotation": s.CreatedAnnotation,
-		"compatvolumes": s.CompatVolumes, "ignore": s.IgnoreUnknownInstructions,
-		"rewritetimestamp": s.RewriteTimestamp, "rusage": s.LogRusage,
+		"compatvolumes": s.CompatVolumes,
 	} {
 		query.SetOptionalBool(q, key, value)
+	}
+
+	for key, on := range map[string]bool{
+		"allplatforms": s.AllPlatforms, "nohosts": s.NoHosts, "httpproxy": s.HTTPProxy,
+		"squash": s.Squash, "omithistory": s.OmitHistory, "save-stages": s.SaveStages,
+		"stage-labels": s.StageLabels, "ignore": s.IgnoreUnknownInstructions,
+		"rewritetimestamp": s.RewriteTimestamp, "rusage": s.LogRusage,
+	} {
+		query.SetFlag(q, key, on)
 	}
 
 	for key, value := range map[string]int64{

@@ -48,7 +48,7 @@ func (c *Client) Remove(ctx context.Context, name string, opts volume.RemoveOpti
 	if opts.Force {
 		query.SetBool(q, "force", true)
 	}
-	query.SetOptionalUint64(q, "timeout", opts.Timeout)
+	query.SetOptionalUint(q, "timeout", opts.Timeout)
 
 	resp, err := c.backend.Delete(ctx, volumePath(name, ""), q)
 	if err != nil {

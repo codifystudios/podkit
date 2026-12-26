@@ -16,8 +16,6 @@ import (
 )
 
 func TestSaveImage(t *testing.T) {
-	enabled := true
-	disabled := false
 
 	payload := []byte{0, 1, 2, 255, 17, 0, 42}
 
@@ -46,15 +44,14 @@ func TestSaveImage(t *testing.T) {
 			status: http.StatusOK,
 		},
 		{
-			name:   "OCI archive with explicit false",
+			name:   "OCI archive with compression off",
 			source: strings.Repeat("a", 64),
 			options: image.SaveOptions{
 				Format:   image.SaveFormatOCIArchive,
-				Compress: &disabled,
+				Compress: false,
 			},
 			wantQuery: url.Values{
-				"format":   {"oci-archive"},
-				"compress": {"false"},
+				"format": {"oci-archive"},
 			},
 			status: http.StatusOK,
 		},
@@ -74,7 +71,7 @@ func TestSaveImage(t *testing.T) {
 			source: "localhost/myapp",
 			options: image.SaveOptions{
 				Format:   image.SaveFormatDockerDirectory,
-				Compress: &enabled,
+				Compress: true,
 			},
 			wantQuery: url.Values{
 				"format":   {"docker-dir"},
@@ -208,8 +205,6 @@ func TestSaveImage(t *testing.T) {
 }
 
 func TestSaveManyImages(t *testing.T) {
-	enabled := true
-	disabled := false
 
 	references := []string{
 		"localhost/first:v1",
@@ -219,7 +214,6 @@ func TestSaveManyImages(t *testing.T) {
 	wantQuery := url.Values{
 		"references":                  references,
 		"format":                      {"docker-archive"},
-		"compress":                    {"false"},
 		"ociAcceptUncompressedLayers": {"true"},
 	}
 
@@ -264,9 +258,9 @@ func TestSaveManyImages(t *testing.T) {
 		image.SaveManyOptions{
 			SaveOptions: image.SaveOptions{
 				Format:   image.SaveFormatDockerArchive,
-				Compress: &disabled,
+				Compress: false,
 			},
-			OCIAcceptUncompressedLayers: &enabled,
+			OCIAcceptUncompressedLayers: true,
 		},
 	)
 

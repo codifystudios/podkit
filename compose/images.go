@@ -123,10 +123,7 @@ func (e *Engine) build(ctx context.Context, p *types.Project, service string, b 
 		Platform:    p.Services[service].Platform,
 	}
 	maps.Copy(opts.Labels, b.Labels)
-	if b.NoCache {
-		yes := true
-		opts.NoCache = &yes
-	}
+	opts.NoCache = bool(b.NoCache)
 	if b.Pull {
 		opts.PullPolicy = image.PullPolicyAlways
 	}

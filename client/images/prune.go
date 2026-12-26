@@ -49,9 +49,9 @@ func (c *Client) Prune(
 
 	q := make(url.Values)
 
-	query.SetOptionalBool(q, "all", opts.All)
-	query.SetOptionalBool(q, "external", opts.External)
-	query.SetOptionalBool(q, "buildcache", opts.BuildCache)
+	query.SetFlag(q, "all", opts.All)
+	query.SetFlag(q, "external", opts.External)
+	query.SetFlag(q, "buildcache", opts.BuildCache)
 
 	if err := query.SetFilters(q, opts.Filters); err != nil {
 		return nil, err

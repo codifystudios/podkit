@@ -29,7 +29,6 @@ func isolated(t *testing.T) (context.Context, *client.Client) {
 
 func TestImagePrune(t *testing.T) {
 	ctx, cli := isolated(t)
-	all := true
 
 	keep, _ := importImage(ctx, t, cli)
 	drop, name := importImage(ctx, t, cli)
@@ -49,7 +48,7 @@ func TestImagePrune(t *testing.T) {
 		t.Fatal("pruning dangling images removed a tagged one")
 	}
 
-	options := image.PruneOptions{Confirm: true, All: &all, Filters: filters.Args{"label": {label}}}
+	options := image.PruneOptions{Confirm: true, All: true, Filters: filters.Args{"label": {label}}}
 	if _, err := cli.Images().Prune(ctx, options); err != nil {
 		t.Fatal(err)
 	}
@@ -57,7 +56,7 @@ func TestImagePrune(t *testing.T) {
 		t.Error("the label filter did not select the image")
 	}
 
-	if _, err := cli.Images().Prune(ctx, image.PruneOptions{Confirm: true, All: &all}); err != nil {
+	if _, err := cli.Images().Prune(ctx, image.PruneOptions{Confirm: true, All: true}); err != nil {
 		t.Fatal(err)
 	}
 	if hasImage(ctx, t, cli, keep) || hasImage(ctx, t, cli, drop) {

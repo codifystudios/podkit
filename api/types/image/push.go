@@ -47,7 +47,7 @@ type PushOptions struct {
 	ForceCompressionFormat *bool
 
 	// RemoveSignatures discards existing image signatures.
-	RemoveSignatures *bool
+	RemoveSignatures bool
 
 	// TLSVerify controls registry TLS verification.
 	// Nil preserves the server default.

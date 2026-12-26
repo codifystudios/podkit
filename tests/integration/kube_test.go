@@ -74,7 +74,7 @@ func TestKube(t *testing.T) {
 	})
 	t.Cleanup(func() {
 		if ok, _ := cli.Pods().Exists(context.Background(), name); ok {
-			if _, err := cli.Kube().Down(context.Background(), strings.NewReader(yaml), true); err != nil {
+			if _, err := cli.Kube().Down(context.Background(), strings.NewReader(yaml), kube.DownOptions{Force: true}); err != nil {
 				t.Errorf("down: %v", err)
 			}
 		}
@@ -101,7 +101,7 @@ func TestKube(t *testing.T) {
 	_, err = cli.Generate().Systemd(ctx, name, kube.SystemdOptions{New: true})
 	t.Logf("new units for an API pod: %v", err)
 
-	down, err := cli.Kube().Down(ctx, strings.NewReader(yaml), true)
+	down, err := cli.Kube().Down(ctx, strings.NewReader(yaml), kube.DownOptions{Force: true})
 	if err != nil || len(down.RemovedPods) != 1 || len(down.RemovedVolumes) != 1 || len(down.RemovedSecrets) != 1 {
 		t.Errorf("down = %+v, error = %v", down, err)
 	}
@@ -120,11 +120,11 @@ func TestKube(t *testing.T) {
 	if played, err = cli.Kube().PlayArchive(ctx, &archive, options); err != nil || len(played.Pods) != 1 {
 		t.Fatalf("played archive = %+v, error = %v", played, err)
 	}
-	info, err := cli.Containers().Inspect(ctx, played.Pods[0].Containers[0])
+	info, err := cli.Containers().Inspect(ctx, played.Pods[0].Containers[0], container.InspectOptions{})
 	if err != nil || info.State.Status == string(container.WaitConditionRunning) {
 		t.Errorf("container was started, error = %v", err)
 	}
-	if _, err := cli.Kube().Down(ctx, strings.NewReader(yaml), true); err != nil {
+	if _, err := cli.Kube().Down(ctx, strings.NewReader(yaml), kube.DownOptions{Force: true}); err != nil {
 		t.Error(err)
 	}
 }

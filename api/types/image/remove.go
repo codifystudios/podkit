@@ -1,15 +1,15 @@
 package image
 
 // RemoveOptions contains optional parameters for removing an image.
-// The zero value preserves server defaults.
+// The zero value removes an unused image.
 type RemoveOptions struct {
 	// Force enables forced removal, which may also remove containers
 	// associated with the image.
-	Force *bool
+	Force bool
 
 	// Ignore suppresses errors when the specified image does not exist.
-	Ignore *bool
+	Ignore bool
 
 	// LookupManifest enables lookup of manifest lists.
-	LookupManifest *bool
+	LookupManifest bool
 }

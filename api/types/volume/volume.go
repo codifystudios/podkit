@@ -47,7 +47,7 @@ type RemoveOptions struct {
 	// Force also removes containers using the volume.
 	Force bool
 	// Timeout is the number of seconds to wait when stopping those containers.
-	Timeout *uint64
+	Timeout *uint
 }
 
 // PruneOptions configures the removal of unused volumes.

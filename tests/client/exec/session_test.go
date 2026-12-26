@@ -74,9 +74,9 @@ func TestSessionActions(t *testing.T) {
 				return c.Exec().Resize(ctx, "abc", exec.ResizeOptions{Height: 24, Width: 80, IgnoreNotRunning: true})
 			}},
 		{"POST /v6.2.1/libpod/exec/abc/kill?signal=TERM", "",
-			func(c *client.Client) error { return c.Exec().Kill(ctx, "abc", "TERM") }},
+			func(c *client.Client) error { return c.Exec().Kill(ctx, "abc", exec.KillOptions{Signal: "TERM"}) }},
 		{"POST /v6.2.1/libpod/exec/abc/remove", `{"Force":true}`,
-			func(c *client.Client) error { return c.Exec().Remove(ctx, "abc", true) }},
+			func(c *client.Client) error { return c.Exec().Remove(ctx, "abc", exec.RemoveOptions{Force: true}) }},
 	} {
 		if err := tc.call(newClient(t, tc.request, tc.body, 200, "")); err != nil {
 			t.Errorf("%s: %v", tc.request, err)

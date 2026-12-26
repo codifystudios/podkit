@@ -65,7 +65,7 @@ func healthcheck(h *types.Healthcheck, inherited *image.HealthConfig) (*containe
 func (e *Engine) healthy(ctx context.Context, name string) error {
 	var due time.Time
 	for {
-		info, err := e.cli.Containers().Inspect(ctx, name)
+		info, err := e.cli.Containers().Inspect(ctx, name, container.InspectOptions{})
 		if err != nil {
 			return err
 		}

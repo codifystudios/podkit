@@ -38,11 +38,7 @@ func (c *Client) SaveMany(
 	q := saveQuery(opts.SaveOptions)
 
 	query.SetStrings(q, "references", references)
-	query.SetOptionalBool(
-		q,
-		"ociAcceptUncompressedLayers",
-		opts.OCIAcceptUncompressedLayers,
-	)
+	query.SetFlag(q, "ociAcceptUncompressedLayers", opts.OCIAcceptUncompressedLayers)
 
 	return c.saveStream(ctx, "/libpod/images/export", q)
 }
@@ -51,7 +47,7 @@ func saveQuery(opts image.SaveOptions) url.Values {
 	q := make(url.Values)
 
 	query.SetString(q, "format", string(opts.Format))
-	query.SetOptionalBool(q, "compress", opts.Compress)
+	query.SetFlag(q, "compress", opts.Compress)
 
 	return q
 }

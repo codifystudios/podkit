@@ -19,7 +19,7 @@ type DownOptions struct {
 	// Volumes also removes the volumes of the project, which deletes data.
 	Volumes bool
 	// Timeout is the grace period in seconds for stopping.
-	Timeout *uint64
+	Timeout *uint
 }
 
 // Down removes the containers, networks and secrets of a project. It goes by

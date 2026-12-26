@@ -45,7 +45,7 @@ func (c *Client) Remove(
 
 	query.SetBool(q, "force", opts.Force)
 	query.SetBool(q, "v", opts.Volumes)
-	query.SetOptionalUint64(q, "timeout", opts.Timeout)
+	query.SetOptionalUint(q, "timeout", opts.Timeout)
 
 	path := "/libpod/containers/" + apiclient.EscapePath(id)
 

@@ -17,6 +17,11 @@ func (c *Client) Logs(
 	id string,
 	opts container.LogsOptions,
 ) (io.ReadCloser, error) {
+	// Podman rejects a request without a stream.
+	if !opts.Stdout && !opts.Stderr {
+		opts.Stdout, opts.Stderr = true, true
+	}
+
 	q := url.Values{}
 
 	query.SetBool(q, "follow", opts.Follow)

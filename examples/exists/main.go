@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/codifystudios/podkit"
+
+	"github.com/codifystudios/podkit/api/types/container"
 )
 
 func main() {
@@ -40,7 +42,7 @@ func run() error {
 
 	id := os.Args[1]
 
-	exists, err := cli.Containers().Exists(ctx, id)
+	exists, err := cli.Containers().Exists(ctx, id, container.ExistsOptions{})
 	if err != nil {
 		return err
 	}

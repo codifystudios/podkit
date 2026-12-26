@@ -199,7 +199,7 @@ func run() error {
 	}
 	defer cli.Close()
 
-	before, err := cli.Containers().Inspect(ctx, id)
+	before, err := cli.Containers().Inspect(ctx, id, container.InspectOptions{})
 	if err != nil {
 		return err
 	}
@@ -213,7 +213,7 @@ func run() error {
 
 	fmt.Printf("\nContainer %s updated successfully\n", id)
 
-	after, err := cli.Containers().Inspect(ctx, id)
+	after, err := cli.Containers().Inspect(ctx, id, container.InspectOptions{})
 	if err != nil {
 		return err
 	}

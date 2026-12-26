@@ -101,11 +101,11 @@ func main() {
 	flag.Visit(func(f *flag.Flag) {
 		switch f.Name {
 		case "all":
-			opts.All = all
+			opts.All = *all
 		case "external":
-			opts.External = external
+			opts.External = *external
 		case "build-cache":
-			opts.BuildCache = buildCache
+			opts.BuildCache = *buildCache
 		}
 	})
 

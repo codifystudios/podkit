@@ -4,5 +4,5 @@ package container
 type StopOptions struct {
 	// Timeout is the grace period in seconds before forcibly stopping
 	// the container. A nil value uses the container's configured timeout.
-	Timeout *uint64
+	Timeout *uint
 }

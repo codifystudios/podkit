@@ -6,6 +6,14 @@
 
 - The module path is now `github.com/codifystudios/podkit`.
 - The duplicated flat methods on `Client` were removed. Use `cli.Containers()` and `cli.Images()`.
+- All stop timeouts are `*uint`.
+- `Containers().Inspect` and `Exists` take options, with `Size` and `External`.
+- `Containers().Resize`, `Exec().Kill` and `Remove`, `Pods().Kill`, `Kube().Down` and `Manifests().Remove` take an options struct.
+- `pod.Details` and `secret.Details` are now `pod.Inspect` and `secret.Inspect`.
+- Image and build options that are off by default are `bool` instead of `*bool`.
+- `Logs` without `Stdout` and `Stderr` returns both.
+- Version negotiation only lowers the API version.
+- Compose: `Containers`, `Start`, `Stop`, `Restart` and `Remove` take their services in options.
 
 ### Added
 

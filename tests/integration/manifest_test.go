@@ -84,7 +84,7 @@ func TestManifests(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		if _, err := cli.Manifests().Remove(context.Background(), name, true); err != nil {
+		if _, err := cli.Manifests().Remove(context.Background(), name, manifest.RemoveOptions{Ignore: true}); err != nil {
 			t.Errorf("remove manifest %s: %v", name, err)
 		}
 	})
@@ -167,7 +167,7 @@ func TestManifests(t *testing.T) {
 		t.Error("removing a missing digest succeeded")
 	}
 
-	report, err := cli.Manifests().Remove(ctx, name, false)
+	report, err := cli.Manifests().Remove(ctx, name, manifest.RemoveOptions{})
 	if err != nil || len(report.Deleted)+len(report.Untagged) == 0 {
 		t.Errorf("delete = %+v, error = %v", report, err)
 	}

@@ -127,13 +127,13 @@ func main() {
 	flag.Visit(func(f *flag.Flag) {
 		switch f.Name {
 		case "compress":
-			opts.Compress = compress
+			opts.Compress = *compress
 		case "oci-accept-uncompressed-layers":
-			opts.OCIAcceptUncompressedLayers = uncompressed
+			opts.OCIAcceptUncompressedLayers = *uncompressed
 		}
 	})
 
-	if !useMany && opts.OCIAcceptUncompressedLayers != nil {
+	if !useMany && opts.OCIAcceptUncompressedLayers {
 		fmt.Fprintln(
 			os.Stderr,
 			"OCI layer option requires the batch export endpoint",

@@ -59,7 +59,7 @@ func (e *Engine) Logs(ctx context.Context, project string, opts LogsOptions, out
 }
 
 func (e *Engine) log(ctx context.Context, id string, opts LogsOptions, out io.Writer) error {
-	info, err := e.cli.Containers().Inspect(ctx, id)
+	info, err := e.cli.Containers().Inspect(ctx, id, container.InspectOptions{})
 	if err != nil {
 		return err
 	}

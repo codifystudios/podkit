@@ -18,9 +18,7 @@ func (c *Client) Start(ctx context.Context, name string) error {
 // degraded one, is left alone and reported with status 304.
 func (c *Client) Stop(ctx context.Context, name string, opts pod.StopOptions) error {
 	q := url.Values{}
-	if opts.Timeout > 0 {
-		query.SetInt(q, "t", opts.Timeout)
-	}
+	query.SetOptionalUint(q, "t", opts.Timeout)
 	return c.action(ctx, name, "stop", q)
 }
 
@@ -39,9 +37,9 @@ func (c *Client) Unpause(ctx context.Context, name string) error {
 	return c.action(ctx, name, "unpause", nil)
 }
 
-// Kill sends a signal to all containers. An empty signal sends SIGKILL.
-func (c *Client) Kill(ctx context.Context, name, signal string) error {
+// Kill sends a signal to all containers.
+func (c *Client) Kill(ctx context.Context, name string, opts pod.KillOptions) error {
 	q := url.Values{}
-	query.SetString(q, "signal", signal)
+	query.SetString(q, "signal", opts.Signal)
 	return c.action(ctx, name, "kill", q)
 }

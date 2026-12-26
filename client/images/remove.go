@@ -20,9 +20,9 @@ func (c *Client) Remove(
 ) (image.RemoveReport, error) {
 	q := make(url.Values)
 
-	query.SetOptionalBool(q, "force", opts.Force)
-	query.SetOptionalBool(q, "ignore", opts.Ignore)
-	query.SetOptionalBool(q, "lookupManifest", opts.LookupManifest)
+	query.SetFlag(q, "force", opts.Force)
+	query.SetFlag(q, "ignore", opts.Ignore)
+	query.SetFlag(q, "lookupManifest", opts.LookupManifest)
 
 	path := "/libpod/images/" + apiclient.EscapePath(name)
 

@@ -19,8 +19,6 @@ import (
 )
 
 func TestRemoveImage(t *testing.T) {
-	enabled := true
-	disabled := false
 
 	tests := []struct {
 		name  string
@@ -32,60 +30,60 @@ func TestRemoveImage(t *testing.T) {
 		},
 		{
 			name:  "force enabled",
-			opts:  image.RemoveOptions{Force: &enabled},
+			opts:  image.RemoveOptions{Force: true},
 			query: "force=true",
 		},
 		{
 			name:  "force disabled",
-			opts:  image.RemoveOptions{Force: &disabled},
-			query: "force=false",
+			opts:  image.RemoveOptions{Force: false},
+			query: "",
 		},
 		{
 			name:  "ignore enabled",
-			opts:  image.RemoveOptions{Ignore: &enabled},
+			opts:  image.RemoveOptions{Ignore: true},
 			query: "ignore=true",
 		},
 		{
 			name:  "ignore disabled",
-			opts:  image.RemoveOptions{Ignore: &disabled},
-			query: "ignore=false",
+			opts:  image.RemoveOptions{Ignore: false},
+			query: "",
 		},
 		{
 			name:  "lookup manifest enabled",
-			opts:  image.RemoveOptions{LookupManifest: &enabled},
+			opts:  image.RemoveOptions{LookupManifest: true},
 			query: "lookupManifest=true",
 		},
 		{
 			name:  "lookup manifest disabled",
-			opts:  image.RemoveOptions{LookupManifest: &disabled},
-			query: "lookupManifest=false",
+			opts:  image.RemoveOptions{LookupManifest: false},
+			query: "",
 		},
 		{
 			name: "all enabled",
 			opts: image.RemoveOptions{
-				Force:          &enabled,
-				Ignore:         &enabled,
-				LookupManifest: &enabled,
+				Force:          true,
+				Ignore:         true,
+				LookupManifest: true,
 			},
 			query: "force=true&ignore=true&lookupManifest=true",
 		},
 		{
 			name: "all disabled",
 			opts: image.RemoveOptions{
-				Force:          &disabled,
-				Ignore:         &disabled,
-				LookupManifest: &disabled,
+				Force:          false,
+				Ignore:         false,
+				LookupManifest: false,
 			},
-			query: "force=false&ignore=false&lookupManifest=false",
+			query: "",
 		},
 		{
 			name: "mixed options",
 			opts: image.RemoveOptions{
-				Force:          &disabled,
-				Ignore:         &enabled,
-				LookupManifest: &disabled,
+				Force:          false,
+				Ignore:         true,
+				LookupManifest: false,
 			},
-			query: "force=false&ignore=true&lookupManifest=false",
+			query: "ignore=true",
 		},
 	}
 

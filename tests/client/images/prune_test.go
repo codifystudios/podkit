@@ -17,9 +17,6 @@ import (
 )
 
 func TestPruneImages(t *testing.T) {
-	enabled := true
-	disabled := false
-
 	tests := []struct {
 		name      string
 		options   image.PruneOptions
@@ -43,18 +40,16 @@ func TestPruneImages(t *testing.T) {
 			name: "filtered prune",
 			options: image.PruneOptions{
 				Confirm:    true,
-				All:        &enabled,
-				External:   &disabled,
-				BuildCache: &disabled,
+				All:        true,
+				External:   false,
+				BuildCache: false,
 				Filters: filters.Args{
 					"label": {"io.podkit.integration=test"},
 					"until": {"24h"},
 				},
 			},
 			wantQuery: url.Values{
-				"all":        {"true"},
-				"external":   {"false"},
-				"buildcache": {"false"},
+				"all": {"true"},
 				"filters": {
 					`{"label":["io.podkit.integration=test"],"until":["24h"]}`,
 				},
@@ -69,12 +64,11 @@ func TestPruneImages(t *testing.T) {
 			name: "external and build cache",
 			options: image.PruneOptions{
 				Confirm:    true,
-				All:        &disabled,
-				External:   &enabled,
-				BuildCache: &enabled,
+				All:        false,
+				External:   true,
+				BuildCache: true,
 			},
 			wantQuery: url.Values{
-				"all":        {"false"},
 				"external":   {"true"},
 				"buildcache": {"true"},
 			},

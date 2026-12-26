@@ -15,8 +15,8 @@ import (
 )
 
 func TestRemoveContainer(t *testing.T) {
-	zero := uint64(0)
-	ten := uint64(10)
+	zero := uint(0)
+	ten := uint(10)
 
 	tests := []struct {
 		name  string

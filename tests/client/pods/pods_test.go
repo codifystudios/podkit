@@ -84,17 +84,18 @@ func TestCreateAndQueries(t *testing.T) {
 }
 
 func TestLifecycle(t *testing.T) {
+	five := uint(5)
 	ctx := context.Background()
 
 	for request, call := range map[string]func(*client.Client) error{
 		"start":              func(c *client.Client) error { return c.Pods().Start(ctx, "web") },
 		"stop":               func(c *client.Client) error { return c.Pods().Stop(ctx, "web", pod.StopOptions{}) },
-		"stop?t=5":           func(c *client.Client) error { return c.Pods().Stop(ctx, "web", pod.StopOptions{Timeout: 5}) },
+		"stop?t=5":           func(c *client.Client) error { return c.Pods().Stop(ctx, "web", pod.StopOptions{Timeout: &five}) },
 		"restart":            func(c *client.Client) error { return c.Pods().Restart(ctx, "web") },
 		"pause":              func(c *client.Client) error { return c.Pods().Pause(ctx, "web") },
 		"unpause":            func(c *client.Client) error { return c.Pods().Unpause(ctx, "web") },
-		"kill":               func(c *client.Client) error { return c.Pods().Kill(ctx, "web", "") },
-		"kill?signal=SIGINT": func(c *client.Client) error { return c.Pods().Kill(ctx, "web", "SIGINT") },
+		"kill":               func(c *client.Client) error { return c.Pods().Kill(ctx, "web", pod.KillOptions{}) },
+		"kill?signal=SIGINT": func(c *client.Client) error { return c.Pods().Kill(ctx, "web", pod.KillOptions{Signal: "SIGINT"}) },
 	} {
 		if err := call(newClient(t, "POST "+base+"web/"+request, "", 200, `{"Errs":null,"Id":"abc"}`)); err != nil {
 			t.Errorf("%s: %v", request, err)

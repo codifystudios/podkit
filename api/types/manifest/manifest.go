@@ -124,6 +124,12 @@ type PushOptions struct {
 	Progress io.Writer
 }
 
+// RemoveOptions configures deleting a list.
+type RemoveOptions struct {
+	// Ignore suppresses the error for a missing list.
+	Ignore bool
+}
+
 // RemoveReport lists what deleting a list removed.
 type RemoveReport struct {
 	Deleted  []string

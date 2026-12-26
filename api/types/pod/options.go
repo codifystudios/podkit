@@ -2,9 +2,15 @@ package pod
 
 // StopOptions configures stopping a pod.
 type StopOptions struct {
-	// Timeout in seconds before the containers are killed. Zero uses the
-	// timeout of each container.
-	Timeout int
+	// Timeout in seconds before the containers are killed. Nil and zero use
+	// the timeout of each container.
+	Timeout *uint
+}
+
+// KillOptions configures signalling the containers of a pod.
+type KillOptions struct {
+	// Signal is a name or number. Empty sends SIGKILL.
+	Signal string
 }
 
 // RemoveOptions configures removing a pod.

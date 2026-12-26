@@ -81,12 +81,8 @@ func (c *Client) Systemd(ctx context.Context, name string, opts kube.SystemdOpti
 	if opts.RestartSec > 0 {
 		q.Set("restartSec", strconv.FormatUint(uint64(opts.RestartSec), 10))
 	}
-	if opts.StartTimeout > 0 {
-		q.Set("startTimeout", strconv.FormatUint(uint64(opts.StartTimeout), 10))
-	}
-	if opts.StopTimeout != nil {
-		q.Set("stopTimeout", strconv.FormatUint(uint64(*opts.StopTimeout), 10))
-	}
+	query.SetOptionalUint(q, "startTimeout", opts.StartTimeout)
+	query.SetOptionalUint(q, "stopTimeout", opts.StopTimeout)
 	query.SetStrings(q, "wants", opts.Wants)
 	query.SetStrings(q, "after", opts.After)
 	query.SetStrings(q, "requires", opts.Requires)

@@ -8,7 +8,6 @@ import (
 	"maps"
 	"net/url"
 	"slices"
-	"strconv"
 
 	"github.com/codifystudios/podkit/api/types/pod"
 	"github.com/codifystudios/podkit/internal/apiclient"
@@ -24,9 +23,7 @@ func (c *Client) Remove(ctx context.Context, name string, opts pod.RemoveOptions
 	if opts.Force {
 		query.SetBool(q, "force", true)
 	}
-	if opts.Timeout != nil {
-		q.Set("timeout", strconv.FormatUint(uint64(*opts.Timeout), 10))
-	}
+	query.SetOptionalUint(q, "timeout", opts.Timeout)
 
 	resp, err := c.backend.Delete(ctx, "/libpod/pods/"+apiclient.EscapePath(name), q)
 	if err != nil {

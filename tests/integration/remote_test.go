@@ -84,7 +84,7 @@ func checkRemote(t *testing.T, cli *client.Client) {
 	if _, err := cli.Ping(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := cli.Containers().Inspect(ctx, id); err != nil {
+	if _, err := cli.Containers().Inspect(ctx, id, container.InspectOptions{}); err != nil {
 		t.Fatal(err)
 	}
 

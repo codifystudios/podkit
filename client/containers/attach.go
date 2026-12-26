@@ -30,10 +30,10 @@ func (c *Client) Attach(ctx context.Context, id string, opts container.AttachOpt
 }
 
 // Resize changes the terminal size of a running container.
-func (c *Client) Resize(ctx context.Context, id string, height, width uint16) error {
+func (c *Client) Resize(ctx context.Context, id string, opts container.ResizeOptions) error {
 	q := url.Values{}
-	query.SetInt(q, "h", int(height))
-	query.SetInt(q, "w", int(width))
+	query.SetInt(q, "h", int(opts.Height))
+	query.SetInt(q, "w", int(opts.Width))
 	return c.action(ctx, id, "resize", q)
 }
 

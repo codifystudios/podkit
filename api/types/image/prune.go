@@ -9,13 +9,13 @@ type PruneOptions struct {
 	Confirm bool
 
 	// All includes unused images, not just dangling images.
-	All *bool
+	All bool
 
 	// External permits pruning images used by external containers.
-	External *bool
+	External bool
 
 	// BuildCache includes persistent build cache.
-	BuildCache *bool
+	BuildCache bool
 
 	// Filters restricts the images selected by the server.
 	// Each filter key must have exactly one non-empty value.

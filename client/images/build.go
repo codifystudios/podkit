@@ -109,16 +109,16 @@ func buildQuery(opts image.BuildOptions) (url.Values, http.Header, error) {
 	query.SetStrings(q, "t", opts.Tags)
 	query.SetString(q, "target", opts.Target)
 
-	query.SetOptionalBool(q, "nocache", opts.NoCache)
+	query.SetFlag(q, "nocache", opts.NoCache)
 	query.SetOptionalBool(q, "layers", opts.Layers)
 	query.SetOptionalBool(q, "rm", opts.Remove)
-	query.SetOptionalBool(q, "forcerm", opts.ForceRemove)
+	query.SetFlag(q, "forcerm", opts.ForceRemove)
 
 	query.SetString(q, "pullpolicy", string(opts.PullPolicy))
 	query.SetString(q, "platform", opts.Platform)
 
 	query.SetOptionalBool(q, "tlsVerify", opts.TLSVerify)
-	query.SetOptionalBool(q, "q", opts.Quiet)
+	query.SetFlag(q, "q", opts.Quiet)
 
 	format := opts.Format
 	if format == "" {

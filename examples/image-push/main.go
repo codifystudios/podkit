@@ -121,7 +121,7 @@ func run() int {
 			opts.ForceCompressionFormat = forceCompressionFormat
 
 		case "remove-signatures":
-			opts.RemoveSignatures = removeSignatures
+			opts.RemoveSignatures = *removeSignatures
 
 		case "tls-verify":
 			opts.TLSVerify = tlsVerify

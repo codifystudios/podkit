@@ -40,7 +40,7 @@ type UpOptions struct {
 	// RemoveOrphans removes containers of services the project lacks.
 	RemoveOrphans bool
 	// Timeout is the grace period in seconds for stopping.
-	Timeout *uint64
+	Timeout *uint
 	// WaitTimeout limits how long a dependency may take. Zero waits as long
 	// as ctx allows.
 	WaitTimeout time.Duration
@@ -415,7 +415,7 @@ func (r *run) await(ctx context.Context, n names, name string) error {
 // anonymousVolumes lists the volumes of a container that have no name of
 // their own.
 func (e *Engine) anonymousVolumes(ctx context.Context, id string) ([]container.NamedVolume, error) {
-	info, err := e.cli.Containers().Inspect(ctx, id)
+	info, err := e.cli.Containers().Inspect(ctx, id, container.InspectOptions{})
 	if err != nil {
 		return nil, err
 	}
@@ -439,7 +439,7 @@ func (e *Engine) anonymousVolumes(ctx context.Context, id string) ([]container.N
 }
 
 // discard stops a container gracefully and removes it, keeping its volumes.
-func (e *Engine) discard(ctx context.Context, i instance, timeout *uint64, report *Report) error {
+func (e *Engine) discard(ctx context.Context, i instance, timeout *uint, report *Report) error {
 	if i.State == "running" || i.State == "paused" || i.State == "restarting" {
 		err := e.cli.Containers().Stop(ctx, i.ID, container.StopOptions{Timeout: timeout})
 		if err != nil && !errdefs.IsNotModified(err) && !errdefs.IsNotFound(err) && i.State == "running" {

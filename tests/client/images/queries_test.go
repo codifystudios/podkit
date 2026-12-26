@@ -131,7 +131,7 @@ func TestLoadLocalAndScp(t *testing.T) {
 }
 
 func TestBuildSettings(t *testing.T) {
-	yes, jobs := true, 2
+	jobs := 2
 	cli := serveOne(t, "POST /libpod/local/build?"+
 		"addcaps=%5B%22NET_ADMIN%22%5D&additionalbuildcontexts=deps%3Dlocalpath%3A%2Fdeps&jobs=2&localcontextdir=%2Fsrc"+
 		"&memory=1024&outputformat=application%2Fvnd.oci.image.manifest.v1%2Bjson&platform=linux%2Famd64&platform=linux%2Farm64"+
@@ -142,7 +142,7 @@ func TestBuildSettings(t *testing.T) {
 		Contexts: map[string]image.BuildContext{"deps": {Path: "/deps"}},
 		BuildSettings: image.BuildSettings{
 			Platforms: []string{"linux/amd64", "linux/arm64"}, AddCapabilities: []string{"NET_ADMIN"},
-			Jobs: &jobs, Memory: 1024, RetryDelay: 2 * time.Second, Env: []string{"A=1"}, Squash: &yes,
+			Jobs: &jobs, Memory: 1024, RetryDelay: 2 * time.Second, Env: []string{"A=1"}, Squash: true,
 		},
 	})
 	if err != nil {

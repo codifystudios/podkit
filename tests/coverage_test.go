@@ -64,7 +64,7 @@ func fill(t reflect.Type, depth int) reflect.Value {
 			case !field.IsExported():
 			case field.Name == "Confirm":
 				v.Field(i).SetBool(true)
-			case depth < 2 && (field.Name == "Name" || field.Name == "Content" || field.Name == "Repository" || field.Name == "Image" || field.Name == "Cmd"):
+			case depth < 2 && (field.Name == "Name" || field.Name == "Content" || field.Name == "Repository" || field.Name == "Image" || field.Name == "Cmd" || field.Name == "Signal"):
 				v.Field(i).Set(fill(field.Type, depth+1))
 			}
 		}

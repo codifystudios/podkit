@@ -17,9 +17,8 @@ type SaveOptions struct {
 	// An empty value leaves the default to the server.
 	Format SaveFormat
 
-	// Compress controls server-side compression.
-	// A nil value leaves the default to the server.
-	Compress *bool
+	// Compress lets the server compress the layers.
+	Compress bool
 }
 
 // SaveManyOptions configures the export of multiple images.
@@ -27,5 +26,5 @@ type SaveManyOptions struct {
 	SaveOptions
 
 	// OCIAcceptUncompressedLayers allows uncompressed OCI layers.
-	OCIAcceptUncompressedLayers *bool
+	OCIAcceptUncompressedLayers bool
 }

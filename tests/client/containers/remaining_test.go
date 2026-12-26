@@ -50,7 +50,9 @@ func TestRemainingActions(t *testing.T) {
 	}{
 		{"POST " + base + "init", func(c *client.Client) error { return c.Containers().Init(ctx, "web") }},
 		{"POST " + base + "unmount", func(c *client.Client) error { return c.Containers().Unmount(ctx, "web") }},
-		{"POST " + base + "resize?h=24&w=80", func(c *client.Client) error { return c.Containers().Resize(ctx, "web", 24, 80) }},
+		{"POST " + base + "resize?h=24&w=80", func(c *client.Client) error {
+			return c.Containers().Resize(ctx, "web", container.ResizeOptions{Height: 24, Width: 80})
+		}},
 		{"POST " + base + "checkpoint?createImage=snap&keep=true&printStats=true", func(c *client.Client) error {
 			_, err := c.Containers().Checkpoint(ctx, "web", container.CheckpointOptions{Keep: true, PrintStats: true, CreateImage: "snap"})
 			return err

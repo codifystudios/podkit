@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/codifystudios/podkit/api/types/container"
 	"github.com/codifystudios/podkit/errdefs"
 
 	"github.com/codifystudios/podkit/client"
@@ -119,6 +120,7 @@ func TestContainerExists(t *testing.T) {
 			exists, err := c.Containers().Exists(
 				context.Background(),
 				tt.id,
+				container.ExistsOptions{},
 			)
 
 			if exists != tt.exists {
@@ -161,7 +163,7 @@ func TestContainerExistsCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	exists, err := c.Containers().Exists(ctx, "web")
+	exists, err := c.Containers().Exists(ctx, "web", container.ExistsOptions{})
 
 	if exists {
 		t.Error("expected exists to be false")
@@ -194,6 +196,7 @@ func TestContainerExistsConnectionError(t *testing.T) {
 	exists, err := c.Containers().Exists(
 		context.Background(),
 		"web",
+		container.ExistsOptions{},
 	)
 
 	if exists {

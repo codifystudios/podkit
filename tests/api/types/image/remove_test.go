@@ -8,44 +8,6 @@ import (
 	"testing"
 )
 
-func TestRemoveOptionsZeroValue(t *testing.T) {
-	var opts RemoveOptions
-
-	if opts.Force != nil {
-		t.Error("expected nil force")
-	}
-
-	if opts.Ignore != nil {
-		t.Error("expected nil ignore")
-	}
-
-	if opts.LookupManifest != nil {
-		t.Error("expected nil lookup manifest")
-	}
-}
-
-func TestRemoveOptionsExplicitValues(t *testing.T) {
-	for _, value := range []bool{false, true} {
-		opts := RemoveOptions{
-			Force:          &value,
-			Ignore:         &value,
-			LookupManifest: &value,
-		}
-
-		if opts.Force == nil || *opts.Force != value {
-			t.Errorf("unexpected force value for %t", value)
-		}
-
-		if opts.Ignore == nil || *opts.Ignore != value {
-			t.Errorf("unexpected ignore value for %t", value)
-		}
-
-		if opts.LookupManifest == nil || *opts.LookupManifest != value {
-			t.Errorf("unexpected lookup manifest value for %t", value)
-		}
-	}
-}
-
 func TestRemoveReportJSON(t *testing.T) {
 	tests := []struct {
 		name string

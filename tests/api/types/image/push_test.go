@@ -104,8 +104,8 @@ func TestPushOptionsZeroValue(t *testing.T) {
 		t.Error("expected nil force compression format")
 	}
 
-	if opts.RemoveSignatures != nil {
-		t.Error("expected nil remove signatures")
+	if opts.RemoveSignatures {
+		t.Error("expected signatures to be kept")
 	}
 
 	if opts.TLSVerify != nil {
@@ -140,7 +140,7 @@ func TestPushOptionsExplicitValues(t *testing.T) {
 		CompressionFormat:      CompressionFormatZstd,
 		CompressionLevel:       &compressionLevel,
 		ForceCompressionFormat: &forceCompression,
-		RemoveSignatures:       &removeSignatures,
+		RemoveSignatures:       removeSignatures,
 		TLSVerify:              &tlsVerify,
 		Retry:                  &retry,
 		RetryDelay:             2 * time.Second,
@@ -168,8 +168,7 @@ func TestPushOptionsExplicitValues(t *testing.T) {
 		t.Error("expected forced compression format")
 	}
 
-	if opts.RemoveSignatures == nil ||
-		!*opts.RemoveSignatures {
+	if !opts.RemoveSignatures {
 		t.Error("expected signature removal")
 	}
 
@@ -194,7 +193,6 @@ func TestPushOptionsExplicitZeroValues(t *testing.T) {
 	opts := PushOptions{
 		CompressionLevel:       &compressionLevel,
 		ForceCompressionFormat: &disabled,
-		RemoveSignatures:       &disabled,
 		TLSVerify:              &disabled,
 		Retry:                  &retry,
 	}
@@ -209,9 +207,8 @@ func TestPushOptionsExplicitZeroValues(t *testing.T) {
 		t.Error("expected explicit false force compression")
 	}
 
-	if opts.RemoveSignatures == nil ||
-		*opts.RemoveSignatures {
-		t.Error("expected explicit false signature removal")
+	if opts.RemoveSignatures {
+		t.Error("expected no signature removal")
 	}
 
 	if opts.TLSVerify == nil || *opts.TLSVerify {

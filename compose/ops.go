@@ -28,10 +28,15 @@ type Container struct {
 	Ports    []container.PortMapping
 }
 
-// Containers lists the containers of a project, all of them or those of the
-// given services.
-func (e *Engine) Containers(ctx context.Context, project string, services ...string) ([]Container, error) {
-	found, err := e.selected(ctx, project, services)
+// ListOptions configures Containers.
+type ListOptions struct {
+	// Services limits the result. Empty lists all.
+	Services []string
+}
+
+// Containers lists the containers of a project.
+func (e *Engine) Containers(ctx context.Context, project string, opts ListOptions) ([]Container, error) {
+	found, err := e.selected(ctx, project, opts.Services)
 	if err != nil {
 		return nil, err
 	}
@@ -67,10 +72,15 @@ func (e *Engine) selected(ctx context.Context, project string, services []string
 	return found, nil
 }
 
+// StartOptions configures Start.
+type StartOptions struct {
+	Services []string
+}
+
 // Start starts stopped containers, dependencies first.
-func (e *Engine) Start(ctx context.Context, project string, services ...string) (Report, error) {
+func (e *Engine) Start(ctx context.Context, project string, opts StartOptions) (Report, error) {
 	var report Report
-	found, err := e.selected(ctx, project, services)
+	found, err := e.selected(ctx, project, opts.Services)
 	if err != nil {
 		return report, err
 	}
@@ -91,11 +101,18 @@ func (e *Engine) Start(ctx context.Context, project string, services ...string) 
 	return report, nil
 }
 
-// Stop stops containers, dependents first. A nil timeout applies the grace
-// period of each service.
-func (e *Engine) Stop(ctx context.Context, project string, timeout *uint64, services ...string) (Report, error) {
+// StopOptions configures Stop and Restart.
+type StopOptions struct {
+	Services []string
+	// Timeout is the grace period in seconds. Nil applies the one of each
+	// service.
+	Timeout *uint
+}
+
+// Stop stops containers, dependents first.
+func (e *Engine) Stop(ctx context.Context, project string, opts StopOptions) (Report, error) {
 	var report Report
-	found, err := e.selected(ctx, project, services)
+	found, err := e.selected(ctx, project, opts.Services)
 	if err != nil {
 		return report, err
 	}
@@ -104,7 +121,7 @@ func (e *Engine) Stop(ctx context.Context, project string, timeout *uint64, serv
 		if i.State != "running" && i.State != "paused" {
 			continue
 		}
-		err := e.cli.Containers().Stop(ctx, i.ID, container.StopOptions{Timeout: timeout})
+		err := e.cli.Containers().Stop(ctx, i.ID, container.StopOptions{Timeout: opts.Timeout})
 		if err != nil && !errdefs.IsNotModified(err) {
 			return report, fmt.Errorf("stop %s: %w", i.name, err)
 		}
@@ -114,9 +131,9 @@ func (e *Engine) Stop(ctx context.Context, project string, timeout *uint64, serv
 }
 
 // Restart restarts containers, dependencies first.
-func (e *Engine) Restart(ctx context.Context, project string, timeout *uint64, services ...string) (Report, error) {
+func (e *Engine) Restart(ctx context.Context, project string, opts StopOptions) (Report, error) {
 	var report Report
-	found, err := e.selected(ctx, project, services)
+	found, err := e.selected(ctx, project, opts.Services)
 	if err != nil {
 		return report, err
 	}
@@ -124,7 +141,7 @@ func (e *Engine) Restart(ctx context.Context, project string, timeout *uint64, s
 		if i.oneOff() {
 			continue
 		}
-		if err := e.cli.Containers().Restart(ctx, i.ID, container.RestartOptions{Timeout: timeout}); err != nil {
+		if err := e.cli.Containers().Restart(ctx, i.ID, container.RestartOptions{Timeout: opts.Timeout}); err != nil {
 			return report, fmt.Errorf("restart %s: %w", i.name, err)
 		}
 		report.add("container", i.name, "restarted")
@@ -134,17 +151,18 @@ func (e *Engine) Restart(ctx context.Context, project string, timeout *uint64, s
 
 // RemoveOptions configures Remove.
 type RemoveOptions struct {
+	Services []string
 	// Stop also removes running containers after stopping them.
 	Stop bool
 	// Volumes removes their anonymous volumes, which deletes data.
 	Volumes bool
-	Timeout *uint64
+	Timeout *uint
 }
 
 // Remove removes stopped containers of services.
-func (e *Engine) Remove(ctx context.Context, project string, opts RemoveOptions, services ...string) (Report, error) {
+func (e *Engine) Remove(ctx context.Context, project string, opts RemoveOptions) (Report, error) {
 	var report Report
-	found, err := e.selected(ctx, project, services)
+	found, err := e.selected(ctx, project, opts.Services)
 	if err != nil {
 		return report, err
 	}

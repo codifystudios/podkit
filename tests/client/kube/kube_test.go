@@ -91,7 +91,7 @@ func TestDownAndApply(t *testing.T) {
 
 	cli := newClient(t, "DELETE /v6.2.1/libpod/play/kube?force=true", "kind: Pod", 200,
 		`{"StopReport":[{"Id":"p","Errs":null}],"RmReport":[{"Id":"p","Err":null,"RemovedCtrs":{"c":null}}],"VolumeRmReport":[{"Id":"v","Err":{}},{"Id":"d","Err":null},{"Id":"d","Err":"no such volume"}],"SecretRmReport":[{"ID":"s","Err":null}]}`)
-	report, err := cli.Kube().Down(ctx, strings.NewReader("kind: Pod"), true)
+	report, err := cli.Kube().Down(ctx, strings.NewReader("kind: Pod"), kube.DownOptions{Force: true})
 	if len(report.StoppedPods) != 1 || len(report.RemovedPods) != 1 || len(report.RemovedSecrets) != 1 || len(report.RemovedVolumes) != 1 {
 		t.Errorf("report = %+v", report)
 	}

@@ -109,13 +109,11 @@ func TestRegistryAuth(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	force := true
-	if _, err := cli.Images().Remove(ctx, id, image.RemoveOptions{Force: &force}); err != nil {
+	if _, err := cli.Images().Remove(ctx, id, image.RemoveOptions{Force: true}); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		ignore := true
-		_, _ = cli.Images().Remove(context.Background(), target, image.RemoveOptions{Ignore: &ignore})
+		_, _ = cli.Images().Remove(context.Background(), target, image.RemoveOptions{Ignore: true})
 	})
 
 	if pull(bad) == nil {

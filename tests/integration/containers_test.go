@@ -43,14 +43,14 @@ func rmCtr(t *testing.T, cli *client.Client, id string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	exists, err := cli.Containers().Exists(ctx, id)
+	exists, err := cli.Containers().Exists(ctx, id, container.ExistsOptions{})
 	if err != nil || !exists {
 		if err != nil {
 			t.Errorf("check container %s: %v", id, err)
 		}
 		return
 	}
-	timeout := uint64(1)
+	timeout := uint(1)
 	if _, err := cli.Containers().Remove(ctx, id, container.RemoveOptions{Force: true, Timeout: &timeout}); err != nil {
 		t.Errorf("remove container %s: %v", id, err)
 	}

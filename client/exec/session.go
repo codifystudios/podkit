@@ -84,13 +84,13 @@ func (c *Client) Resize(ctx context.Context, id string, opts exec.ResizeOptions)
 
 // Kill sends a signal, such as TERM or 9, to the process of a session.
 // It needs Podman 6.2.
-func (c *Client) Kill(ctx context.Context, id, signal string) error {
-	if signal == "" {
+func (c *Client) Kill(ctx context.Context, id string, opts exec.KillOptions) error {
+	if opts.Signal == "" {
 		return errors.New("exec kill: signal must not be empty")
 	}
 
 	q := url.Values{}
-	q.Set("signal", signal)
+	q.Set("signal", opts.Signal)
 
 	resp, err := c.backend.Post(ctx, sessionPath(id, "/kill"), q, nil)
 	if err != nil {
@@ -99,9 +99,9 @@ func (c *Client) Kill(ctx context.Context, id, signal string) error {
 	return c.backend.CloseResponse(resp)
 }
 
-// Remove deletes a session. force also removes a running one.
-func (c *Client) Remove(ctx context.Context, id string, force bool) error {
-	resp, err := c.backend.Post(ctx, sessionPath(id, "/remove"), nil, struct{ Force bool }{force})
+// Remove deletes a session.
+func (c *Client) Remove(ctx context.Context, id string, opts exec.RemoveOptions) error {
+	resp, err := c.backend.Post(ctx, sessionPath(id, "/remove"), nil, struct{ Force bool }{opts.Force})
 	if err != nil {
 		return err
 	}

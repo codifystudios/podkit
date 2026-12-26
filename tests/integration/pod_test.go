@@ -153,16 +153,17 @@ func TestPodLifecycle(t *testing.T) {
 		t.Fatal(err)
 	}
 	wantState(ctx, t, cli, id, "Running")
-	if err := cli.Pods().Kill(ctx, id, ""); err != nil {
+	if err := cli.Pods().Kill(ctx, id, pod.KillOptions{}); err != nil {
 		t.Fatal(err)
 	}
-	if err := cli.Pods().Kill(ctx, id, ""); !errdefs.IsConflict(err) {
+	if err := cli.Pods().Kill(ctx, id, pod.KillOptions{}); !errdefs.IsConflict(err) {
 		t.Errorf("kill of stopped pod = %v", err)
 	}
 	if err := cli.Pods().Start(ctx, id); err != nil {
 		t.Fatal(err)
 	}
-	if err := cli.Pods().Stop(ctx, id, pod.StopOptions{Timeout: 1}); err != nil {
+	second := uint(1)
+	if err := cli.Pods().Stop(ctx, id, pod.StopOptions{Timeout: &second}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -217,7 +218,7 @@ func TestPodPrune(t *testing.T) {
 	if err := cli.Pods().Start(ctx, id); err != nil {
 		t.Fatal(err)
 	}
-	if err := cli.Pods().Kill(ctx, id, ""); err != nil {
+	if err := cli.Pods().Kill(ctx, id, pod.KillOptions{}); err != nil {
 		t.Fatal(err)
 	}
 	time.Sleep(2 * time.Second)

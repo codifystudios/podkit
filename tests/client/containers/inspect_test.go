@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/codifystudios/podkit/api/types/container"
 	"github.com/codifystudios/podkit/errdefs"
 
 	"github.com/codifystudios/podkit/client"
@@ -103,7 +104,7 @@ func TestInspectContainer(t *testing.T) {
 	}
 	defer c.Close()
 
-	got, err := c.Containers().Inspect(context.Background(), "web")
+	got, err := c.Containers().Inspect(context.Background(), "web", container.InspectOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -221,7 +222,7 @@ func TestInspectContainerLegacyEntrypoint(t *testing.T) {
 	}
 	defer c.Close()
 
-	got, err := c.Containers().Inspect(context.Background(), "abc123")
+	got, err := c.Containers().Inspect(context.Background(), "abc123", container.InspectOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -251,7 +252,7 @@ func TestInspectContainerNotFound(t *testing.T) {
 	}
 	defer c.Close()
 
-	_, err = c.Containers().Inspect(context.Background(), "missing")
+	_, err = c.Containers().Inspect(context.Background(), "missing", container.InspectOptions{})
 
 	if !errdefs.IsNotFound(err) {
 		t.Errorf("expected not found error, got %v", err)
@@ -272,7 +273,7 @@ func TestInspectContainerInvalidJSON(t *testing.T) {
 	}
 	defer c.Close()
 
-	_, err = c.Containers().Inspect(context.Background(), "web")
+	_, err = c.Containers().Inspect(context.Background(), "web", container.InspectOptions{})
 
 	if err == nil {
 		t.Fatal("expected JSON decoding error")
@@ -296,7 +297,7 @@ func TestInspectContainerCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	_, err = c.Containers().Inspect(ctx, "web")
+	_, err = c.Containers().Inspect(ctx, "web", container.InspectOptions{})
 
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("error = %v, want context.Canceled", err)

@@ -27,8 +27,7 @@ func importImage(ctx context.Context, t *testing.T, cli *client.Client) (string,
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		force, ignore := true, true
-		if _, err := cli.Images().Remove(context.Background(), id, image.RemoveOptions{Force: &force, Ignore: &ignore}); err != nil {
+		if _, err := cli.Images().Remove(context.Background(), id, image.RemoveOptions{Force: true, Ignore: true}); err != nil {
 			t.Errorf("remove image: %v", err)
 		}
 	})
@@ -89,8 +88,7 @@ func TestImageRemoveMissing(t *testing.T) {
 	if _, err := cli.Images().Remove(ctx, name, image.RemoveOptions{}); !errdefs.IsNotFound(err) {
 		t.Errorf("Remove() = %v", err)
 	}
-	ignore := true
-	if _, err := cli.Images().Remove(ctx, name, image.RemoveOptions{Ignore: &ignore}); err != nil {
+	if _, err := cli.Images().Remove(ctx, name, image.RemoveOptions{Ignore: true}); err != nil {
 		t.Errorf("Remove(ignore) = %v", err)
 	}
 }
@@ -109,11 +107,10 @@ func TestImageRemoveInUse(t *testing.T) {
 	if _, err := cli.Images().Remove(ctx, name, image.RemoveOptions{}); !errdefs.IsConflict(err) {
 		t.Errorf("Remove() = %v", err)
 	}
-	force := true
-	if _, err := cli.Images().Remove(ctx, name, image.RemoveOptions{Force: &force}); err != nil {
+	if _, err := cli.Images().Remove(ctx, name, image.RemoveOptions{Force: true}); err != nil {
 		t.Fatal(err)
 	}
-	if exists, err := cli.Containers().Exists(ctx, created.ID); err != nil || exists {
+	if exists, err := cli.Containers().Exists(ctx, created.ID, container.ExistsOptions{}); err != nil || exists {
 		t.Errorf("container exists = %v, %v", exists, err)
 	}
 	if hasImage(ctx, t, cli, id) {

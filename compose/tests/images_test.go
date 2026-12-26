@@ -69,7 +69,10 @@ services:
 			_, err := e.engine.Build(e.ctx, p, compose.BuildOptions{Services: []string{"x"}})
 			return err
 		},
-		func() error { _, err := e.engine.Containers(e.ctx, e.name, "x"); return err },
+		func() error {
+			_, err := e.engine.Containers(e.ctx, e.name, compose.ListOptions{Services: []string{"x"}})
+			return err
+		},
 		func() error { _, err := e.engine.Exec(e.ctx, e.name, "x", compose.ExecOptions{}); return err },
 		func() error { _, _, err := e.engine.Run(e.ctx, p, "x", compose.RunOptions{}); return err },
 		func() error { _, err := e.engine.Scale(e.ctx, p, "x", 1, compose.UpOptions{}); return err },

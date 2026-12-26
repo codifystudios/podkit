@@ -64,11 +64,7 @@ func (c *Client) Push(
 		opts.ForceCompressionFormat,
 	)
 
-	query.SetOptionalBool(
-		q,
-		"removeSignatures",
-		opts.RemoveSignatures,
-	)
+	query.SetFlag(q, "removeSignatures", opts.RemoveSignatures)
 
 	query.SetOptionalBool(q, "tlsVerify", opts.TLSVerify)
 	query.SetOptionalUint64(q, "retry", opts.Retry)

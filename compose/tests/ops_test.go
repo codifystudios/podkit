@@ -11,6 +11,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/codifystudios/podkit/api/types/container"
 	"github.com/codifystudios/podkit/compose"
 )
 
@@ -66,7 +67,7 @@ services:
 		t.Errorf("run = %d, %v, %q", code, err, out.String())
 	}
 
-	list, err := e.engine.Containers(e.ctx, e.name)
+	list, err := e.engine.Containers(e.ctx, e.name, compose.ListOptions{})
 	if err != nil || len(list) != 2 || list[0].Service != "app" || list[0].State != "running" {
 		t.Fatalf("containers = %+v, %v", list, err)
 	}
@@ -75,12 +76,14 @@ services:
 		want []string
 		run  func() (compose.Report, error)
 	}{
-		{[]string{"other-1 stopped", "app-1 stopped"}, func() (compose.Report, error) { return e.engine.Stop(e.ctx, e.name, nil) }},
-		{[]string{"app-1 started", "other-1 started"}, func() (compose.Report, error) { return e.engine.Start(e.ctx, e.name) }},
-		{[]string{"app-1 restarted"}, func() (compose.Report, error) { return e.engine.Restart(e.ctx, e.name, nil, "app") }},
+		{[]string{"other-1 stopped", "app-1 stopped"}, func() (compose.Report, error) { return e.engine.Stop(e.ctx, e.name, compose.StopOptions{}) }},
+		{[]string{"app-1 started", "other-1 started"}, func() (compose.Report, error) { return e.engine.Start(e.ctx, e.name, compose.StartOptions{}) }},
+		{[]string{"app-1 restarted"}, func() (compose.Report, error) {
+			return e.engine.Restart(e.ctx, e.name, compose.StopOptions{Services: []string{"app"}})
+		}},
 		{nil, func() (compose.Report, error) { return e.engine.Remove(e.ctx, e.name, compose.RemoveOptions{}) }},
 		{[]string{"other-1 removed"}, func() (compose.Report, error) {
-			return e.engine.Remove(e.ctx, e.name, compose.RemoveOptions{Stop: true}, "other")
+			return e.engine.Remove(e.ctx, e.name, compose.RemoveOptions{Stop: true, Services: []string{"other"}})
 		}},
 		{[]string{"app-2 created", "app-2 started"}, func() (compose.Report, error) { return e.engine.Scale(e.ctx, p, "app", 2, compose.UpOptions{}) }},
 	} {
@@ -167,7 +170,7 @@ func TestSettings(t *testing.T) {
 		t.Error(err)
 	}
 
-	info, err := e.cli.Containers().Inspect(e.ctx, e.name+"-app-1")
+	info, err := e.cli.Containers().Inspect(e.ctx, e.name+"-app-1", container.InspectOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}

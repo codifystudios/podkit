@@ -5,7 +5,8 @@ type LogsOptions struct {
 	// Follow keeps the stream open for new log entries.
 	Follow bool
 
-	// Stdout includes standard output.
+	// Stdout includes standard output. Without Stdout and Stderr both are
+	// included.
 	Stdout bool
 
 	// Stderr includes standard error.

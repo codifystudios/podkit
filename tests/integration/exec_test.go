@@ -81,7 +81,7 @@ func TestExecStreams(t *testing.T) {
 	if code := exitCode(ctx, t, cli, session); code != 7 {
 		t.Errorf("exit code = %d", code)
 	}
-	if err := cli.Exec().Remove(ctx, session, false); err != nil {
+	if err := cli.Exec().Remove(ctx, session, exec.RemoveOptions{}); err != nil {
 		t.Error(err)
 	}
 }
@@ -126,7 +126,7 @@ func TestExecTerminalAndDetached(t *testing.T) {
 	if !atLeast(t, cli, 6, 2) {
 		t.Skip("killing an exec session needs Podman 6.2")
 	}
-	if err := cli.Exec().Kill(ctx, background, "KILL"); err != nil {
+	if err := cli.Exec().Kill(ctx, background, exec.KillOptions{Signal: "KILL"}); err != nil {
 		t.Fatal(err)
 	}
 	if code := exitCode(ctx, t, cli, background); code != 137 {
@@ -278,7 +278,7 @@ func TestArchiveCommitUsagePrune(t *testing.T) {
 		t.Logf("unmount: %v", err)
 	}
 
-	timeout := uint64(1)
+	timeout := uint(1)
 	if err := cli.Containers().Stop(ctx, id, container.StopOptions{Timeout: &timeout}); err != nil {
 		t.Fatal(err)
 	}

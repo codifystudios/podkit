@@ -57,7 +57,7 @@ type SBOM struct {
 type BuildSettings struct {
 	// Platforms builds for several platforms, usually with Manifest.
 	Platforms    []string
-	AllPlatforms *bool
+	AllPlatforms bool
 	Manifest     string
 	From         string
 	IgnoreFile   string
@@ -73,13 +73,13 @@ type BuildSettings struct {
 	CPPFlags         []string
 
 	ExtraHosts []string
-	NoHosts    *bool
+	NoHosts    bool
 	DNSServers []string
 	DNSSearch  []string
 	DNSOptions []string
 	// NetworkMode is "NetworkDefault", "NetworkDisabled" or "NetworkEnabled".
 	NetworkMode string
-	HTTPProxy   *bool
+	HTTPProxy   bool
 
 	AddCapabilities  []string
 	DropCapabilities []string
@@ -118,24 +118,24 @@ type BuildSettings struct {
 	CompressionFormat      CompressionFormat
 	CompressionLevel       *int
 	ForceCompressionFormat *bool
-	Squash                 *bool
-	OmitHistory            *bool
+	Squash                 bool
+	OmitHistory            bool
 
 	SkipUnusedStages   *bool
-	SaveStages         *bool
-	StageLabels        *bool
+	SaveStages         bool
+	StageLabels        bool
 	InheritLabels      *bool
 	InheritAnnotations *bool
 	CreatedAnnotation  *bool
 	CompatVolumes      *bool
 	// IgnoreUnknownInstructions skips unknown Containerfile instructions.
-	IgnoreUnknownInstructions *bool
+	IgnoreUnknownInstructions bool
 
 	OSVersion        string
 	OSFeatures       []string
 	SourceDateEpoch  *time.Time
 	Timestamp        *time.Time
-	RewriteTimestamp *bool
+	RewriteTimestamp bool
 	// SourcePolicy is the JSON of a BuildKit source policy.
 	SourcePolicy string
 
@@ -143,7 +143,7 @@ type BuildSettings struct {
 	Registry      string
 	Retry         *int
 	RetryDelay    time.Duration
-	LogRusage     *bool
+	LogRusage     bool
 	RusageLogFile string
 	SBOM          *SBOM
 }

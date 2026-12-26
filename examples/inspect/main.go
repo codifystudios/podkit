@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/codifystudios/podkit"
+
+	"github.com/codifystudios/podkit/api/types/container"
 )
 
 func main() {
@@ -36,7 +38,7 @@ func run() error {
 	}
 	defer cli.Close()
 
-	info, err := cli.Containers().Inspect(ctx, os.Args[1])
+	info, err := cli.Containers().Inspect(ctx, os.Args[1], container.InspectOptions{})
 	if err != nil {
 		return err
 	}

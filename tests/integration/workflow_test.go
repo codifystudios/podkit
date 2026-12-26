@@ -23,7 +23,7 @@ func TestWorkflow(t *testing.T) {
 	if err != nil || code != 7 || out.String() != "out\n" || errOut.String() != "err\n" {
 		t.Errorf("run = %d, %v, %q, %q", code, err, out.String(), errOut.String())
 	}
-	if ok, err := cli.Containers().Exists(ctx, name); err != nil || ok {
+	if ok, err := cli.Containers().Exists(ctx, name, container.ExistsOptions{}); err != nil || ok {
 		t.Errorf("container left behind: %v, %v", ok, err)
 	}
 
@@ -31,7 +31,7 @@ func TestWorkflow(t *testing.T) {
 	_, err = workflow.Start(ctx, cli, container.CreateSpec{
 		Name: name, Image: busybox, Command: []string{"/no/such/command"},
 	}, image.PullOptions{})
-	if ok, _ := cli.Containers().Exists(ctx, name); err == nil || ok {
+	if ok, _ := cli.Containers().Exists(ctx, name, container.ExistsOptions{}); err == nil || ok {
 		t.Errorf("start = %v, exists = %v", err, ok)
 	}
 
@@ -41,9 +41,9 @@ func TestWorkflow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cleanup := uint64(1)
+	cleanup := uint(1)
 	defer cli.Containers().Remove(ctx, id, container.RemoveOptions{Force: true, Timeout: &cleanup})
-	if info, err := cli.Containers().Inspect(ctx, id); err != nil || !info.State.Running {
+	if info, err := cli.Containers().Inspect(ctx, id, container.InspectOptions{}); err != nil || !info.State.Running {
 		t.Errorf("inspect = %+v, %v", info.State, err)
 	}
 }

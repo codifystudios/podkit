@@ -9,7 +9,7 @@ type RemoveOptions struct {
 	Volumes bool
 
 	// Timeout is the grace period in seconds when force is enabled.
-	Timeout *uint64
+	Timeout *uint
 }
 
 // RemoveReport describes the result of a container removal.

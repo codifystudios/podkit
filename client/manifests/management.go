@@ -41,15 +41,12 @@ func (c *Client) Create(ctx context.Context, name string, opts manifest.CreateOp
 	return created.ID, err
 }
 
-// Remove deletes a local manifest list. ignore suppresses the error for a
-// missing list.
-func (c *Client) Remove(ctx context.Context, name string, ignore bool) (manifest.RemoveReport, error) {
+// Remove deletes a local manifest list.
+func (c *Client) Remove(ctx context.Context, name string, opts manifest.RemoveOptions) (manifest.RemoveReport, error) {
 	var report manifest.RemoveReport
 
 	q := url.Values{}
-	if ignore {
-		query.SetBool(q, "ignore", true)
-	}
+	query.SetFlag(q, "ignore", opts.Ignore)
 
 	resp, err := c.backend.Delete(ctx, listPath(name, ""), q)
 	if err != nil {

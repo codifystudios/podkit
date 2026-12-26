@@ -38,6 +38,18 @@ type Session struct {
 	DetachKeys  string
 }
 
+// KillOptions configures signalling the process of a session.
+type KillOptions struct {
+	// Signal is a name or number, such as TERM or 9. It is required.
+	Signal string
+}
+
+// RemoveOptions configures deleting a session.
+type RemoveOptions struct {
+	// Force also removes a running session.
+	Force bool
+}
+
 // ResizeOptions is the new terminal size of a session.
 type ResizeOptions struct {
 	Height uint16

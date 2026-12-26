@@ -15,12 +15,12 @@ import (
 )
 
 func TestRestartContainer(t *testing.T) {
-	zero := uint64(0)
-	five := uint64(5)
+	zero := uint(0)
+	five := uint(5)
 
 	tests := []struct {
 		name    string
-		timeout *uint64
+		timeout *uint
 		query   string
 	}{
 		{

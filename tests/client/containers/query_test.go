@@ -82,13 +82,13 @@ func TestContainerQueryViaParentClient(t *testing.T) {
 	})
 
 	t.Run("inspect", func(t *testing.T) {
-		if _, err := containers.Inspect(ctx, "fixture"); err != nil {
+		if _, err := containers.Inspect(ctx, "fixture", container.InspectOptions{}); err != nil {
 			t.Fatal(err)
 		}
 	})
 
 	t.Run("exists", func(t *testing.T) {
-		exists, err := containers.Exists(ctx, "fixture")
+		exists, err := containers.Exists(ctx, "fixture", container.ExistsOptions{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -99,7 +99,7 @@ func TestContainerQueryViaParentClient(t *testing.T) {
 	})
 
 	t.Run("missing", func(t *testing.T) {
-		exists, err := containers.Exists(ctx, "missing")
+		exists, err := containers.Exists(ctx, "missing", container.ExistsOptions{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -110,7 +110,7 @@ func TestContainerQueryViaParentClient(t *testing.T) {
 	})
 
 	t.Run("api_error_identity", func(t *testing.T) {
-		_, err := containers.Inspect(ctx, "missing")
+		_, err := containers.Inspect(ctx, "missing", container.InspectOptions{})
 
 		var apiErr *client.APIError
 

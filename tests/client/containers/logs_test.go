@@ -24,7 +24,7 @@ func TestContainerLogs(t *testing.T) {
 	}{
 		{
 			name:  "default options",
-			query: "follow=false&stderr=false&stdout=false&timestamps=false",
+			query: "follow=false&stderr=true&stdout=true&timestamps=false",
 		},
 		{
 			name: "stdout",

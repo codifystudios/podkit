@@ -32,7 +32,7 @@ type BuildOptions struct {
 	Target string
 
 	// NoCache disables the use of cached build layers.
-	NoCache *bool
+	NoCache bool
 
 	// Layers enables intermediate image layer caching.
 	Layers *bool
@@ -41,7 +41,7 @@ type BuildOptions struct {
 	Remove *bool
 
 	// ForceRemove removes intermediate containers even if the build fails.
-	ForceRemove *bool
+	ForceRemove bool
 
 	// PullPolicy controls when base images are pulled.
 	PullPolicy PullPolicy
@@ -60,7 +60,7 @@ type BuildOptions struct {
 	TLSVerify *bool
 
 	// Quiet suppresses build progress output.
-	Quiet *bool
+	Quiet bool
 
 	// Remote is a URL the server builds from instead of an uploaded context.
 	Remote string

@@ -50,7 +50,7 @@ func newEnv(t *testing.T) *env {
 
 	e := &env{ctx: ctx, cli: cli, engine: compose.New(cli), name: "podkit-it-" + strings.ToLower(rand.Text()[:8])}
 	t.Cleanup(func() {
-		timeout := uint64(1)
+		timeout := uint(1)
 		if _, err := e.engine.Down(context.Background(), e.name, compose.DownOptions{Volumes: true, Timeout: &timeout}); err != nil {
 			t.Error(err)
 		}
@@ -68,9 +68,8 @@ func removeImages(t *testing.T, cli *client.Client, project string) {
 	if err != nil {
 		t.Error(err)
 	}
-	force := true
 	for _, built := range list {
-		_, err := cli.Images().Remove(context.Background(), built.ID, image.RemoveOptions{Force: &force})
+		_, err := cli.Images().Remove(context.Background(), built.ID, image.RemoveOptions{Force: true})
 		if err != nil && !errdefs.IsNotFound(err) {
 			t.Error(err)
 		}
@@ -94,7 +93,7 @@ func (e *env) project(t *testing.T, content string, vars map[string]string) *typ
 func (e *env) up(t *testing.T, p *types.Project, opts compose.UpOptions) []string {
 	t.Helper()
 
-	timeout := uint64(1)
+	timeout := uint(1)
 	opts.Timeout = &timeout
 	report, err := e.engine.Up(e.ctx, p, opts)
 	if err != nil {
@@ -216,7 +215,7 @@ func TestUpDown(t *testing.T) {
 		t.Errorf("anonymous volume = %q", got)
 	}
 
-	timeout := uint64(1)
+	timeout := uint(1)
 	report, err := e.engine.Down(e.ctx, e.name, compose.DownOptions{Volumes: true, Timeout: &timeout})
 	if err != nil {
 		t.Fatal(err)

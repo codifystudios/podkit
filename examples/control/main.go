@@ -103,7 +103,7 @@ func run() error {
 
 	fmt.Printf("Container %s: %s successful\n", id, action)
 
-	info, err := cli.Containers().Inspect(ctx, id)
+	info, err := cli.Containers().Inspect(ctx, id, container.InspectOptions{})
 	if err != nil {
 		return err
 	}

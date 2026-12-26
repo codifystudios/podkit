@@ -17,7 +17,7 @@ import (
 func wantRunning(ctx context.Context, t *testing.T, cli *client.Client, id string, want bool) {
 	t.Helper()
 
-	info, err := cli.Containers().Inspect(ctx, id)
+	info, err := cli.Containers().Inspect(ctx, id, container.InspectOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}

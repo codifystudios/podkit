@@ -134,17 +134,17 @@ func run() int {
 	flag.Visit(func(f *flag.Flag) {
 		switch f.Name {
 		case "no-cache":
-			opts.NoCache = noCache
+			opts.NoCache = *noCache
 		case "layers":
 			opts.Layers = layers
 		case "rm":
 			opts.Remove = remove
 		case "force-rm":
-			opts.ForceRemove = forceRemove
+			opts.ForceRemove = *forceRemove
 		case "tls-verify":
 			opts.TLSVerify = tlsVerify
 		case "quiet":
-			opts.Quiet = quiet
+			opts.Quiet = *quiet
 		}
 	})
 

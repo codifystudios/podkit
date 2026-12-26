@@ -51,6 +51,7 @@ func (c *Client) List(
 func (c *Client) Inspect(
 	ctx context.Context,
 	id string,
+	opts container.InspectOptions,
 ) (container.Inspect, error) {
 	var result container.Inspect
 
@@ -58,7 +59,10 @@ func (c *Client) Inspect(
 		apiclient.EscapePath(id) +
 		"/json"
 
-	resp, err := c.backend.Get(ctx, path, nil)
+	q := url.Values{}
+	query.SetFlag(q, "size", opts.Size)
+
+	resp, err := c.backend.Get(ctx, path, q)
 	if err != nil {
 		return result, err
 	}
@@ -74,12 +78,16 @@ func (c *Client) Inspect(
 func (c *Client) Exists(
 	ctx context.Context,
 	id string,
+	opts container.ExistsOptions,
 ) (bool, error) {
 	path := "/libpod/containers/" +
 		apiclient.EscapePath(id) +
 		"/exists"
 
-	resp, err := c.backend.Get(ctx, path, nil)
+	q := url.Values{}
+	query.SetFlag(q, "external", opts.External)
+
+	resp, err := c.backend.Get(ctx, path, q)
 	if err != nil {
 		return false, err
 	}
