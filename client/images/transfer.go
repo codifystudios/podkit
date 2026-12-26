@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strings"
 
 	"github.com/codifystudios/podkit/api/types/image"
 	"github.com/codifystudios/podkit/internal/apiclient"
@@ -42,7 +43,8 @@ func (c *Client) Import(ctx context.Context, archive io.Reader, opts image.Impor
 	if err := c.backend.DecodeResponse(resp, &report); err != nil {
 		return "", err
 	}
-	return report.Id, nil
+	// Match the bare IDs of the other methods.
+	return strings.TrimPrefix(report.Id, "sha256:"), nil
 }
 
 // LoadLocal loads an archive that is on the Podman host.

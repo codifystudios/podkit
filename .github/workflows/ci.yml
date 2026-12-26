@@ -22,6 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
+    permissions:
+      contents: read
+      # For the tokenless Codecov upload.
+      id-token: write
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -50,10 +55,21 @@ jobs:
         run: go vet ./...
 
       - name: Test
-        run: go test -race -coverpkg=./client/...,./api/...,./internal/...,./pkg/...,./errdefs -coverprofile=coverage.out ./...
+        run: go test -race -skip TestCoverageDocument -coverpkg=./client/...,./api/...,./internal/...,./pkg/...,./errdefs -coverprofile=coverage.out ./...
+
+      - name: Coverage document
+        run: go test -run TestCoverageDocument ./tests
 
       - name: Coverage
         run: go tool cover -func=coverage.out
+
+      - name: Upload coverage
+        uses: codecov/codecov-action@v7
+        with:
+          use_oidc: true
+          files: coverage.out
+          disable_search: true
+          fail_ci_if_error: false
 
       - name: Standard library only
         run: |
@@ -75,7 +91,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        podman: [v5.8, v6.1, v6.2]
+        podman: [v5.8, v6.1, v6.2, v6.2-rootless]
 
     steps:
       - name: Checkout

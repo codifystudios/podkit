@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	versions = "v5.8 v6.1 v6.2"
+	versions = "v5.8 v6.1 v6.2 v6.2-rootless"
 	busybox  = "docker.io/library/busybox:1.37"
 	registry = "docker.io/library/registry:2"
 )
@@ -76,8 +76,9 @@ func TestMatrix(t *testing.T) {
 	}
 }
 
-func test(t *testing.T, dir, version string) {
-	name := "podkit-matrix-" + version
+func test(t *testing.T, dir, target string) {
+	name := "podkit-matrix-" + target
+	version, rootless := strings.CutSuffix(target, "-rootless")
 	run(t, "run", "-d", "--rm", "--privileged", "--systemd=always", "--name", name,
 		"-v", dir+":/p:ro", "quay.io/podman/stable:"+version, "/usr/sbin/init")
 	t.Cleanup(func() {
@@ -93,6 +94,18 @@ func test(t *testing.T, dir, version string) {
 
 	run(t, "exec", name, "mount", "--make-rshared", "/")
 	env := []string{"-e", "CONTAINERS_CONF_OVERRIDE=/p/containers.conf", "-e", "XDG_RUNTIME_DIR=/run"}
+	if rootless {
+		// The image comes with the user "podman", which gets its own systemd.
+		run(t, "exec", name, "loginctl", "enable-linger", "podman")
+		wait(t, "the user session", func() bool {
+			return podman("exec", name, "test", "-S", "/run/user/1000/bus").Run() == nil
+		})
+		env = []string{
+			"-u", "podman", "-e", "HOME=/home/podman", "-e", "XDG_RUNTIME_DIR=/run/user/1000",
+			"-e", "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus",
+			"-e", "CONTAINERS_CONF_OVERRIDE=/p/containers.conf",
+		}
+	}
 	inside := func(extra []string, command ...string) []string {
 		args := append([]string{"exec"}, env...)
 		args = append(args, extra...)
@@ -105,18 +118,28 @@ func test(t *testing.T, dir, version string) {
 		return podman("exec", name, "test", "-S", "/tmp/podman.sock").Run() == nil
 	})
 
-	// Checkpointing freezes the outer container together with the inner one.
-	out, err := podman(inside([]string{"-e", "CONTAINER_HOST=unix:///tmp/podman.sock"},
-		"/p/it.test", "-test.v", "-test.timeout=5m", "-test.skip=TestCheckpointRestore")...).CombinedOutput()
-	if err != nil {
-		t.Errorf("tests failed: %v\n%s", err, out)
-		return
-	}
-	for line := range strings.Lines(string(out)) {
-		if strings.Contains(line, "--- SKIP") || strings.Contains(line, "_test.go:") {
-			t.Log(strings.TrimSpace(line))
+	suite := func(env []string, flags ...string) {
+		args := append([]string{"-e", "CONTAINER_HOST=unix:///tmp/podman.sock"}, env...)
+		command := append([]string{"/p/it.test", "-test.v", "-test.timeout=5m"}, flags...)
+		out, err := podman(inside(args, command...)...).CombinedOutput()
+		if err != nil {
+			t.Errorf("tests failed: %v\n%s", err, out)
+			return
+		}
+		for line := range strings.Lines(string(out)) {
+			if strings.Contains(line, "is not available locally") {
+				t.Errorf("image missing: %s", strings.TrimSpace(line))
+			} else if strings.HasPrefix(line, "--- ") || strings.Contains(line, "_test.go:") {
+				t.Log(strings.TrimSpace(line))
+			}
 		}
 	}
+
+	// Checkpointing freezes the outer container together with the inner one.
+	suite([]string{"-e", "PODKIT_IT_PRUNE=1"}, "-test.skip=TestCheckpointRestore")
+	// These remove images and pods, so they run after everything else.
+	suite([]string{"-e", "PODKIT_IT_ISOLATED=1"},
+		"-test.run=TestImagePrune|TestRemoveAllArtifactsAndQuadlets|TestImageAndPodRemoveAll")
 }
 
 func wait(t *testing.T, what string, ready func() bool) {

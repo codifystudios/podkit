@@ -1,6 +1,7 @@
 # Podkit
 
 [![CI](https://github.com/codifystudios/podkit/actions/workflows/ci.yml/badge.svg)](https://github.com/codifystudios/podkit/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/codifystudios/podkit/graph/badge.svg)](https://codecov.io/gh/codifystudios/podkit)
 [![Go Reference](https://pkg.go.dev/badge/github.com/codifystudios/podkit.svg)](https://pkg.go.dev/github.com/codifystudios/podkit)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
@@ -206,26 +207,17 @@ Podkit uses multiple layers of testing:
 - Race detection
 - Live Podman integration tests
 
-Live integration coverage includes:
+The live tests in `tests/integration` run against a local Podman service and only remove what they created:
 
-- Authenticated registry push and pull
-- Native image build, push and pull round trips
-- Native image removal
-- Missing-image error handling
-- Multi-tag image removal
-- Container dependency conflicts
-- Forced removal
-- Empty local manifest list removal
-- Resource inventory preservation
+```bash
+go test -tags integration ./tests/integration
+```
 
-Integration documentation:
+They need `docker.io/library/busybox:1.37` and `docker.io/library/registry:2`. Tests that remove everything of a kind run only in the throwaway containers of the version matrix:
 
-- [Registry integration tests](tests/integration/registry/README.md)
-- [Image integration tests](tests/integration/image/README.md)
-
-Integration tools and container fixtures are development infrastructure, not SDK runtime dependencies.
-
-Run live integration tests only against an appropriate local Podman environment and follow the documented safety requirements.
+```bash
+go test -tags matrix ./tests/matrix -v -timeout 20m
+```
 
 ## Roadmap
 
@@ -241,7 +233,7 @@ Podkit aims to provide comprehensive native Libpod API coverage.
 - [x] Registry authentication
 - [x] Native image pull, push, build, removal, tagging, untagging, save, load, pruning and history
 - [x] Initial live integration tests
-- [ ] Complete container API
+- [x] Complete container API
 - [x] Complete image API
 - [x] Volume API
 - [x] Network API

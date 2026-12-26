@@ -70,7 +70,7 @@ func TestResolveTreeChanges(t *testing.T) {
 
 func TestImport(t *testing.T) {
 	cli := serveOne(t,
-		"POST /libpod/images/import?changes=CMD+sh&reference=localhost%2Fa", `{"Id":"abc"}`,
+		"POST /libpod/images/import?changes=CMD+sh&reference=localhost%2Fa", `{"Id":"sha256:abc"}`,
 		func(r *http.Request) {
 			if body, _ := io.ReadAll(r.Body); string(body) != "tar" {
 				t.Errorf("body = %q", body)

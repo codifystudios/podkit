@@ -2,7 +2,7 @@
 
 ## Podman versions
 
-The integration tests run against these versions of the Podman service, rootful, in `quay.io/podman/stable` containers. They also run against a rootless Podman 6.2.1.
+The integration tests run in `quay.io/podman/stable` containers against these versions of the Podman service, rootful, and against 6.2 also rootless.
 
 | Podman | Status |
 | --- | --- |
