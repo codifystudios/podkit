@@ -29,8 +29,9 @@ func TestSystemQueries(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := info.Host
-	if h.BuildahVersion == "" || h.DatabaseBackend == "" || len(h.CgroupControllers) == 0 || len(h.IDMappings.UIDMap) == 0 ||
-		h.NetworkBackendInfo.DNS.Version == "" || h.RemoteSocket == nil || h.Pasta.Executable == "" || h.OCIRuntime.Features == "" ||
+	if h.BuildahVersion == "" || h.DatabaseBackend == "" || len(h.CgroupControllers) == 0 ||
+		h.Security.Rootless && len(h.IDMappings.UIDMap) == 0 ||
+		h.NetworkBackendInfo.DNS.Version == "" || h.RemoteSocket == nil || h.Pasta.Executable == "" || atLeast(t, cli, 6, 2) && h.OCIRuntime.Features == "" ||
 		h.Security.Capabilities == "" || info.Store.GraphStatus["Backing Filesystem"] == "" || info.Store.ImageCopyTmpDir == "" {
 		t.Errorf("host = %+v, store = %+v", h, info.Store)
 	}

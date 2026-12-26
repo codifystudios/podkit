@@ -47,7 +47,7 @@ The long-term goal is comprehensive coverage of the native Libpod API, complemen
 | Kubernetes and systemd | Play, down, apply, generate YAML and units | Available |
 | Quadlets | Install, list, show, exists, remove | Available |
 | Artifacts | Add, list, inspect, extract, pull, push, remove | Available |
-| SSH | Remote transport | Planned |
+| Remote | SSH and TLS connections | Available |
 | Compose | Native orchestration on the Libpod API, separate module | Planned |
 
 API families marked as partial already contain implemented functionality but do not yet provide complete endpoint coverage.
@@ -132,6 +132,7 @@ Podkit supports explicit client options and environment-based configuration.
 | --- | --- |
 | `CONTAINER_HOST` | Podman API endpoint |
 | `PODMAN_API_VERSION` | Fixed Libpod API version |
+| `CONTAINER_SSHKEY` | Private key for an `ssh` endpoint |
 
 Environment variables are loaded when `client.FromEnv` is provided.
 
@@ -147,6 +148,8 @@ cli, err := client.New(
 Treat access to the Podman API socket as privileged access to the corresponding Podman environment.
 
 Use trusted endpoints and appropriate transport security.
+
+Podman 5.8, 6.1 and 6.2 are tested. [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) describes the version differences and SSH and TLS connections.
 
 ## Examples
 
@@ -246,7 +249,7 @@ Podkit aims to provide comprehensive native Libpod API coverage.
 - [x] Secrets and manifest management
 - [x] Exec and attach
 - [x] System events and maintenance
-- [ ] SSH transport
+- [x] SSH transport
 - [ ] High-level workload management
 - [ ] Native Compose orchestration
 - [ ] Stable SDK release

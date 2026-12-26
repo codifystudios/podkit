@@ -123,6 +123,9 @@ func TestExecTerminalAndDetached(t *testing.T) {
 	if err := cli.Exec().Resize(ctx, session, exec.ResizeOptions{Height: 1, Width: 1, IgnoreNotRunning: true}); err != nil {
 		t.Errorf("resize of ended session: %v", err)
 	}
+	if !atLeast(t, cli, 6, 2) {
+		t.Skip("killing an exec session needs Podman 6.2")
+	}
 	if err := cli.Exec().Kill(ctx, background, "KILL"); err != nil {
 		t.Fatal(err)
 	}

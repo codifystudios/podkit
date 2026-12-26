@@ -9,7 +9,8 @@ import (
 
 // Artifact is a stored OCI artifact.
 type Artifact struct {
-	Name     string
+	Name string
+	// Digest is empty before Podman 6.1.
 	Digest   string
 	Manifest Manifest
 }

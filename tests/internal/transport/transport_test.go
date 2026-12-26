@@ -97,8 +97,8 @@ func TestTCPTransport(t *testing.T) {
 	}
 	defer tr.CloseIdleConnections()
 
-	if !tr.ForceAttemptHTTP2 {
-		t.Error("HTTP/2 should be enabled")
+	if tr.ForceAttemptHTTP2 {
+		t.Error("HTTP/2 should be disabled")
 	}
 
 	if tr.MaxIdleConns != 100 {

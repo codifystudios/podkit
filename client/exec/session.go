@@ -83,6 +83,7 @@ func (c *Client) Resize(ctx context.Context, id string, opts exec.ResizeOptions)
 }
 
 // Kill sends a signal, such as TERM or 9, to the process of a session.
+// It needs Podman 6.2.
 func (c *Client) Kill(ctx context.Context, id, signal string) error {
 	if signal == "" {
 		return errors.New("exec kill: signal must not be empty")

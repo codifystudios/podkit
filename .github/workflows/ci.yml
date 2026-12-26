@@ -65,4 +65,30 @@ jobs:
           fi
 
       - name: Vet integration tests
-        run: go vet -tags integration ./...
+        run: go vet -tags integration,matrix ./...
+
+  matrix:
+    name: Podman ${{ matrix.podman }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      matrix:
+        podman: [v5.8, v6.1, v6.2]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Run integration tests
+        run: go test -count=1 -tags matrix ./tests/matrix -v -timeout 18m
+        env:
+          PODKIT_PODMAN: sudo podman
+          PODKIT_VERSIONS: ${{ matrix.podman }}

@@ -75,7 +75,7 @@ type Component struct {
 	Package string `json:"package"`
 	Path    string `json:"path"`
 	Version string `json:"version"`
-	// Features is set for the OCI runtime.
+	// Features is set for the OCI runtime since Podman 6.2.
 	Features string `json:"features,omitempty"`
 }
 

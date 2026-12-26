@@ -39,7 +39,7 @@ Work is tracked in the [GitHub milestones](https://github.com/codifystudios/podk
 | 9 | Pod API | Completed |
 | 10 | Secrets and manifests | Completed |
 | 11 | Kube, Quadlets and artifacts | Completed |
-| 12 | Remote connectivity and compatibility | Planned |
+| 12 | Remote connectivity and compatibility | Completed |
 | 13 | Compose | Planned |
 | 14 | Stable v1.0 | Planned |
 
@@ -265,13 +265,13 @@ workflows are tracked under Milestone 7.
 
 ### Remote Connectivity
 
-- [ ] SSH transport
-- [ ] Remote connection configuration
-- [ ] SSH authentication
-- [ ] SSH host key verification
-- [ ] TLS configuration review
-- [ ] Custom certificate authority support
-- [ ] Mutual TLS configuration where applicable
+- [x] SSH transport
+- [x] Remote connection configuration
+- [x] SSH authentication
+- [x] SSH host key verification
+- [x] TLS configuration review
+- [x] Custom certificate authority support
+- [x] Mutual TLS configuration where applicable
 
 ### Reliability
 
@@ -289,11 +289,11 @@ workflows are tracked under Milestone 7.
 
 - [x] Local rootless integration validation against Podman 6.2.1
 - [ ] Extended rootless integration environments
-- [ ] Rootful integration environments
-- [ ] Remote Podman integration environments
-- [ ] Supported Podman version compatibility matrix
+- [x] Rootful integration environments
+- [x] Remote Podman integration environments
+- [x] Supported Podman version compatibility matrix
 - [ ] Platform-specific compatibility documentation
-- [ ] CI-based compatibility testing
+- [x] CI-based compatibility testing
 
 ## Milestone 9 — High-Level Workload Management
 

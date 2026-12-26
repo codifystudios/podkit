@@ -23,7 +23,8 @@ func New(endpoint *url.URL) (*http.Transport, error) {
 		IdleConnTimeout:       90 * time.Second,
 		TLSHandshakeTimeout:   10 * time.Second,
 		ExpectContinueTimeout: time.Second,
-		ForceAttemptHTTP2:     true,
+		// Attach and exec upgrade the connection, which HTTP/2 cannot do.
+		ForceAttemptHTTP2: false,
 	}
 
 	switch endpoint.Scheme {
@@ -46,7 +47,11 @@ func New(endpoint *url.URL) (*http.Transport, error) {
 		}
 
 		tr.DisableCompression = true
-		tr.ForceAttemptHTTP2 = false
+
+	case "ssh":
+		tr.DisableCompression = true
+		// Every idle connection keeps an ssh process.
+		tr.MaxIdleConnsPerHost = 2
 
 	case "tcp", "http", "https":
 		if endpoint.Host == "" {

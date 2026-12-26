@@ -1,0 +1,132 @@
+//go:build matrix
+
+// Package matrix runs the integration tests against several Podman versions,
+// each in a privileged container of quay.io/podman/stable.
+//
+// PODKIT_PODMAN is the command that runs the containers, "podman" or
+// "sudo podman". PODKIT_VERSIONS overrides the image tags.
+package matrix_test
+
+import (
+	"cmp"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+const (
+	versions = "v5.8 v6.1 v6.2"
+	busybox  = "docker.io/library/busybox:1.37"
+	registry = "docker.io/library/registry:2"
+)
+
+func podman(args ...string) *exec.Cmd {
+	command := strings.Fields(cmp.Or(os.Getenv("PODKIT_PODMAN"), "podman"))
+	return exec.Command(command[0], append(command[1:], args...)...)
+}
+
+func run(t *testing.T, args ...string) {
+	t.Helper()
+
+	if out, err := podman(args...).CombinedOutput(); err != nil {
+		t.Fatalf("podman %s: %v\n%s", strings.Join(args, " "), err, out)
+	}
+}
+
+// prepare builds the test binary and saves the images the tests use.
+func prepare(t *testing.T) string {
+	t.Helper()
+
+	dir := t.TempDir()
+	if err := os.Chmod(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	build := exec.Command("go", "test", "-c", "-tags", "integration", "-o", filepath.Join(dir, "it.test"), "../integration")
+	build.Env = append(os.Environ(), "CGO_ENABLED=0")
+	if out, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build tests: %v\n%s", err, out)
+	}
+
+	conf, err := os.ReadFile("containers.conf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "containers.conf"), conf, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	for file, image := range map[string]string{"busybox.tar": busybox, "registry.tar": registry} {
+		if podman("image", "exists", image).Run() != nil {
+			run(t, "pull", "-q", image)
+		}
+		run(t, "save", "-q", "-o", filepath.Join(dir, file), image)
+	}
+	return dir
+}
+
+func TestMatrix(t *testing.T) {
+	dir := prepare(t)
+
+	for _, version := range strings.Fields(cmp.Or(os.Getenv("PODKIT_VERSIONS"), versions)) {
+		t.Run(version, func(t *testing.T) { test(t, dir, version) })
+	}
+}
+
+func test(t *testing.T, dir, version string) {
+	name := "podkit-matrix-" + version
+	run(t, "run", "-d", "--rm", "--privileged", "--systemd=always", "--name", name,
+		"-v", dir+":/p:ro", "quay.io/podman/stable:"+version, "/usr/sbin/init")
+	t.Cleanup(func() {
+		run(t, "rm", "-f", "-v", "-t", "5", name)
+	})
+
+	booted := func() bool {
+		out, _ := podman("exec", name, "systemctl", "is-system-running").Output()
+		state := strings.TrimSpace(string(out))
+		return state == "running" || state == "degraded"
+	}
+	wait(t, "systemd", booted)
+
+	run(t, "exec", name, "mount", "--make-rshared", "/")
+	env := []string{"-e", "CONTAINERS_CONF_OVERRIDE=/p/containers.conf", "-e", "XDG_RUNTIME_DIR=/run"}
+	inside := func(extra []string, command ...string) []string {
+		args := append([]string{"exec"}, env...)
+		args = append(args, extra...)
+		return append(append(args, name), command...)
+	}
+	run(t, inside(nil, "podman", "load", "-q", "-i", "/p/busybox.tar")...)
+	run(t, inside(nil, "podman", "load", "-q", "-i", "/p/registry.tar")...)
+	run(t, inside([]string{"-d"}, "podman", "system", "service", "--time=0", "unix:///tmp/podman.sock")...)
+	wait(t, "the service", func() bool {
+		return podman("exec", name, "test", "-S", "/tmp/podman.sock").Run() == nil
+	})
+
+	// Checkpointing freezes the outer container together with the inner one.
+	out, err := podman(inside([]string{"-e", "CONTAINER_HOST=unix:///tmp/podman.sock"},
+		"/p/it.test", "-test.v", "-test.timeout=5m", "-test.skip=TestCheckpointRestore")...).CombinedOutput()
+	if err != nil {
+		t.Errorf("tests failed: %v\n%s", err, out)
+		return
+	}
+	for line := range strings.Lines(string(out)) {
+		if strings.Contains(line, "--- SKIP") || strings.Contains(line, "_test.go:") {
+			t.Log(strings.TrimSpace(line))
+		}
+	}
+}
+
+func wait(t *testing.T, what string, ready func() bool) {
+	t.Helper()
+
+	for range 200 {
+		if ready() {
+			return
+		}
+		time.Sleep(300 * time.Millisecond)
+	}
+	t.Fatalf("%s did not come up", what)
+}

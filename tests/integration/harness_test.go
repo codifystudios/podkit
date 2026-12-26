@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/codifystudios/podkit/api/types/image"
+	"github.com/codifystudios/podkit/api/version"
 	"github.com/codifystudios/podkit/client"
 	"github.com/codifystudios/podkit/errdefs"
 )
@@ -142,4 +143,15 @@ func checkImages(ctx context.Context, t *testing.T, cli *client.Client) {
 			t.Errorf("image inventory changed:\nbefore: %v\nafter:  %v", before, after)
 		}
 	})
+}
+
+// atLeast reports whether the server is at least major.minor.
+func atLeast(t *testing.T, cli *client.Client, major, minor uint64) bool {
+	t.Helper()
+
+	v, err := version.Parse(cli.ClientVersion())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return v.Major > major || v.Major == major && v.Minor >= minor
 }

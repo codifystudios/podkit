@@ -12,6 +12,10 @@
 - All tests moved to `tests/`.
 - Image tag and history integration tests are written in Go.
 
+### Fixed
+
+- Attach and exec failed over HTTPS because the client negotiated HTTP/2.
+
 ### Added
 
 - Network API: `cli.Networks()`.
@@ -24,6 +28,8 @@
 - Kubernetes YAML: `cli.Kube()`, and YAML and systemd unit generation: `cli.Generate()`.
 - Quadlet API: `cli.Quadlets()`.
 - OCI artifact API: `cli.Artifacts()`.
+- SSH connections through the system `ssh` binary, TLS with custom CA and client certificates, and `CONTAINER_SSHKEY`.
+- Integration tests against Podman 5.8, 6.1 and 6.2.
 - Resource limits cover block I/O, huge pages, network, RDMA, device rules and unified cgroup settings.
 - System information exposes all fields of the service.
 - Containers: attach, resize, archive copy, commit, mount, checkpoint, restore, init, prune and single container usage.

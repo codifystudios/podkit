@@ -76,7 +76,7 @@ func TestArtifacts(t *testing.T) {
 	list, err := cli.Artifacts().List(ctx)
 	found := false
 	for _, item := range list {
-		found = found || item.Name == name && item.Digest == digest
+		found = found || item.Name == name && (item.Digest == digest || !atLeast(t, cli, 6, 1))
 	}
 	if err != nil || !found {
 		t.Errorf("list = %+v, error = %v", list, err)

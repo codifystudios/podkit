@@ -61,6 +61,8 @@ func WithHTTPClient(httpClient *http.Client) Option {
 
 // FromEnv configures the client from environment variables.
 func FromEnv(c *Client) error {
+	c.envIdentity = os.Getenv("CONTAINER_SSHKEY")
+
 	if host := os.Getenv("CONTAINER_HOST"); host != "" {
 		if err := WithHost(host)(c); err != nil {
 			return err

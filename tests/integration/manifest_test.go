@@ -5,6 +5,7 @@ package integration_test
 import (
 	"bytes"
 	"context"
+	"net/http"
 	"slices"
 	"strconv"
 	"strings"
@@ -43,8 +44,18 @@ func startRegistry(ctx context.Context, t *testing.T, cli *client.Client) string
 	if err := cli.Containers().Start(ctx, created.ID); err != nil {
 		t.Fatal(err)
 	}
-	time.Sleep(time.Second)
-	return "127.0.0.1:" + strconv.Itoa(port)
+	address := "127.0.0.1:" + strconv.Itoa(port)
+	probe := http.Client{Timeout: time.Second}
+	for range 50 {
+		resp, err := probe.Get("http://" + address + "/v2/")
+		if err == nil {
+			resp.Body.Close()
+			return address
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	t.Fatal("registry did not answer")
+	return ""
 }
 
 func TestManifests(t *testing.T) {

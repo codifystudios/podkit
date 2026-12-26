@@ -29,6 +29,7 @@ func (c *Client) Create(ctx context.Context, opts volume.CreateOptions) (volume.
 }
 
 // Rename changes the name of an unused volume.
+// It needs Podman 6.1.
 func (c *Client) Rename(ctx context.Context, name, newName string) error {
 	q := url.Values{}
 	q.Set("newName", newName)

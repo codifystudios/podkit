@@ -1,11 +1,13 @@
 package client
 
 import (
+	"crypto/tls"
 	"net/http"
 	"net/url"
 	"sync"
 
 	"github.com/codifystudios/podkit/internal/socket"
+	"github.com/codifystudios/podkit/internal/sshconn"
 )
 
 const (
@@ -20,6 +22,10 @@ type Client struct {
 	host       string
 	baseURL    *url.URL
 	httpClient *http.Client
+
+	ssh         sshconn.Options
+	envIdentity string
+	tlsConfig   *tls.Config
 
 	versionMu sync.RWMutex
 	version   string

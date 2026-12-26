@@ -89,6 +89,9 @@ func TestVolumePersistenceAndTransfer(t *testing.T) {
 
 func TestVolumeRenameAndPrune(t *testing.T) {
 	ctx, cli := newClient(t)
+	if !atLeast(t, cli, 6, 1) {
+		t.Skip("renaming volumes needs Podman 6.1")
+	}
 
 	name := randName(t)
 	renamed := name + "-renamed"
