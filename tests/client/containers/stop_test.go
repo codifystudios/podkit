@@ -29,12 +29,12 @@ func TestStopContainer(t *testing.T) {
 		{
 			name:    "zero timeout",
 			timeout: &zero,
-			query:   "t=0",
+			query:   "timeout=0",
 		},
 		{
 			name:    "custom timeout",
 			timeout: &ten,
-			query:   "t=10",
+			query:   "timeout=10",
 		},
 	}
 

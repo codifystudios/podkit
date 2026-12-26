@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/codifystudios/podkit/api/types/container"
 	"github.com/codifystudios/podkit/pkg/stdcopy"
@@ -63,5 +64,24 @@ func TestContainerSettings(t *testing.T) {
 		if !slices.Contains(words, want) {
 			t.Errorf("output lacks %q:\n%s", want, out.String())
 		}
+	}
+}
+
+func TestStopTimeout(t *testing.T) {
+	ctx, cli := newClient(t)
+	needBusybox(ctx, t, cli)
+
+	// sleep ignores the signal as PID 1, so only the timeout ends it.
+	id := newCtr(ctx, t, cli, container.CreateSpec{Command: []string{"sleep", "300"}})
+	if err := cli.Containers().Start(ctx, id); err != nil {
+		t.Fatal(err)
+	}
+	timeout := uint64(1)
+	start := time.Now()
+	if err := cli.Containers().Stop(ctx, id, container.StopOptions{Timeout: &timeout}); err != nil {
+		t.Fatal(err)
+	}
+	if took := time.Since(start); took > 5*time.Second {
+		t.Errorf("stop took %s", took)
 	}
 }

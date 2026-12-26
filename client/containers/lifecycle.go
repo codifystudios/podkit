@@ -33,7 +33,7 @@ func (c *Client) Stop(
 ) error {
 	q := url.Values{}
 
-	query.SetOptionalUint64(q, "t", opts.Timeout)
+	query.SetOptionalUint64(q, "timeout", opts.Timeout)
 
 	path := "/libpod/containers/" + apiclient.EscapePath(id) + "/stop"
 
