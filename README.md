@@ -45,11 +45,11 @@ The long-term goal is comprehensive coverage of the native Libpod API, complemen
 | Manifests | Dedicated manifest management | Planned |
 | System | Events, storage management and maintenance | Partial |
 | SSH | Remote transport | Planned |
-| Compose | Provider integration and native orchestration | Planned |
+| Compose | Native orchestration on the Libpod API, separate module | Planned |
 
 API families marked as partial already contain implemented functionality but do not yet provide complete endpoint coverage.
 
-See [ROADMAP.md](ROADMAP.md) for the complete development roadmap.
+See [ROADMAP.md](ROADMAP.md) for the complete development roadmap and [docs/COVERAGE.md](docs/COVERAGE.md) for endpoint coverage.
 
 ## Project Status
 
@@ -243,7 +243,6 @@ Podkit aims to provide comprehensive native Libpod API coverage.
 - [ ] System events and maintenance
 - [ ] SSH transport
 - [ ] High-level workload management
-- [ ] podman-compose interoperability
 - [ ] Native Compose orchestration
 - [ ] Stable SDK release
 

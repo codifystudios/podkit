@@ -26,19 +26,24 @@ The remaining endpoint lists are development targets. Audit them against the exi
 
 ## Milestone Overview
 
-| Milestone | Scope | Status |
+Work is tracked in the [GitHub milestones](https://github.com/codifystudios/podkit/milestones), and endpoint status in [docs/COVERAGE.md](docs/COVERAGE.md). The phases define the execution order.
+
+| Phase | Scope | Status |
 | --- | --- | --- |
-| 1 | Core SDK | Completed |
-| 2 | Container API | In progress |
-| 3 | Image and Registry API | In progress |
-| 4 | Volume API | Planned |
-| 5 | Network API | Planned |
-| 6 | Pod API | Planned |
-| 7 | Advanced Libpod APIs | Planned |
-| 8 | Remote Connectivity and Reliability | Planned |
-| 9 | High-Level Workload Management | Planned |
-| 10 | Compose Support | Planned |
-| 11 | Stable SDK | Planned |
+| 3 | Container API, first part | Completed |
+| 4 | Image API | In progress |
+| 5 | Foundation and tooling | Planned |
+| 6 | Network and Volume API | Planned |
+| 7 | System and events | Planned |
+| 8 | Exec, attach and remaining Container API | Planned |
+| 9 | Pod API | Planned |
+| 10 | Secrets and manifests | Planned |
+| 11 | Kube, Quadlets and artifacts | Planned |
+| 12 | Remote connectivity and compatibility | Planned |
+| 13 | Compose | Planned |
+| 14 | Stable v1.0 | Planned |
+
+The sections below describe the detailed scope. Their numbering predates the phases above.
 
 ## Milestone 1 — Core SDK
 
@@ -308,7 +313,7 @@ This layer will build on the native SDK rather than replace the low-level API.
 
 ## Milestone 10 — Compose Support
 
-The goal is to support multi-service application workloads through both explicit podman-compose interoperability and native Compose orchestration.
+The goal is to support multi-service application workloads through native Compose orchestration.
 
 ### Compose Project Model
 
@@ -371,13 +376,8 @@ The goal is to support multi-service application workloads through both explicit
 - [ ] config
 - [ ] rm
 
-### Podman Compose Interoperability
+### Compose Conformance and Testing
 
-- [ ] Optional integration with the podman-compose provider
-- [ ] Explicit external provider selection and execution
-- [ ] Provider version detection
-- [ ] Provider capability detection
-- [ ] Compatibility tests against podman-compose
 - [ ] Compose Specification conformance tests
 - [ ] Multi-service application integration tests
 - [ ] Rootless Compose workflows
@@ -385,13 +385,9 @@ The goal is to support multi-service application workloads through both explicit
 
 ### Architecture
 
-The preferred long-term architecture is a native Compose orchestration layer built on the core Libpod SDK.
+Compose support is a native orchestration layer built only on the Libpod SDK. External Compose providers and the Docker compatibility API are not used.
 
-External Compose providers may be supported through a separate, explicit adapter.
-
-Provider execution must not become an implicit requirement of the core SDK.
-
-YAML parsing and other optional dependencies should be isolated in a separate module if required.
+It lives in a separate module, so that YAML parsing and other optional dependencies never reach the standard-library-only core.
 
 The native implementation will establish its supported Compose Specification coverage through documented capabilities and conformance tests.
 
@@ -454,5 +450,3 @@ It does not imply support for every Podman CLI command, platform-specific featur
 
 - [Podman Libpod API](https://docs.podman.io/en/latest/_static/api.html)
 - [Compose Specification](https://compose-spec.github.io/compose-spec/)
-- [Podman Compose documentation](https://docs.podman.io/en/latest/markdown/podman-compose.1.html)
-- [podman-compose](https://github.com/containers/podman-compose)
