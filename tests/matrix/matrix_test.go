@@ -24,6 +24,10 @@ const (
 	versions = "v5.8 v5.8-rootless v6.2 v6.2-rootless"
 	busybox  = "docker.io/library/busybox:1.37"
 	registry = "docker.io/library/registry:2"
+
+	// Netavark of Podman 5.8 now and then fails to delete its own chain and
+	// keeps failing until the host is replaced.
+	broken = `nftables error: "nft" did not return successfully`
 )
 
 func podman(args ...string) *exec.Cmd {
@@ -86,18 +90,23 @@ func TestMatrix(t *testing.T) {
 	dir := prepare(t)
 
 	for _, version := range strings.Fields(cmp.Or(os.Getenv("PODKIT_VERSIONS"), versions)) {
-		t.Run(version, func(t *testing.T) { test(t, dir, version) })
+		t.Run(version, func(t *testing.T) {
+			if test(t, dir, version, true) {
+				t.Log("netavark broke, starting over in a new container")
+				test(t, dir, version, false)
+			}
+		})
 	}
 }
 
-func test(t *testing.T, dir, target string) {
+// test runs the suites once. With retry it reports a broken firewall to the
+// caller instead of failing.
+func test(t *testing.T, dir, target string, retry bool) (again bool) {
 	name := "podkit-matrix-" + target
 	version, rootless := strings.CutSuffix(target, "-rootless")
 	run(t, "run", "-d", "--rm", "--privileged", "--systemd=always", "--name", name,
 		"-v", dir+":/p:ro", "quay.io/podman/stable:"+version, "/usr/sbin/init")
-	t.Cleanup(func() {
-		run(t, "rm", "-f", "-v", "-t", "5", name)
-	})
+	defer run(t, "rm", "-f", "-v", "-t", "5", name)
 
 	booted := func() bool {
 		out, _ := podman("exec", name, "systemctl", "is-system-running").Output()
@@ -154,6 +163,11 @@ func test(t *testing.T, dir, target string) {
 		}
 		out, err := podman(inside(args, command...)...).CombinedOutput()
 		if err != nil {
+			if retry && strings.Contains(string(out), broken) {
+				t.Logf("%s:\n%s", binary, out)
+				again = true
+				return
+			}
 			t.Errorf("tests failed: %v\n%s", err, out)
 			return
 		}
@@ -167,12 +181,18 @@ func test(t *testing.T, dir, target string) {
 	}
 
 	// Checkpointing freezes the outer container together with the inner one.
+	// The later suites are skipped once the run has to be repeated.
 	suite("it.test", []string{"-e", "PODKIT_IT_PRUNE=1"}, "-test.skip=TestCheckpointRestore")
 	// The document it checks is not part of the binary.
-	suite("compose.test", nil, "-test.skip=TestSupportDocument")
+	if !again {
+		suite("compose.test", nil, "-test.skip=TestSupportDocument")
+	}
 	// These remove images and pods, so they run after everything else.
-	suite("it.test", []string{"-e", "PODKIT_IT_ISOLATED=1"},
-		"-test.run=TestImagePrune|TestRemoveAllArtifactsAndQuadlets|TestImageAndPodRemoveAll")
+	if !again {
+		suite("it.test", []string{"-e", "PODKIT_IT_ISOLATED=1"},
+			"-test.run=TestImagePrune|TestRemoveAllArtifactsAndQuadlets|TestImageAndPodRemoveAll")
+	}
+	return again
 }
 
 func wait(t *testing.T, what string, ready func() bool) {
