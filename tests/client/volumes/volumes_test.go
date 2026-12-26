@@ -88,9 +88,9 @@ func TestPrune(t *testing.T) {
 	ctx := context.Background()
 
 	cli := newClient(t, "POST /v6.2.1/libpod/volumes/prune?dryrun=true", "", 200,
-		`[{"Id":"one","Size":3,"Err":null},{"Id":"two","Err":{}}]`)
+		`[{"Id":"one","Size":3,"Err":null},{"Id":"two","Err":"in use"}]`)
 	reports, err := cli.Volumes().Prune(ctx, volume.PruneOptions{DryRun: true})
-	if err == nil || len(reports) != 2 || reports[0].Size != 3 || reports[1].Error == "" {
+	if err == nil || len(reports) != 2 || reports[0].Size != 3 || reports[1].Error != "in use" {
 		t.Errorf("reports = %+v, error = %v", reports, err)
 	}
 

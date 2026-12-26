@@ -16,3 +16,4 @@
 
 - Network API: `cli.Networks()`.
 - Volume API: `cli.Volumes()`.
+- System API: `cli.System()` with events, info, version and maintenance.

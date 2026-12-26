@@ -6,7 +6,7 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 
 | Implemented | Open | Excluded | Total |
 | --- | --- | --- | --- |
-| 53 | 80 | 2 | 135 |
+| 60 | 73 | 2 | 135 |
 
 "Implemented" means the client calls the endpoint. It does not imply that every query option is exposed.
 
@@ -213,11 +213,11 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 
 | Endpoint | Status |
 | --- | --- |
-| `GET /libpod/events` | [#48](https://github.com/codifystudios/podkit/issues/48) |
-| `GET /libpod/info` | [#49](https://github.com/codifystudios/podkit/issues/49) |
+| `GET /libpod/events` | done |
+| `GET /libpod/info` | done |
 | `GET /libpod/_ping` | done |
-| `GET /libpod/system/df` | [#50](https://github.com/codifystudios/podkit/issues/50) |
-| `GET /libpod/version` | [#49](https://github.com/codifystudios/podkit/issues/49) |
-| `POST /libpod/autoupdate` | [#50](https://github.com/codifystudios/podkit/issues/50) |
-| `POST /libpod/system/check` | [#50](https://github.com/codifystudios/podkit/issues/50) |
-| `POST /libpod/system/prune` | [#50](https://github.com/codifystudios/podkit/issues/50) |
+| `GET /libpod/system/df` | done |
+| `GET /libpod/version` | done |
+| `POST /libpod/autoupdate` | done |
+| `POST /libpod/system/check` | done |
+| `POST /libpod/system/prune` | done |

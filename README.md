@@ -43,7 +43,7 @@ The long-term goal is comprehensive coverage of the native Libpod API, complemen
 | Exec and attach | Interactive execution and terminal streams | Planned |
 | Secrets | Secret management | Planned |
 | Manifests | Dedicated manifest management | Planned |
-| System | Events, storage management and maintenance | Partial |
+| System | Events, info, version, disk usage, check, prune, auto-update | Available |
 | SSH | Remote transport | Planned |
 | Compose | Native orchestration on the Libpod API, separate module | Planned |
 
@@ -242,7 +242,7 @@ Podkit aims to provide comprehensive native Libpod API coverage.
 - [ ] Pod API
 - [ ] Secrets and manifest management
 - [ ] Exec and attach
-- [ ] System events and maintenance
+- [x] System events and maintenance
 - [ ] SSH transport
 - [ ] High-level workload management
 - [ ] Native Compose orchestration

@@ -92,7 +92,11 @@ func (c *Client) Prune(ctx context.Context, opts volume.PruneOptions) ([]volume.
 		report := volume.PruneReport{ID: r.ID, Size: r.Size}
 		if value := bytes.TrimSpace(r.Err); len(value) > 0 && !bytes.Equal(value, []byte("null")) {
 			report.Error = string(value)
-			errs = append(errs, fmt.Errorf("prune volume %q: %s", r.ID, value))
+			var msg string
+			if json.Unmarshal(value, &msg) == nil {
+				report.Error = msg
+			}
+			errs = append(errs, fmt.Errorf("prune volume %q: %s", r.ID, report.Error))
 		}
 		reports = append(reports, report)
 	}
