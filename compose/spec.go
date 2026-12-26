@@ -367,6 +367,13 @@ func (n names) namespaces(spec *container.CreateSpec, s types.Service) error {
 			*ns.target = &container.Namespace{Mode: kind, Value: value}
 		}
 	}
+	// Both settings need a namespace of their own, whatever the host defaults to.
+	if s.Hostname != "" && spec.UtsNS == nil {
+		spec.UtsNS = &container.Namespace{Mode: "private"}
+	}
+	if s.ShmSize != 0 && spec.IpcNS == nil {
+		spec.IpcNS = &container.Namespace{Mode: "private"}
+	}
 	for _, from := range s.VolumesFrom {
 		parts := strings.Split(from, ":")
 		var name string

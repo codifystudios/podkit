@@ -144,7 +144,8 @@ func test(t *testing.T, dir, target string) {
 
 	// Checkpointing freezes the outer container together with the inner one.
 	suite("it.test", []string{"-e", "PODKIT_IT_PRUNE=1"}, "-test.skip=TestCheckpointRestore")
-	suite("compose.test", nil)
+	// The document it checks is not part of the binary.
+	suite("compose.test", nil, "-test.skip=TestSupportDocument")
 	// These remove images and pods, so they run after everything else.
 	suite("it.test", []string{"-e", "PODKIT_IT_ISOLATED=1"},
 		"-test.run=TestImagePrune|TestRemoveAllArtifactsAndQuadlets|TestImageAndPodRemoveAll")
