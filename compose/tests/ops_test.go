@@ -79,7 +79,7 @@ services:
 		{[]string{"other-1 stopped", "app-1 stopped"}, func() (compose.Report, error) { return e.engine.Stop(e.ctx, e.name, compose.StopOptions{}) }},
 		{[]string{"app-1 started", "other-1 started"}, func() (compose.Report, error) { return e.engine.Start(e.ctx, e.name, compose.StartOptions{}) }},
 		{[]string{"app-1 restarted"}, func() (compose.Report, error) {
-			return e.engine.Restart(e.ctx, e.name, compose.StopOptions{Services: []string{"app"}})
+			return e.engine.Restart(e.ctx, e.name, compose.RestartOptions{Services: []string{"app"}})
 		}},
 		{nil, func() (compose.Report, error) { return e.engine.Remove(e.ctx, e.name, compose.RemoveOptions{}) }},
 		{[]string{"other-1 removed"}, func() (compose.Report, error) {

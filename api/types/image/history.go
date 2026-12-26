@@ -1,12 +1,14 @@
 package image
 
+import "github.com/codifystudios/podkit/api/types/common"
+
 // HistoryEntry describes an entry in an image's build history.
 type HistoryEntry struct {
 	// ID identifies the history entry as reported by the server.
 	ID string `json:"Id"`
 
-	// Created is the creation time as a Unix timestamp.
-	Created int64 `json:"Created"`
+	// Created is the creation time.
+	Created common.Timestamp `json:"Created"`
 
 	// CreatedBy describes the instruction that created the entry.
 	CreatedBy string `json:"CreatedBy"`

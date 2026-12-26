@@ -74,7 +74,7 @@ func TestEvents(t *testing.T) {
 	defer stream.Close()
 
 	first, err := stream.Next()
-	if err != nil || first.Actor.Attributes["name"] != "web" || first.Time != 5 {
+	if err != nil || first.Actor.Attributes["name"] != "web" || first.Time.Unix() != 5 {
 		t.Errorf("event = %+v, error = %v", first, err)
 	}
 	if second, err := stream.Next(); err != nil || second.Action != "start" {

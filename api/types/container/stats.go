@@ -1,7 +1,6 @@
 package container
 
 import (
-	"encoding/json"
 	"time"
 )
 
@@ -23,8 +22,7 @@ type StatsOptions struct {
 
 // StatsReport contains statistics for one or more containers.
 type StatsReport struct {
-	Error json.RawMessage `json:"Error,omitempty"`
-	Stats []Stats         `json:"Stats"`
+	Stats []Stats `json:"Stats"`
 }
 
 // Stats contains resource usage statistics for a container.

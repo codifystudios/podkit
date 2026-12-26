@@ -17,22 +17,28 @@ import (
 // Next must not be called concurrently.
 type StatsStream struct {
 	body    io.ReadCloser
-	decoder *jsonstream.Decoder[container.StatsReport]
+	decoder *jsonstream.Decoder[statsMessage]
+}
+
+// statsMessage also carries the error, which Next returns.
+type statsMessage struct {
+	Error json.RawMessage
+	container.StatsReport
 }
 
 // Next reads the next statistics report.
 // It returns io.EOF when the stream is exhausted.
 func (s *StatsStream) Next() (container.StatsReport, error) {
-	report, err := s.decoder.Decode()
+	message, err := s.decoder.Decode()
 	if err != nil {
 		return container.StatsReport{}, err
 	}
 
-	if err := statsReportError(report.Error); err != nil {
-		return report, err
+	if err := statsReportError(message.Error); err != nil {
+		return message.StatsReport, err
 	}
 
-	return report, nil
+	return message.StatsReport, nil
 }
 
 // Close closes the underlying statistics stream.
@@ -97,7 +103,7 @@ func (c *Client) Stats(
 
 	return &StatsStream{
 		body: resp.Body,
-		decoder: jsonstream.NewDecoder[container.StatsReport](
+		decoder: jsonstream.NewDecoder[statsMessage](
 			resp.Body,
 		),
 	}, nil

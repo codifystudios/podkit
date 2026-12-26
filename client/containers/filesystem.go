@@ -3,9 +3,11 @@ package containers
 import (
 	"context"
 	"io"
+	"net/url"
 
 	"github.com/codifystudios/podkit/api/types/container"
 	"github.com/codifystudios/podkit/internal/apiclient"
+	"github.com/codifystudios/podkit/internal/query"
 )
 
 // Diff returns filesystem changes relative to the
@@ -13,12 +15,17 @@ import (
 func (c *Client) Diff(
 	ctx context.Context,
 	id string,
+	opts container.DiffOptions,
 ) ([]container.Change, error) {
 	path := "/libpod/containers/" +
 		apiclient.EscapePath(id) +
 		"/changes"
 
-	resp, err := c.backend.Get(ctx, path, nil)
+	q := url.Values{}
+	query.SetString(q, "parent", opts.Parent)
+	query.SetString(q, "diffType", string(opts.Type))
+
+	resp, err := c.backend.Get(ctx, path, q)
 	if err != nil {
 		return nil, err
 	}

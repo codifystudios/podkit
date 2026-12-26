@@ -14,6 +14,10 @@
 - `Logs` without `Stdout` and `Stderr` returns both.
 - Version negotiation only lowers the API version.
 - Compose: `Containers`, `Start`, `Stop`, `Restart` and `Remove` take their services in options.
+- `Containers().Diff` takes `container.DiffOptions`.
+- `Summary.StartedAt` and `ExitedAt`, `HistoryEntry.Created` and `Event.Time` are `common.Timestamp`.
+- `Summary.CreatedAt` and `StatsReport.Error` are gone.
+- Compose `Restart` takes `RestartOptions`.
 
 ### Added
 

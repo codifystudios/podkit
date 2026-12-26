@@ -1,6 +1,10 @@
 package container
 
-import "strconv"
+import (
+	"strconv"
+
+	"github.com/codifystudios/podkit/api/types/image"
+)
 
 // ChangeKind identifies the type of a filesystem change.
 type ChangeKind int
@@ -28,6 +32,13 @@ func (k ChangeKind) String() string {
 	default:
 		return "unknown(" + strconv.Itoa(int(k)) + ")"
 	}
+}
+
+// DiffOptions configures listing filesystem changes.
+type DiffOptions struct {
+	// Parent is the layer to compare with. Empty means the image.
+	Parent string
+	Type   image.ChangesType
 }
 
 // Change describes a change to the container filesystem.

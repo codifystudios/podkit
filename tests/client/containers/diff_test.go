@@ -157,6 +157,7 @@ func TestContainerDiff(t *testing.T) {
 			changes, err := c.Containers().Diff(
 				context.Background(),
 				"web",
+				container.DiffOptions{},
 			)
 			if err != nil {
 				t.Fatal(err)
@@ -224,6 +225,7 @@ func TestContainerDiffAPIErrors(t *testing.T) {
 			changes, err := c.Containers().Diff(
 				context.Background(),
 				"web",
+				container.DiffOptions{},
 			)
 
 			if !tt.check(err) {
@@ -281,6 +283,7 @@ func TestContainerDiffInvalidJSON(t *testing.T) {
 			changes, err := c.Containers().Diff(
 				context.Background(),
 				"web",
+				container.DiffOptions{},
 			)
 
 			if err == nil {
@@ -314,7 +317,7 @@ func TestContainerDiffCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	changes, err := c.Containers().Diff(ctx, "web")
+	changes, err := c.Containers().Diff(ctx, "web", container.DiffOptions{})
 
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf(

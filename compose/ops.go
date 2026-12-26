@@ -101,7 +101,7 @@ func (e *Engine) Start(ctx context.Context, project string, opts StartOptions) (
 	return report, nil
 }
 
-// StopOptions configures Stop and Restart.
+// StopOptions configures Stop.
 type StopOptions struct {
 	Services []string
 	// Timeout is the grace period in seconds. Nil applies the one of each
@@ -130,8 +130,16 @@ func (e *Engine) Stop(ctx context.Context, project string, opts StopOptions) (Re
 	return report, nil
 }
 
+// RestartOptions configures Restart.
+type RestartOptions struct {
+	Services []string
+	// Timeout is the grace period in seconds. Nil applies the one of each
+	// service.
+	Timeout *uint
+}
+
 // Restart restarts containers, dependencies first.
-func (e *Engine) Restart(ctx context.Context, project string, opts StopOptions) (Report, error) {
+func (e *Engine) Restart(ctx context.Context, project string, opts RestartOptions) (Report, error) {
 	var report Report
 	found, err := e.selected(ctx, project, opts.Services)
 	if err != nil {

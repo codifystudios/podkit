@@ -10,7 +10,6 @@ type Summary struct {
 	ImageID      string              `json:"ImageID"`
 	Command      []string            `json:"Command"`
 	Created      common.Timestamp    `json:"Created"`
-	CreatedAt    string              `json:"CreatedAt"`
 	State        string              `json:"State"`
 	Status       string              `json:"Status"`
 	Labels       map[string]string   `json:"Labels"`
@@ -24,8 +23,8 @@ type Summary struct {
 	AutoRemove   bool                `json:"AutoRemove"`
 	Exited       bool                `json:"Exited"`
 	ExitCode     int32               `json:"ExitCode"`
-	ExitedAt     int64               `json:"ExitedAt"`
-	StartedAt    int64               `json:"StartedAt"`
+	ExitedAt     common.Timestamp    `json:"ExitedAt"`
+	StartedAt    common.Timestamp    `json:"StartedAt"`
 	PID          int                 `json:"Pid"`
 	Restarts     uint                `json:"Restarts"`
 	CIDFile      string              `json:"CIDFile"`

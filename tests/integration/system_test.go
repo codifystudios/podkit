@@ -76,7 +76,7 @@ func TestEventStream(t *testing.T) {
 			t.Fatal(err)
 		}
 		if ev.Type == "container" && ev.Action == "create" {
-			if ev.Actor.Attributes["name"] != name || ev.Actor.ID == "" || ev.Time == 0 {
+			if ev.Actor.Attributes["name"] != name || ev.Actor.ID == "" || ev.Time.IsZero() {
 				t.Errorf("unexpected event: %+v", ev)
 			}
 			return

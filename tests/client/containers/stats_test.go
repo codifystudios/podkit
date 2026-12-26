@@ -426,14 +426,10 @@ func TestContainerStatsReportError(t *testing.T) {
 			}
 			defer stream.Close()
 
-			report, err := stream.Next()
+			_, err = stream.Next()
 
 			if err == nil {
 				t.Fatal("expected report error")
-			}
-
-			if len(report.Error) == 0 {
-				t.Error("expected raw report error")
 			}
 
 			if errdefs.IsSystem(err) {

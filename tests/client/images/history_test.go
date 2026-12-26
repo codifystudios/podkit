@@ -10,7 +10,9 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/codifystudios/podkit/api/types/common"
 	"github.com/codifystudios/podkit/api/types/image"
 	"github.com/codifystudios/podkit/client"
 )
@@ -39,7 +41,7 @@ func TestHistoryImage(t *testing.T) {
 	expected := []image.HistoryEntry{
 		{
 			ID:        "image-id",
-			Created:   1700000000,
+			Created:   common.Timestamp{Time: time.Unix(1700000000, 0).UTC()},
 			CreatedBy: "COPY payload.txt /payload.txt",
 			Tags:      []string{"localhost/example:latest"},
 			Size:      4096,
@@ -47,7 +49,7 @@ func TestHistoryImage(t *testing.T) {
 		},
 		{
 			ID:        "<missing>",
-			Created:   1699999999,
+			Created:   common.Timestamp{Time: time.Unix(1699999999, 0).UTC()},
 			CreatedBy: "FROM scratch",
 		},
 	}

@@ -11,6 +11,7 @@ import (
 
 	"github.com/codifystudios/podkit/api/types/container"
 	"github.com/codifystudios/podkit/api/types/filters"
+	"github.com/codifystudios/podkit/api/types/image"
 	"github.com/codifystudios/podkit/client"
 	"github.com/codifystudios/podkit/errdefs"
 )
@@ -52,6 +53,10 @@ func TestRemainingActions(t *testing.T) {
 		{"POST " + base + "unmount", func(c *client.Client) error { return c.Containers().Unmount(ctx, "web") }},
 		{"POST " + base + "resize?h=24&w=80", func(c *client.Client) error {
 			return c.Containers().Resize(ctx, "web", container.ResizeOptions{Height: 24, Width: 80})
+		}},
+		{"GET " + base + "changes?diffType=container&parent=abc", func(c *client.Client) error {
+			_, _ = c.Containers().Diff(ctx, "web", container.DiffOptions{Parent: "abc", Type: image.ChangesContainer})
+			return nil
 		}},
 		{"GET " + base + "json?size=true", func(c *client.Client) error {
 			_, err := c.Containers().Inspect(ctx, "web", container.InspectOptions{Size: true})

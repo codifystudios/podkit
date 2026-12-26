@@ -1,7 +1,10 @@
 // Package events contains the types of the Libpod event stream.
 package events
 
-import "github.com/codifystudios/podkit/api/types/filters"
+import (
+	"github.com/codifystudios/podkit/api/types/common"
+	"github.com/codifystudios/podkit/api/types/filters"
+)
 
 // Event describes something that happened to a Podman object.
 type Event struct {
@@ -9,9 +12,9 @@ type Event struct {
 	Action string
 	Actor  Actor
 
-	Time         int64  `json:"time"`
-	TimeNano     int64  `json:"timeNano"`
-	HealthStatus string `json:",omitempty"`
+	Time         common.Timestamp `json:"time"`
+	TimeNano     int64            `json:"timeNano"`
+	HealthStatus string           `json:",omitempty"`
 }
 
 // Actor is the object an event refers to.
