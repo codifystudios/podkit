@@ -53,6 +53,14 @@ func TestRemainingActions(t *testing.T) {
 		{"POST " + base + "resize?h=24&w=80", func(c *client.Client) error {
 			return c.Containers().Resize(ctx, "web", container.ResizeOptions{Height: 24, Width: 80})
 		}},
+		{"GET " + base + "json?size=true", func(c *client.Client) error {
+			_, err := c.Containers().Inspect(ctx, "web", container.InspectOptions{Size: true})
+			return err
+		}},
+		{"GET " + base + "exists?external=true", func(c *client.Client) error {
+			_, err := c.Containers().Exists(ctx, "web", container.ExistsOptions{External: true})
+			return err
+		}},
 		{"POST " + base + "checkpoint?createImage=snap&keep=true&printStats=true", func(c *client.Client) error {
 			_, err := c.Containers().Checkpoint(ctx, "web", container.CheckpointOptions{Keep: true, PrintStats: true, CreateImage: "snap"})
 			return err
