@@ -47,7 +47,7 @@ services:
 	}
 
 	// Nothing to pull: one image is built, the other never pulled.
-	report, err = e.engine.Pull(e.ctx, p, nil, "web", "gone")
+	report, err = e.engine.Pull(e.ctx, p, compose.PullOptions{Services: []string{"web", "gone"}})
 	if err != nil || len(report.Changes) != 0 {
 		t.Errorf("pull = %v, %v", changes(report), err)
 	}

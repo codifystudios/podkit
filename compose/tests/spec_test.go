@@ -62,7 +62,7 @@ services:
     expose: ["6000-6001/udp", "7000"]
     security_opt: ["no-new-privileges=true", "label:disable", "label=type:x", apparmor=prof, "unmask=/a:/b", seccomp=unconfined]
     devices: ["/dev/fuse"]
-    device_cgroup_rules: ["c 1:* rwm"]
+    device_cgroup_rules: ["c 1:* rwm", "c 10:10 r"]
     gpus: [{device_ids: ["0"]}]
     logging: {driver: journald, options: {max-size: 2k, path: /l, tag: t}}
     pid: host
@@ -129,7 +129,7 @@ func TestContainerTranslation(t *testing.T) {
 		"no_new_privileges": `true`, "selinux_opts": `["disable","type:x"]`, "apparmor_profile": `"prof"`,
 		"unmask": `["/a","/b"]`, "seccomp_profile_path": `"unconfined"`,
 		"devices":            `[{"path":"/dev/fuse"},{"path":"nvidia.com/gpu=0"}]`,
-		"device_cgroup_rule": `[{"access":"rwm","allow":true,"major":1,"type":"c"}]`,
+		"device_cgroup_rule": `[{"access":"rwm","allow":true,"major":1,"type":"c"},{"access":"r","allow":true,"major":10,"minor":10,"type":"c"}]`,
 		"log_configuration":  `{"driver":"journald","options":{"tag":"t"},"path":"/l","size":2048}`,
 		"pidns":              `{"nsmode":"host"}`, "ipcns": `{"nsmode":"container","value":"p-base-1"}`, "utsns": `{"nsmode":"host"}`,
 		"userns": `{"nsmode":"keep-id","value":"uid=5"}`, "cgroupns": `{"nsmode":"private"}`,

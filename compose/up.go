@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/codifystudios/podkit/api/types/container"
+	"github.com/codifystudios/podkit/api/types/registry"
 	"github.com/codifystudios/podkit/compose/loader"
 	"github.com/codifystudios/podkit/compose/types"
 	"github.com/codifystudios/podkit/errdefs"
@@ -45,6 +46,9 @@ type UpOptions struct {
 	WaitTimeout time.Duration
 	// Output receives the messages of builds and pulls.
 	Output io.Writer
+	// Auth holds credentials by registry. Without them those of the server
+	// apply.
+	Auth registry.AuthConfigs
 }
 
 // desired is what the replicas of a service should look like.
@@ -189,7 +193,7 @@ func dependencies(s types.Service) []string {
 
 func (r *run) desired(ctx context.Context, n names, digests map[string]string, name string) (desired, error) {
 	s := r.project.Services[name]
-	options := imageOptions{build: r.opts.Build, pull: r.opts.Pull, output: r.opts.Output}
+	options := imageOptions{build: r.opts.Build, pull: r.opts.Pull, output: r.opts.Output, auth: r.opts.Auth}
 	reference, err := r.engine.image(ctx, r.project, name, options, r.report)
 	if err != nil {
 		return desired{}, err
@@ -212,11 +216,14 @@ func (r *run) desired(ctx context.Context, n names, digests map[string]string, n
 	for _, ref := range spec.Secrets {
 		secrets = append(secrets, digests[ref.Source])
 	}
+	// The ID stands for the image, so the spelling of its name does not count.
+	unnamed := spec
+	unnamed.Image = ""
 	hash := digest(struct {
 		Spec    container.CreateSpec
 		Image   string
 		Secrets []string
-	}{spec, info.ID, secrets})
+	}{unnamed, info.ID, secrets})
 	spec.Labels[LabelHash] = hash
 	spec.Labels[LabelDepends] = strings.Join(dependencies(s), ",")
 	return desired{spec, hash}, nil

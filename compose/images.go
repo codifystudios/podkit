@@ -5,9 +5,11 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"strconv"
 	"strings"
 
 	"github.com/codifystudios/podkit/api/types/image"
+	"github.com/codifystudios/podkit/api/types/registry"
 	"github.com/codifystudios/podkit/compose/types"
 )
 
@@ -39,6 +41,16 @@ type imageOptions struct {
 	build  bool
 	pull   string
 	output io.Writer
+	auth   registry.AuthConfigs
+}
+
+// credentials picks those of the registry of an image.
+func credentials(auth registry.AuthConfigs, reference string) *registry.AuthConfig {
+	host, _, _ := strings.Cut(qualified(reference), "/")
+	if config, ok := auth[host]; ok {
+		return &config
+	}
+	return nil
 }
 
 // image makes the image of a service available and returns its reference.
@@ -64,7 +76,7 @@ func (e *Engine) image(ctx context.Context, p *types.Project, service string, op
 		if exists && !opts.build && policy != "build" {
 			return name, nil
 		}
-		if err := e.build(ctx, p, service, s.Build, name, opts.output); err != nil {
+		if err := e.build(ctx, p, service, s.Build, name, opts); err != nil {
 			return "", fmt.Errorf("service %s: build: %w", service, err)
 		}
 		report.add("image", name, "built")
@@ -79,7 +91,7 @@ func (e *Engine) image(ctx context.Context, p *types.Project, service string, op
 	}
 
 	reference := qualified(name)
-	pull := image.PullOptions{Policy: image.PullPolicyAlways}
+	pull := image.PullOptions{Policy: image.PullPolicyAlways, Auth: credentials(opts.auth, reference)}
 	if policy == "newer" {
 		pull.Policy = image.PullPolicyNewer
 	}
@@ -101,13 +113,14 @@ func (e *Engine) image(ctx context.Context, p *types.Project, service string, op
 	return reference, nil
 }
 
-func (e *Engine) build(ctx context.Context, p *types.Project, service string, b *types.Build, name string, output io.Writer) error {
+func (e *Engine) build(ctx context.Context, p *types.Project, service string, b *types.Build, name string, given imageOptions) error {
 	opts := image.BuildOptions{
-		Tags:      append([]string{name}, b.Tags...),
-		BuildArgs: b.Args,
-		Target:    b.Target,
-		Labels:    map[string]string{LabelProject: p.Name, LabelService: service},
-		Platform:  p.Services[service].Platform,
+		AuthConfigs: given.auth,
+		Tags:        append([]string{name}, b.Tags...),
+		BuildArgs:   b.Args,
+		Target:      b.Target,
+		Labels:      map[string]string{LabelProject: p.Name, LabelService: service},
+		Platform:    p.Services[service].Platform,
 	}
 	maps.Copy(opts.Labels, b.Labels)
 	if b.NoCache {
@@ -147,7 +160,7 @@ func (e *Engine) build(ctx context.Context, p *types.Project, service string, b 
 		if id == "" {
 			id = ref.Source
 		}
-		file := fmt.Sprintf(".podkit-secret-%d", i)
+		file := secretPrefix + strconv.Itoa(i)
 		archive.extra[file] = value
 		opts.Secrets = append(opts.Secrets, "id="+id+",src="+file)
 	}
@@ -180,6 +193,8 @@ func (e *Engine) build(ctx context.Context, p *types.Project, service string, b 
 			return err
 		}
 		opts.Containerfile = containerfile
+		// The added files are no part of the context.
+		opts.Excludes = []string{inlineContainerfile, secretPrefix + "*"}
 		reader := archive.stream()
 		defer reader.Close()
 		body = reader
@@ -190,5 +205,5 @@ func (e *Engine) build(ctx context.Context, p *types.Project, service string, b 
 		return err
 	}
 	defer stream.Close()
-	return drain(stream.Next, func(r image.BuildReport) string { return r.Stream }, output)
+	return drain(stream.Next, func(r image.BuildReport) string { return r.Stream }, given.output)
 }

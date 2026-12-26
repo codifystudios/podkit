@@ -31,6 +31,8 @@ renders itself with `Config`.
   data is replaced silently.
 - `Down` works from the labels alone. It keeps volumes unless asked, and never
   touches external objects.
+- Private registries are reached with the credentials of the server, or with
+  `Auth` in the options, keyed by registry such as `docker.io`.
 - Nothing is rolled back if `Up` fails. The next run continues.
 - Short image names mean Docker Hub, unless the image exists locally.
 - Paths of bind mounts refer to the Podman host. Missing directories of the
@@ -46,8 +48,13 @@ with the matching `.override` file. Several files are merged. Interpolation,
 `.env`, `env_file`, `include`, `extends`, profiles and `x-` fields work. The
 YAML tags `!reset` and `!override` do not.
 
-Keys that are not listed below are rejected with their name. Nothing is ignored
-silently.
+Keys that are not listed below are rejected with their name. A few are accepted
+without effect, as they make no difference on a single host:
+
+- `ports`: `name`, `app_protocol`, `mode`
+- `volumes`: `consistency`
+- `gpus`: `capabilities`
+- `build.secrets`: `uid`, `gid`, `mode`
 
 ## Top level
 

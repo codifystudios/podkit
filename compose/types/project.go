@@ -1,7 +1,11 @@
 // Package types is the model of a loaded Compose project.
 package types
 
-import "go.yaml.in/yaml/v3"
+import (
+	"strings"
+
+	"go.yaml.in/yaml/v3"
+)
 
 // Project is a validated Compose project. Paths are absolute.
 type Project struct {
@@ -18,7 +22,28 @@ type Project struct {
 
 // Config renders the project as a Compose file, with all values resolved.
 func (p *Project) Config() ([]byte, error) {
-	return yaml.Marshal(p)
+	var node yaml.Node
+	if err := node.Encode(p); err != nil {
+		return nil, err
+	}
+	escape(&node)
+	return yaml.Marshal(&node)
+}
+
+// escape doubles the dollars of values, which would be interpolated otherwise.
+func escape(n *yaml.Node) {
+	switch n.Kind {
+	case yaml.ScalarNode:
+		n.Value = strings.ReplaceAll(n.Value, "$", "$$")
+	case yaml.MappingNode:
+		for i := 1; i < len(n.Content); i += 2 {
+			escape(n.Content[i])
+		}
+	default:
+		for _, child := range n.Content {
+			escape(child)
+		}
+	}
 }
 
 // Network is a network of the project.

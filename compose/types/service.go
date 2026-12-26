@@ -14,8 +14,8 @@ type Service struct {
 	Scale         *Int     `yaml:"scale,omitempty"`
 	Deploy        *Deploy  `yaml:"deploy,omitempty"`
 
-	Command         []string             `yaml:"command,omitempty"`
-	Entrypoint      []string             `yaml:"entrypoint,omitempty"`
+	Command         Words                `yaml:"command,omitempty"`
+	Entrypoint      Words                `yaml:"entrypoint,omitempty"`
 	Environment     map[string]*string   `yaml:"environment,omitempty"`
 	EnvFile         []EnvFile            `yaml:"env_file,omitempty"`
 	WorkingDir      string               `yaml:"working_dir,omitempty"`

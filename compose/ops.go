@@ -195,6 +195,8 @@ type BuildOptions struct {
 	// Pull pulls newer base images.
 	Pull   bool
 	Output io.Writer
+	// Auth holds credentials by registry.
+	Auth registry.AuthConfigs
 }
 
 // Build builds the images of the services that have a build section.
@@ -212,7 +214,7 @@ func (e *Engine) Build(ctx context.Context, p *types.Project, opts BuildOptions)
 		build := *s.Build
 		build.NoCache = build.NoCache || types.Bool(opts.NoCache)
 		build.Pull = build.Pull || types.Bool(opts.Pull)
-		if err := e.build(ctx, p, name, &build, imageName(p, name), opts.Output); err != nil {
+		if err := e.build(ctx, p, name, &build, imageName(p, name), imageOptions{output: opts.Output, auth: opts.Auth}); err != nil {
 			return report, fmt.Errorf("service %s: build: %w", name, err)
 		}
 		report.add("image", imageName(p, name), "built")
@@ -220,10 +222,18 @@ func (e *Engine) Build(ctx context.Context, p *types.Project, opts BuildOptions)
 	return report, nil
 }
 
+// PullOptions configures Pull.
+type PullOptions struct {
+	Services []string
+	// Auth holds credentials by registry.
+	Auth   registry.AuthConfigs
+	Output io.Writer
+}
+
 // Pull pulls the images of the services that are not built.
-func (e *Engine) Pull(ctx context.Context, p *types.Project, output io.Writer, services ...string) (Report, error) {
+func (e *Engine) Pull(ctx context.Context, p *types.Project, opts PullOptions) (Report, error) {
 	var report Report
-	services, err := requested(p, services)
+	services, err := requested(p, opts.Services)
 	if err != nil {
 		return report, err
 	}
@@ -232,8 +242,8 @@ func (e *Engine) Pull(ctx context.Context, p *types.Project, output io.Writer, s
 		if s.Build != nil || s.PullPolicy == "never" {
 			continue
 		}
-		opts := imageOptions{pull: "always", output: output}
-		if _, err := e.image(ctx, p, name, opts, &report); err != nil {
+		always := imageOptions{pull: "always", output: opts.Output, auth: opts.Auth}
+		if _, err := e.image(ctx, p, name, always, &report); err != nil {
 			return report, err
 		}
 	}
@@ -243,9 +253,11 @@ func (e *Engine) Pull(ctx context.Context, p *types.Project, output io.Writer, s
 // PushOptions configures Push.
 type PushOptions struct {
 	Services []string
-	// Auth is used for all registries. Nil uses the credentials of the server.
-	Auth   *registry.AuthConfig
-	Output io.Writer
+	// Auth holds credentials by registry.
+	Auth registry.AuthConfigs
+	// TLSVerify controls the verification of the registry certificate.
+	TLSVerify *bool
+	Output    io.Writer
 }
 
 // Push pushes the images of the services that are built and named.
@@ -260,7 +272,9 @@ func (e *Engine) Push(ctx context.Context, p *types.Project, opts PushOptions) (
 		if s.Build == nil || s.Image == "" {
 			continue
 		}
-		stream, err := e.cli.Images().Push(ctx, s.Image, qualified(s.Image), image.PushOptions{Auth: opts.Auth})
+		stream, err := e.cli.Images().Push(ctx, s.Image, qualified(s.Image), image.PushOptions{
+			Auth: credentials(opts.Auth, s.Image), TLSVerify: opts.TLSVerify,
+		})
 		if err != nil {
 			return report, fmt.Errorf("push %s: %w", s.Image, err)
 		}

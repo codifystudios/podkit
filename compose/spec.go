@@ -251,17 +251,22 @@ func deviceRule(text string) (container.DeviceRule, error) {
 	if !ok {
 		return rule, invalid
 	}
-	for value, target := range map[string]**int64{major: &rule.Major, minor: &rule.Minor} {
-		if value == "*" {
-			continue
-		}
-		number, err := strconv.ParseInt(value, 10, 64)
-		if err != nil {
-			return rule, invalid
-		}
-		*target = &number
+	var ok1, ok2 bool
+	rule.Major, ok1 = deviceNumber(major)
+	rule.Minor, ok2 = deviceNumber(minor)
+	if !ok1 || !ok2 {
+		return rule, invalid
 	}
 	return rule, nil
+}
+
+// deviceNumber returns nil for *, which stands for all numbers.
+func deviceNumber(s string) (*int64, bool) {
+	if s == "*" {
+		return nil, true
+	}
+	number, err := strconv.ParseInt(s, 10, 64)
+	return &number, err == nil
 }
 
 func logging(spec *container.CreateSpec, s types.Service) error {

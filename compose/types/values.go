@@ -9,6 +9,12 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
+// Words is a command. An empty one clears the default of the image, nil keeps it.
+type Words []string
+
+// IsZero keeps empty commands apart from absent ones when written as YAML.
+func (w Words) IsZero() bool { return w == nil }
+
 // Int, Float and Bool also accept strings, as interpolated values are often
 // quoted.
 type (

@@ -15,6 +15,7 @@ import (
 	"github.com/codifystudios/podkit/api/types/secret"
 	"github.com/codifystudios/podkit/api/types/volume"
 	"github.com/codifystudios/podkit/compose/types"
+	"go.yaml.in/yaml/v3"
 )
 
 func digest(v any) string {
@@ -24,6 +25,16 @@ func digest(v any) string {
 	}
 	sum := sha256.Sum256(data)
 	return hex.EncodeToString(sum[:])
+}
+
+// definition hashes a network or volume by the settings that are present, so
+// that later versions of the model do not change it.
+func definition(v any) (string, error) {
+	data, err := yaml.Marshal(v)
+	if err != nil {
+		return "", err
+	}
+	return digest(data), nil
 }
 
 // objectName is the Podman name of a network, volume or secret.
@@ -44,7 +55,7 @@ func owned(kind, name, project, hash string, labels map[string]string) error {
 	case labels[LabelProject] != project:
 		return fmt.Errorf("%s %s exists and is not part of project %s; declare it external", kind, name, project)
 	case labels[LabelHash] != hash:
-		return fmt.Errorf("the definition of %s %s changed; run down or remove it first", kind, name)
+		return fmt.Errorf("the definition of %s %s changed; remove it first, Down keeps volumes unless asked", kind, name)
 	}
 	return nil
 }
@@ -61,7 +72,10 @@ func (e *Engine) network(ctx context.Context, project, name string, n types.Netw
 		return nil
 	}
 
-	hash := digest(n)
+	hash, err := definition(n)
+	if err != nil {
+		return err
+	}
 	if exists {
 		info, err := e.cli.Networks().Inspect(ctx, name)
 		if err != nil {
@@ -123,7 +137,10 @@ func (e *Engine) volume(ctx context.Context, project, name string, v types.Volum
 		return nil
 	}
 
-	hash := digest(v)
+	hash, err := definition(v)
+	if err != nil {
+		return err
+	}
 	if exists {
 		info, err := e.cli.Volumes().Inspect(ctx, name)
 		if err != nil {

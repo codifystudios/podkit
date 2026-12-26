@@ -107,7 +107,7 @@ services:
       context: ./ctx
       args: {NAME: built}
       secrets: [token]
-    command: sh -c 'ls /ctx > /tmp/out; cat /arg /used >> /tmp/out; mv /tmp/out /tmp/seen; exec sleep 300'
+    command: sh -c 'ls -A /ctx > /tmp/out; cat /arg /used >> /tmp/out; mv /tmp/out /tmp/seen; exec sleep 300'
     hostname: box
     user: "0:0"
     working_dir: /srv
@@ -139,7 +139,7 @@ func TestSettings(t *testing.T) {
 	for name, content := range map[string]string{
 		"ctx/Containerfile": "FROM docker.io/library/busybox:1.37\nARG NAME\nRUN echo $NAME > /arg\n" +
 			"RUN --mount=type=secret,id=token cat /run/secrets/token > /used\nCOPY . /ctx\n",
-		"ctx/.containerignore": "skip\n*.log\n!keep.log\ndeep/**/x\n",
+		"ctx/.containerignore": "Containerfile\nskip\n*.log\n!keep.log\ndeep/**/x\n",
 		"ctx/kept":             "1", "ctx/skip/file": "1", "ctx/a.log": "1", "ctx/keep.log": "1", "ctx/deep/a/b/x": "1",
 	} {
 		path := filepath.Join(e.dir, name)
@@ -153,12 +153,12 @@ func TestSettings(t *testing.T) {
 	e.up(t, p, compose.UpOptions{})
 
 	got := e.read(t, "app-1", "/tmp/seen")
-	for _, want := range []string{"Containerfile\n", "kept\n", "keep.log\n", "built\n", "s3cret"} {
+	for _, want := range []string{"kept\n", "keep.log\n", "built\n", "s3cret"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("output lacks %q: %q", want, got)
 		}
 	}
-	for _, gone := range []string{"skip", "a.log", ".podkit"} {
+	for _, gone := range []string{"Containerfile\n", "skip", "a.log", ".podkit"} {
 		if strings.Contains(got, gone) {
 			t.Errorf("output has %q: %q", gone, got)
 		}

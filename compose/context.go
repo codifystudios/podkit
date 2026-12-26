@@ -34,33 +34,39 @@ func newArchive(b *types.Build) *archive {
 	return &archive{build: b, extra: map[string][]byte{}}
 }
 
-// containerfile returns the path of the Containerfile within the archive.
+// The names of the files that are added to a context.
+const (
+	inlineContainerfile = ".podkit-containerfile"
+	secretPrefix        = ".podkit-secret-"
+)
+
+// containerfile returns the path of the Containerfile within the archive. It is
+// added on its own, as it may be ignored or outside the context.
 func (a *archive) containerfile() (string, error) {
-	const inline = ".podkit-containerfile"
 	if a.build.DockerfileInline != "" {
-		a.extra[inline] = []byte(a.build.DockerfileInline)
-		return inline, nil
+		a.extra[inlineContainerfile] = []byte(a.build.DockerfileInline)
+		return inlineContainerfile, nil
 	}
 
-	name := a.build.Dockerfile
-	if name == "" {
-		for _, candidate := range []string{"Containerfile", "Dockerfile"} {
-			if _, err := os.Stat(filepath.Join(a.build.Context, candidate)); err == nil {
-				return candidate, nil
-			}
+	candidates := []string{"Containerfile", "Dockerfile"}
+	if a.build.Dockerfile != "" {
+		candidates = []string{a.build.Dockerfile}
+	}
+	for _, name := range candidates {
+		if !filepath.IsAbs(name) {
+			name = filepath.Join(a.build.Context, name)
 		}
-		return "", fmt.Errorf("no Containerfile or Dockerfile in %s", a.build.Context)
+		data, err := os.ReadFile(name)
+		if errors.Is(err, fs.ErrNotExist) && a.build.Dockerfile == "" {
+			continue
+		}
+		if err != nil {
+			return "", err
+		}
+		a.extra[inlineContainerfile] = data
+		return inlineContainerfile, nil
 	}
-	if !filepath.IsAbs(name) {
-		name = filepath.Join(a.build.Context, name)
-	}
-	// It is added separately, as it may be ignored or outside the context.
-	data, err := os.ReadFile(name)
-	if err != nil {
-		return "", err
-	}
-	a.extra[inline] = data
-	return inline, nil
+	return "", fmt.Errorf("no Containerfile or Dockerfile in %s", a.build.Context)
 }
 
 // stream returns the context as TAR. The reader must be closed.

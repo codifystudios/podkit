@@ -11,7 +11,7 @@
 
 - The root package offers the SSH and TLS options.
 - `pkg/workflow` with helpers that pull, start and run containers in one call.
-- Compose module `github.com/codifystudios/podkit/compose` with a loader for Compose files and an engine for `up` and `down`.
+- Compose module `github.com/codifystudios/podkit/compose` with a loader for Compose files and an engine for `up`, `down`, `start`, `stop`, `restart`, `rm`, `ps`, `logs`, `exec`, `run`, `scale`, `build`, `pull`, `push` and `config`.
 - `container.CreateSpec` covers all settings of the server: devices, DNS, namespaces, rlimits, logging, security options and more.
 - The integration tests are Go tests, run against a rootless and rootful Podman in CI, and a test keeps `docs/COVERAGE.md` in step with the client.
 - Image search, resolve, tree, changes, import, batch removal, `Scp`, `BuildLocal` and `LoadLocal`.
