@@ -1,280 +1,140 @@
-# Podkit
+<p align="center">
+  <img src="docs/assets/podkit.png" alt="Podkit" width="120" />
+</p>
 
-[![CI](https://github.com/codifystudios/podkit/actions/workflows/ci.yml/badge.svg)](https://github.com/codifystudios/podkit/actions/workflows/ci.yml)
-[![codecov](https://codecov.io/gh/codifystudios/podkit/graph/badge.svg)](https://codecov.io/gh/codifystudios/podkit)
-[![Go Reference](https://pkg.go.dev/badge/github.com/codifystudios/podkit.svg)](https://pkg.go.dev/github.com/codifystudios/podkit)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+<h1 align="center">Podkit</h1>
 
-A native Go SDK for the Podman Libpod API.
+<p align="center">
+  A native Go SDK for the Podman Libpod API, with Compose support.<br />
+  No Podman CLI, no Docker compatibility API, no external dependencies.
+</p>
 
-Podkit provides an idiomatic, typed Go client for interacting with Podman through its native REST API, without relying on the Podman CLI or the Docker compatibility API.
+<p align="center">
+  <a href="https://github.com/codifystudios/podkit/actions/workflows/ci.yml"><img src="https://github.com/codifystudios/podkit/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
+  <a href="https://codecov.io/gh/codifystudios/podkit"><img src="https://codecov.io/gh/codifystudios/podkit/graph/badge.svg" alt="Coverage" /></a>
+  <a href="https://pkg.go.dev/github.com/codifystudios/podkit"><img src="https://pkg.go.dev/badge/github.com/codifystudios/podkit.svg" alt="Go Reference" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="Apache-2.0" /></a>
+</p>
 
-## Overview
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="ROADMAP.md">Roadmap</a> ·
+  <a href="https://github.com/codifystudios/podkit/issues">Issues</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
 
-Podkit originated from [Tidefly](https://github.com/tidefly-oss/tidefly-plane) and is being developed as an independent, general-purpose SDK for applications integrating with Podman.
-
-The long-term goal is comprehensive coverage of the native Libpod API, complemented by higher-level workload management and Compose support.
+> **Status:** in development, no stable release yet. The API may change before v1.0.0.
 
 ## Features
 
-- Native Libpod REST API client
-- Automatic rootless and rootful socket discovery on Linux
-- Unix socket and HTTP(S) transports
-- API version negotiation and validation
-- Context-aware HTTP requests
-- Structured API errors and error classification
-- Typed request options and response models
-- Custom HTTP client support
-- Streaming response processing
-- Multiplexed stream decoding
-- Registry authentication
-- Helpers for common tasks in `pkg/workflow`
-- No external Go module dependencies
+| | |
+| --- | --- |
+| **Libpod API** | Containers, images, pods, networks, volumes, secrets, manifests, artifacts, quadlets, Kubernetes YAML and system events ([coverage](docs/COVERAGE.md)) |
+| **Compose** | `up`, `down`, `run`, `logs` and the rest as a Go library ([details](docs/COMPOSE.md)) |
+| **Connections** | Rootless and rootful sockets, SSH and TLS |
+| **Core** | Standard library only, typed errors, `context` everywhere |
 
-## API Coverage
+Tested against Podman 6.2 and the long-term support release 5.8, rootful and
+rootless.
 
-| API area | Implemented capabilities | Status |
-| --- | --- | --- |
-| Core | Connection, ping, transports, API versions, error handling | Available |
-| Containers | Create, list, inspect, exists, lifecycle, update, logs, stats, usage, diff, top, export, healthchecks, attach, archive copy, commit, mount, checkpoint, restore, init, prune | Available |
-| Images | List, inspect, exists, search, resolve, pull, push, build, import, load, save, tree, changes, copy between hosts, remove, prune | Available |
-| Registry | Authentication and authenticated image transfers | Available |
-| Pods | Create, list, inspect, lifecycle, stats, top, remove, prune | Available |
-| Networks | Create, list, inspect, exists, update, remove, prune, connect, disconnect | Available |
-| Volumes | Create, list, inspect, exists, rename, remove, prune, export, import | Available |
-| Exec and attach | Interactive execution and terminal streams | Available |
-| Secrets | Create, list, inspect, exists, remove, injection into containers | Available |
-| Manifests | Create, inspect, add, annotate, artifacts, push, remove | Available |
-| System | Events, info, version, disk usage, check, prune, auto-update | Available |
-| Kubernetes and systemd | Play, down, apply, generate YAML and units | Available |
-| Quadlets | Install, list, show, exists, remove | Available |
-| Artifacts | Add, list, inspect, extract, pull, push, remove | Available |
-| Remote | SSH and TLS connections | Available |
-| Compose | Native orchestration on the Libpod API, separate module, see [docs/COMPOSE.md](docs/COMPOSE.md) | Available |
+## Quick start
 
-API families marked as partial already contain implemented functionality but do not yet provide complete endpoint coverage.
-
-See [ROADMAP.md](ROADMAP.md) for the complete development roadmap and [docs/COVERAGE.md](docs/COVERAGE.md) for endpoint coverage.
-
-## Project Status
-
-Podkit is under active development and has not yet reached its first stable release.
-
-Public APIs may change before v1.0.0.
-
-Implemented operations are covered by unit tests, HTTP contract tests and selected live integration tests.
-
-Compatibility is established for tested operations and environments rather than assumed across all Podman versions.
-
-## Installation
-
-```sh
+```bash
 go get github.com/codifystudios/podkit@main
-```
-
-Use the Go version declared in [go.mod](go.mod).
-
-## Quick Start
-
-Enable the rootless Podman API socket on a systemd-based Linux host:
-
-```sh
 systemctl --user enable --now podman.socket
 ```
-
-Connect to Podman:
 
 ```go
 package main
 
 import (
-    "context"
-    "fmt"
-    "log"
-    "time"
+ "context"
+ "log"
+ "os"
 
-    "github.com/codifystudios/podkit/client"
+ "github.com/codifystudios/podkit/api/types/container"
+ "github.com/codifystudios/podkit/client"
+ "github.com/codifystudios/podkit/pkg/workflow"
 )
 
 func main() {
-    ctx, cancel := context.WithTimeout(
-        context.Background(),
-        5*time.Second,
-    )
-    defer cancel()
+ cli, err := client.New(client.FromEnv)
+ if err != nil {
+  log.Fatal(err)
+ }
+ defer cli.Close()
 
-    cli, err := client.New(
-        client.FromEnv,
-        client.WithAPIVersionNegotiation(),
-    )
-    if err != nil {
-        log.Fatal(err)
-    }
-    defer cli.Close()
-
-    if _, err := cli.Ping(ctx); err != nil {
-        log.Fatal(err)
-    }
-
-    if err := cli.NegotiateAPIVersion(ctx); err != nil {
-        log.Fatal(err)
-    }
-
-    fmt.Println("Connected to Podman")
-    fmt.Println("Host:", cli.Host())
-    fmt.Println("API version:", cli.ClientVersion())
+ _, err = workflow.Run(context.Background(), cli, container.CreateSpec{
+  Image:   "docker.io/library/alpine:latest",
+  Command: []string{"echo", "hello from podkit"},
+ }, workflow.RunOptions{Stdout: os.Stdout})
+ if err != nil {
+  log.Fatal(err)
+ }
 }
 ```
 
-## Configuration
-
-Podkit supports explicit client options and environment-based configuration.
-
-| Variable | Description |
-| --- | --- |
-| `CONTAINER_HOST` | Podman API endpoint |
-| `PODMAN_API_VERSION` | Fixed Libpod API version |
-| `CONTAINER_SSHKEY` | Private key for an `ssh` endpoint |
-
-Environment variables are loaded when `client.FromEnv` is provided.
-
-To configure a specific socket:
-
-```go
-cli, err := client.New(
-    client.WithHost("unix:///run/podman/podman.sock"),
-    client.WithAPIVersionNegotiation(),
-)
-```
-
-Treat access to the Podman API socket as privileged access to the corresponding Podman environment.
-
-Use trusted endpoints and appropriate transport security.
-
-Podman 5.8, 6.1 and 6.2 are tested. [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) describes the version differences and SSH and TLS connections.
-
-## Examples
-
-The [examples](examples/) directory contains executable examples for container management and native image operations.
-
-### Core
-
-| Example | Description |
-| --- | --- |
-| [quickstart](examples/quickstart/) | Connect to Podman |
-
-### Containers
-
-| Example | Description |
-| --- | --- |
-| [containers](examples/containers/) | List containers |
-| [create](examples/create/) | Create a container |
-| [control](examples/control/) | Control containers |
-| [lifecycle](examples/lifecycle/) | Manage container lifecycle |
-| [manage](examples/manage/) | Manage containers |
-| [inspect](examples/inspect/) | Inspect containers |
-| [exists](examples/exists/) | Check container existence |
-| [update](examples/update/) | Update containers |
-| [logs](examples/logs/) | Read container logs |
-| [stats](examples/stats/) | Read container statistics |
-| [top](examples/top/) | Inspect container processes |
-| [diff](examples/diff/) | Inspect filesystem changes |
-| [export](examples/export/) | Export container filesystems |
-| [healthcheck](examples/healthcheck/) | Execute healthchecks |
-
-### Images
-
-| Example | Description |
-| --- | --- |
-| [images](examples/images/) | List images |
-| [image-exists](examples/image-exists/) | Check image existence |
-| [image-inspect](examples/image-inspect/) | Inspect an image |
-| [image-pull](examples/image-pull/) | Pull an image |
-| [image-push](examples/image-push/) | Push an image |
-| [image-build](examples/image-build/) | Build an image |
-| [image-remove](examples/image-remove/) | Remove an image |
-
-## Testing
-
-All tests live in [tests/](tests/), mirroring the source layout.
-
-Podkit uses multiple layers of testing:
-
-- Unit tests
-- HTTP contract tests
-- JSON serialization tests
-- Transport tests
-- Response lifecycle tests
-- Race detection
-- Live Podman integration tests
-
-The live tests in `tests/integration` run against a local Podman service and only remove what they created:
+Compose is a module of its own:
 
 ```bash
-go test -tags integration ./tests/integration
+go get github.com/codifystudios/podkit/compose@main
 ```
 
-They need `docker.io/library/busybox:1.37` and `docker.io/library/registry:2`. Tests that remove everything of a kind run only in the throwaway containers of the version matrix:
+Access to the Podman socket is privileged access to its containers. See the
+[security policy](SECURITY.md).
 
-```bash
-go test -tags matrix ./tests/matrix -v -timeout 20m
-```
+## Documentation
 
-## Roadmap
-
-Podkit aims to provide comprehensive native Libpod API coverage.
-
-- [x] Core SDK infrastructure
-- [x] Transport configuration
-- [x] Structured error handling
-- [x] API version negotiation
-- [x] Automatic socket discovery
-- [x] Initial container API coverage
-- [x] Initial image API coverage
-- [x] Registry authentication
-- [x] Native image pull, push, build, removal, tagging, untagging, save, load, pruning and history
-- [x] Initial live integration tests
-- [x] Complete container API
-- [x] Complete image API
-- [x] Volume API
-- [x] Network API
-- [x] Pod API
-- [x] Secrets and manifest management
-- [x] Exec and attach
-- [x] System events and maintenance
-- [x] SSH transport
-- [ ] High-level workload management
-- [x] Native Compose orchestration
-- [ ] Stable SDK release
-
-See [ROADMAP.md](ROADMAP.md) for detailed milestones and acceptance criteria.
-
-## Development
-
-```sh
-git clone https://github.com/codifystudios/podkit.git
-cd podkit
-
-go build ./...
-go vet ./...
-go test -race -coverpkg=./client/...,./api/...,./internal/...,./pkg/...,./errdefs ./...
-
-# live tests against the local Podman socket
-go test -tags integration -count=1 ./tests/integration
-```
+| Guide | Content |
+| --- | --- |
+| [Compose](docs/COMPOSE.md) | Usage, behaviour and supported keys |
+| [Compatibility](docs/COMPATIBILITY.md) | Podman versions, SSH and TLS |
+| [API coverage](docs/COVERAGE.md) | Every endpoint and its method |
+| [Examples](examples/) | Runnable programs |
+| [Releasing](docs/RELEASING.md) | How a version is published |
+| [Changelog](CHANGELOG.md) | What changed |
 
 ## Contributing
 
-Contributions, bug reports and feature requests are welcome.
+```bash
+git clone https://github.com/codifystudios/podkit.git
+cd podkit
+go test ./...
+(cd compose && go test ./...)
+```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines.
+| Directory | Content |
+| --- | --- |
+| `client/` | One package per API family |
+| `api/types/` | Request and response types |
+| `pkg/` | Stream helpers and workflows |
+| `compose/` | Compose loader and engine |
+| `internal/` | Transport, sockets and SSH |
+| `tests/` | All core tests, mirroring the sources |
 
-For security-related issues, see [SECURITY.md](SECURITY.md).
+Tests against a real Podman:
+
+```bash
+# against the local socket, removes only what it creates
+go test -tags integration ./tests/integration
+(cd compose && go test -tags integration ./tests)
+
+# all tested versions in throwaway containers
+go test -tags matrix ./tests/matrix -v -timeout 20m
+```
+
+The local tests need `docker.io/library/busybox:1.37` and
+`docker.io/library/registry:2`. Read [CONTRIBUTING.md](CONTRIBUTING.md) before
+opening a pull request.
 
 ## License
 
-Podkit is licensed under the [Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE). podkit is an independent project, not affiliated
+with or endorsed by the Podman project.
 
-## Disclaimer
+---
 
-Podkit is an independent open-source project and is not affiliated with or endorsed by the Podman project.
+<p align="center">
+  Made with ❤️ by <a href="https://github.com/codifystudios">codifyStudios</a>
+</p>
