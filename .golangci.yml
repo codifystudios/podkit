@@ -22,10 +22,6 @@ linters:
       - linters:
           - errcheck
         source: (^\s*defer (.*\.Close|os\.Remove)\(|Body\.Close\(\)$)
-      # Unused, to be removed.
-      - path: ^client/path\.go$
-        linters:
-          - unused
       - path: ^examples/
         linters:
           - errcheck

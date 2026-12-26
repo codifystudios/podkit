@@ -22,8 +22,8 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 
 | Endpoint | Reason |
 | --- | --- |
-| `POST /libpod/manifests/{name}/add` | Deprecated since Podman 4.0, replaced by `PUT /libpod/manifests/{name}` |
-| `POST /libpod/manifests/{name}/push` | Deprecated since Podman 4.0, replaced by `POST /libpod/manifests/{name}/registry/{destination}` |
+| `POST /libpod/manifests/{name}/add` | Deprecated since Podman 4.0, only routed for API versions below 4, replaced by `PUT /libpod/manifests/{name}` |
+| `POST /libpod/manifests/{name}/push` | Deprecated since Podman 4.0, only routed for API versions below 4, replaced by `POST /libpod/manifests/{name}/registry/{destination}` |
 
 ## Endpoints
 
