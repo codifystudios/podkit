@@ -5,6 +5,7 @@ package integration_test
 import (
 	"bytes"
 	"context"
+	"io"
 	"net/http"
 	"slices"
 	"strconv"
@@ -33,9 +34,10 @@ func startRegistry(ctx context.Context, t *testing.T, cli *client.Client) string
 
 	const port = 38472
 	created, err := cli.Containers().Create(ctx, container.CreateSpec{
-		Image:        registryImage,
-		PortMappings: []container.PortMapping{{HostIP: "127.0.0.1", HostPort: port, ContainerPort: 5000}},
-		Mounts:       []container.MountSpec{{Type: "tmpfs", Destination: "/var/lib/registry"}},
+		Image:  registryImage,
+		Env:    map[string]string{"REGISTRY_HTTP_ADDR": "127.0.0.1:" + strconv.Itoa(port)},
+		NetNS:  &container.Namespace{Mode: "host"},
+		Mounts: []container.MountSpec{{Type: "tmpfs", Destination: "/var/lib/registry"}},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -53,6 +55,12 @@ func startRegistry(ctx context.Context, t *testing.T, cli *client.Client) string
 			return address
 		}
 		time.Sleep(100 * time.Millisecond)
+	}
+	logs, err := cli.Containers().Logs(ctx, created.ID, container.LogsOptions{Stdout: true, Stderr: true})
+	if err == nil {
+		defer logs.Close()
+		output, _ := io.ReadAll(logs)
+		t.Logf("registry: %q", output)
 	}
 	t.Fatal("registry did not answer")
 	return ""
