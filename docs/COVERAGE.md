@@ -6,7 +6,7 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 
 | Implemented | Open | Excluded | Total |
 | --- | --- | --- | --- |
-| 79 | 54 | 2 | 135 |
+| 93 | 40 | 2 | 135 |
 
 "Implemented" means the client calls the endpoint. It does not imply that every query option is exposed.
 
@@ -136,20 +136,20 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 
 | Endpoint | Status |
 | --- | --- |
-| `DELETE /libpod/pods/{name}` | [#59](https://github.com/codifystudios/podkit/issues/59) |
-| `GET /libpod/pods/json` | [#59](https://github.com/codifystudios/podkit/issues/59) |
-| `GET /libpod/pods/{name}/exists` | [#59](https://github.com/codifystudios/podkit/issues/59) |
-| `GET /libpod/pods/{name}/json` | [#59](https://github.com/codifystudios/podkit/issues/59) |
-| `GET /libpod/pods/{name}/top` | [#61](https://github.com/codifystudios/podkit/issues/61) |
-| `GET /libpod/pods/stats` | [#61](https://github.com/codifystudios/podkit/issues/61) |
-| `POST /libpod/pods/create` | [#59](https://github.com/codifystudios/podkit/issues/59) |
-| `POST /libpod/pods/{name}/kill` | [#60](https://github.com/codifystudios/podkit/issues/60) |
-| `POST /libpod/pods/{name}/pause` | [#60](https://github.com/codifystudios/podkit/issues/60) |
-| `POST /libpod/pods/{name}/restart` | [#60](https://github.com/codifystudios/podkit/issues/60) |
-| `POST /libpod/pods/{name}/start` | [#60](https://github.com/codifystudios/podkit/issues/60) |
-| `POST /libpod/pods/{name}/stop` | [#60](https://github.com/codifystudios/podkit/issues/60) |
-| `POST /libpod/pods/{name}/unpause` | [#60](https://github.com/codifystudios/podkit/issues/60) |
-| `POST /libpod/pods/prune` | [#59](https://github.com/codifystudios/podkit/issues/59) |
+| `DELETE /libpod/pods/{name}` | done |
+| `GET /libpod/pods/json` | done |
+| `GET /libpod/pods/{name}/exists` | done |
+| `GET /libpod/pods/{name}/json` | done |
+| `GET /libpod/pods/{name}/top` | done |
+| `GET /libpod/pods/stats` | done |
+| `POST /libpod/pods/create` | done |
+| `POST /libpod/pods/{name}/kill` | done |
+| `POST /libpod/pods/{name}/pause` | done |
+| `POST /libpod/pods/{name}/restart` | done |
+| `POST /libpod/pods/{name}/start` | done |
+| `POST /libpod/pods/{name}/stop` | done |
+| `POST /libpod/pods/{name}/unpause` | done |
+| `POST /libpod/pods/prune` | done |
 
 ### Secrets
 

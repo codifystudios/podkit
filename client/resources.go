@@ -5,6 +5,7 @@ import (
 	"github.com/codifystudios/podkit/client/exec"
 	"github.com/codifystudios/podkit/client/images"
 	"github.com/codifystudios/podkit/client/networks"
+	"github.com/codifystudios/podkit/client/pods"
 	"github.com/codifystudios/podkit/client/system"
 	"github.com/codifystudios/podkit/client/volumes"
 )
@@ -43,4 +44,10 @@ func (c *Client) System() *system.Client {
 // connection and configuration of the parent client.
 func (c *Client) Exec() *exec.Client {
 	return exec.New(c.resourceBackend())
+}
+
+// Pods returns a pod API client using the shared
+// connection and configuration of the parent client.
+func (c *Client) Pods() *pods.Client {
+	return pods.New(c.resourceBackend())
 }

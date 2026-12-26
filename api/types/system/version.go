@@ -12,6 +12,7 @@ type VersionReport struct {
 	Arch          string
 	KernelVersion string
 	BuildTime     string
+	Experimental  bool
 	Components    []ComponentVersion
 }
 

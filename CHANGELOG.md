@@ -18,4 +18,7 @@
 - Volume API: `cli.Volumes()`.
 - System API: `cli.System()` with events, info, version and maintenance.
 - Exec API: `cli.Exec()`, with two-way streams in `pkg/hijack`.
+- Pod API: `cli.Pods()`.
+- Resource limits cover block I/O, huge pages, network, RDMA, device rules and unified cgroup settings.
+- System information exposes all fields of the service.
 - Containers: attach, resize, archive copy, commit, mount, checkpoint, restore, init, prune and single container usage.

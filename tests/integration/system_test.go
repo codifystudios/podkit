@@ -28,6 +28,13 @@ func TestSystemQueries(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	h := info.Host
+	if h.BuildahVersion == "" || h.DatabaseBackend == "" || len(h.CgroupControllers) == 0 || len(h.IDMappings.UIDMap) == 0 ||
+		h.NetworkBackendInfo.DNS.Version == "" || h.RemoteSocket == nil || h.Pasta.Executable == "" || h.OCIRuntime.Features == "" ||
+		h.Security.Capabilities == "" || info.Store.GraphStatus["Backing Filesystem"] == "" || info.Store.ImageCopyTmpDir == "" {
+		t.Errorf("host = %+v, store = %+v", h, info.Store)
+	}
+
 	if v.Version != info.Version.Version || v.APIVersion == "" || len(v.Components) == 0 {
 		t.Errorf("incomplete version: %+v", v)
 	}

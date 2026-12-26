@@ -36,7 +36,7 @@ Work is tracked in the [GitHub milestones](https://github.com/codifystudios/podk
 | 6 | Network and Volume API | Completed |
 | 7 | System and events | Completed |
 | 8 | Exec, attach and remaining Container API | Completed |
-| 9 | Pod API | Planned |
+| 9 | Pod API | Completed |
 | 10 | Secrets and manifests | Planned |
 | 11 | Kube, Quadlets and artifacts | Planned |
 | 12 | Remote connectivity and compatibility | Planned |
@@ -198,35 +198,35 @@ workflows are tracked under Milestone 7.
 
 ## Milestone 6 — Pod API
 
-- [ ] Typed pod options and reports
-- [ ] Pod creation
-- [ ] Pod listing
-- [ ] Pod inspection
-- [ ] Pod existence checks
-- [ ] Pod startup
-- [ ] Pod shutdown
-- [ ] Pod restart
-- [ ] Pod pause
-- [ ] Pod unpause
-- [ ] Pod kill
-- [ ] Pod statistics
-- [ ] Pod process inspection
-- [ ] Pod removal
-- [ ] Pod pruning
-- [ ] Infra container configuration
-- [ ] Shared namespace integration tests
-- [ ] Multi-container pod integration tests
+- [x] Typed pod options and reports
+- [x] Pod creation
+- [x] Pod listing
+- [x] Pod inspection
+- [x] Pod existence checks
+- [x] Pod startup
+- [x] Pod shutdown
+- [x] Pod restart
+- [x] Pod pause
+- [x] Pod unpause
+- [x] Pod kill
+- [x] Pod statistics
+- [x] Pod process inspection
+- [x] Pod removal
+- [x] Pod pruning
+- [x] Infra container configuration
+- [x] Shared namespace integration tests
+- [x] Multi-container pod integration tests
 
 ## Milestone 7 — Advanced Libpod APIs
 
 ### System API
 
-- [ ] Complete system information coverage
-- [ ] Complete version information coverage
-- [ ] Streaming system events
-- [ ] Storage usage and disk accounting
-- [ ] System maintenance and pruning
-- [ ] System resource filtering
+- [x] Complete system information coverage
+- [x] Complete version information coverage
+- [x] Streaming system events
+- [x] Storage usage and disk accounting
+- [x] System maintenance and pruning
+- [x] System resource filtering
 
 ### Secrets API
 

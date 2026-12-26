@@ -67,6 +67,7 @@ type NamedVolume struct {
 	Name    string   `json:"name,omitempty"`
 	Dest    string   `json:"dest"`
 	Options []string `json:"options,omitempty"`
+	SubPath string   `json:"subPath,omitempty"`
 }
 
 // HealthCheckSpec configures a container health check.
