@@ -23,17 +23,23 @@ Issues and progress are tracked in the
 - [ ] Documentation split into guides
 - [ ] Tag and release notes ([#42](https://github.com/codifystudios/podkit/issues/42))
 
+## Before Tidefly moves to Podkit
+
+- [ ] Streaming cancellation and long running streams
+- [ ] Reconnecting event streams
+- [ ] Retry and timeout behaviour
+- [ ] Large payloads and concurrent use of a client
+- [ ] Security review of the transports
+
 ## Before v1.0.0
 
 The API is frozen once it has proven itself in a real application,
 [Tidefly](https://github.com/tidefly-oss/tidefly-plane).
 
 - [ ] Migrate Tidefly to Podkit
-- [ ] Streaming cancellation and long running streams
-- [ ] Reconnecting event streams
-- [ ] Retry and timeout behaviour
-- [ ] Large payloads and concurrent use of a client
 - [ ] Stability guarantees and migration notes
+- [ ] Automated releases
+- [ ] Platform specific compatibility notes
 
 ## Later
 
@@ -44,7 +50,7 @@ The API is frozen once it has proven itself in a real application,
 ## Not planned
 
 - A command line tool. Podkit is a library.
-- Rolling updates and rollbacks. They belong into the application on top.
+- Rolling updates and rollbacks. They belong in the application on top.
 - Supporting Podman releases that upstream no longer maintains.
 
 ## Definition of done
