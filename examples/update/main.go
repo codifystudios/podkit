@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/dbuettgen/podkit"
-	"github.com/dbuettgen/podkit/api/types/container"
+	"github.com/codifystudios/podkit"
+	"github.com/codifystudios/podkit/api/types/container"
 )
 
 func main() {

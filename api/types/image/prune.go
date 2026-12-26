@@ -1,6 +1,6 @@
 package image
 
-import "github.com/dbuettgen/podkit/api/types/filters"
+import "github.com/codifystudios/podkit/api/types/filters"
 
 // PruneOptions configures the removal of unused images.
 type PruneOptions struct {

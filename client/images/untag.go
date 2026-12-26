@@ -6,9 +6,9 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/dbuettgen/podkit/api/types/image"
-	"github.com/dbuettgen/podkit/internal/apiclient"
-	"github.com/dbuettgen/podkit/internal/query"
+	"github.com/codifystudios/podkit/api/types/image"
+	"github.com/codifystudios/podkit/internal/apiclient"
+	"github.com/codifystudios/podkit/internal/query"
 )
 
 // Untag removes one or all names from a locally stored image.

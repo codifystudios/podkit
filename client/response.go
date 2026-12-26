@@ -43,11 +43,6 @@ func decodeResponse(resp *http.Response, dst any) error {
 
 	defer resp.Body.Close()
 
-	if dst == nil {
-		_, err := io.Copy(io.Discard, resp.Body)
-		return err
-	}
-
 	if resp.StatusCode == http.StatusNoContent {
 		return nil
 	}

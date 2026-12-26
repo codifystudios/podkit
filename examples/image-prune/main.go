@@ -11,9 +11,9 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/dbuettgen/podkit/api/types/filters"
-	"github.com/dbuettgen/podkit/api/types/image"
-	"github.com/dbuettgen/podkit/client"
+	"github.com/codifystudios/podkit/api/types/filters"
+	"github.com/codifystudios/podkit/api/types/image"
+	"github.com/codifystudios/podkit/client"
 )
 
 type filterFlags struct {

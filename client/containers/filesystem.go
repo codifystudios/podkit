@@ -4,8 +4,8 @@ import (
 	"context"
 	"io"
 
-	"github.com/dbuettgen/podkit/api/types/container"
-	"github.com/dbuettgen/podkit/internal/apiclient"
+	"github.com/codifystudios/podkit/api/types/container"
+	"github.com/codifystudios/podkit/internal/apiclient"
 )
 
 // Diff returns filesystem changes relative to the

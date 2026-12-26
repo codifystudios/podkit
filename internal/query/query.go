@@ -4,7 +4,7 @@ import (
 	"net/url"
 	"strconv"
 
-	"github.com/dbuettgen/podkit/api/types/filters"
+	"github.com/codifystudios/podkit/api/types/filters"
 )
 
 // SetString sets a non-empty string parameter.

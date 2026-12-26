@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dbuettgen/podkit"
-	"github.com/dbuettgen/podkit/api/types/image"
-	"github.com/dbuettgen/podkit/api/types/registry"
+	"github.com/codifystudios/podkit"
+	"github.com/codifystudios/podkit/api/types/image"
+	"github.com/codifystudios/podkit/api/types/registry"
 )
 
 func main() {

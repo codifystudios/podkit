@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/dbuettgen/podkit/api/version"
+	"github.com/codifystudios/podkit/api/version"
 )
 
 // NegotiateAPIVersion selects the native API version advertised

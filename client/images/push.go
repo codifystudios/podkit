@@ -9,11 +9,11 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/dbuettgen/podkit/api/types/image"
-	"github.com/dbuettgen/podkit/internal/apiclient"
-	"github.com/dbuettgen/podkit/internal/query"
-	"github.com/dbuettgen/podkit/internal/registryauth"
-	"github.com/dbuettgen/podkit/pkg/jsonstream"
+	"github.com/codifystudios/podkit/api/types/image"
+	"github.com/codifystudios/podkit/internal/apiclient"
+	"github.com/codifystudios/podkit/internal/query"
+	"github.com/codifystudios/podkit/internal/registryauth"
+	"github.com/codifystudios/podkit/pkg/jsonstream"
 )
 
 // Push pushes a local image to the specified destination.

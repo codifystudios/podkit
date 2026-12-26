@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/dbuettgen/podkit/internal/apiclient"
+	"github.com/codifystudios/podkit/internal/apiclient"
 )
 
 // resourceBackend exposes the shared client infrastructure

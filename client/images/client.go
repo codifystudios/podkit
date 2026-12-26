@@ -1,6 +1,6 @@
 package images
 
-import "github.com/dbuettgen/podkit/internal/apiclient"
+import "github.com/codifystudios/podkit/internal/apiclient"
 
 // Client provides access to the native Libpod image API.
 type Client struct {

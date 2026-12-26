@@ -1,6 +1,6 @@
 package image
 
-import "github.com/dbuettgen/podkit/api/types/registry"
+import "github.com/codifystudios/podkit/api/types/registry"
 
 // BuildFormat specifies the output image manifest format.
 type BuildFormat string

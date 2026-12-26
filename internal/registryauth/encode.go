@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/dbuettgen/podkit/api/types/registry"
+	"github.com/codifystudios/podkit/api/types/registry"
 )
 
 // HeaderName is the HTTP header used to transmit registry credentials.

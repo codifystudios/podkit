@@ -1,6 +1,6 @@
 package container
 
-import "github.com/dbuettgen/podkit/api/types/filters"
+import "github.com/codifystudios/podkit/api/types/filters"
 
 // ListOptions configures a container list request.
 type ListOptions struct {

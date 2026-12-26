@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/dbuettgen/podkit/api/version"
+	"github.com/codifystudios/podkit/api/version"
 )
 
 // Option configures a Client.

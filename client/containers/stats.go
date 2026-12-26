@@ -8,9 +8,9 @@ import (
 	"io"
 	"net/url"
 
-	"github.com/dbuettgen/podkit/api/types/container"
-	"github.com/dbuettgen/podkit/internal/query"
-	"github.com/dbuettgen/podkit/pkg/jsonstream"
+	"github.com/codifystudios/podkit/api/types/container"
+	"github.com/codifystudios/podkit/internal/query"
+	"github.com/codifystudios/podkit/pkg/jsonstream"
 )
 
 // StatsStream reads sequential container statistics reports.

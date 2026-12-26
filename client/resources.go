@@ -1,8 +1,10 @@
 package client
 
 import (
-	"github.com/dbuettgen/podkit/client/containers"
-	"github.com/dbuettgen/podkit/client/images"
+	"github.com/codifystudios/podkit/client/containers"
+	"github.com/codifystudios/podkit/client/images"
+	"github.com/codifystudios/podkit/client/networks"
+	"github.com/codifystudios/podkit/client/volumes"
 )
 
 // Containers returns a container API client using the shared
@@ -15,4 +17,16 @@ func (c *Client) Containers() *containers.Client {
 // connection and configuration of the parent client.
 func (c *Client) Images() *images.Client {
 	return images.New(c.resourceBackend())
+}
+
+// Networks returns a network API client using the shared
+// connection and configuration of the parent client.
+func (c *Client) Networks() *networks.Client {
+	return networks.New(c.resourceBackend())
+}
+
+// Volumes returns a volume API client using the shared
+// connection and configuration of the parent client.
+func (c *Client) Volumes() *volumes.Client {
+	return volumes.New(c.resourceBackend())
 }

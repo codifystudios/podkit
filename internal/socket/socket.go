@@ -16,14 +16,14 @@ func Discover() string {
 		return endpoint(DefaultPath)
 	}
 
-	return discover(
+	return Resolve(
 		os.Getuid(),
 		os.Getenv("XDG_RUNTIME_DIR"),
-		isSocket,
+		IsSocket,
 	)
 }
 
-func discover(uid int, runtimeDir string, exists func(string) bool) string {
+func Resolve(uid int, runtimeDir string, exists func(string) bool) string {
 	if uid != 0 {
 		if filepath.IsAbs(runtimeDir) {
 			path := filepath.Join(runtimeDir, "podman", "podman.sock")
@@ -43,7 +43,7 @@ func discover(uid int, runtimeDir string, exists func(string) bool) string {
 	return endpoint(DefaultPath)
 }
 
-func isSocket(path string) bool {
+func IsSocket(path string) bool {
 	info, err := os.Stat(path)
 	if err != nil {
 		return false

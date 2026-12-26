@@ -3,8 +3,8 @@ package images
 import (
 	"context"
 
-	"github.com/dbuettgen/podkit/api/types/image"
-	"github.com/dbuettgen/podkit/internal/apiclient"
+	"github.com/codifystudios/podkit/api/types/image"
+	"github.com/codifystudios/podkit/internal/apiclient"
 )
 
 // History returns the build history of a locally stored image.

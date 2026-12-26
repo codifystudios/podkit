@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/dbuettgen/podkit"
+	"github.com/codifystudios/podkit"
 )
 
 func main() {

@@ -50,7 +50,19 @@ jobs:
         run: go vet ./...
 
       - name: Test
-        run: go test -race -coverprofile=coverage.out ./...
+        run: go test -race -coverpkg=./client/...,./api/...,./internal/...,./pkg/...,./errdefs -coverprofile=coverage.out ./...
 
       - name: Coverage
         run: go tool cover -func=coverage.out
+
+      - name: Standard library only
+        run: |
+          modules=$(go list -m all)
+          if [ "$modules" != "github.com/codifystudios/podkit" ]; then
+            echo "The core module must not have external dependencies:"
+            echo "$modules"
+            exit 1
+          fi
+
+      - name: Vet integration tests
+        run: go vet -tags integration ./...

@@ -6,7 +6,7 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 
 | Implemented | Open | Excluded | Total |
 | --- | --- | --- | --- |
-| 35 | 98 | 2 | 135 |
+| 53 | 80 | 2 | 135 |
 
 "Implemented" means the client calls the endpoint. It does not imply that every query option is exposed.
 
@@ -31,37 +31,37 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 
 | Endpoint | Status |
 | --- | --- |
-| `DELETE /libpod/containers/{name}` | ✅ Implemented |
-| `GET /libpod/containers/json` | ✅ Implemented |
+| `DELETE /libpod/containers/{name}` | done |
+| `GET /libpod/containers/json` | done |
 | `GET /libpod/containers/{name}/archive` | [#55](https://github.com/codifystudios/podkit/issues/55) |
-| `GET /libpod/containers/{name}/changes` | ✅ Implemented |
-| `GET /libpod/containers/{name}/exists` | ✅ Implemented |
-| `GET /libpod/containers/{name}/export` | ✅ Implemented |
-| `GET /libpod/containers/{name}/healthcheck` | ✅ Implemented |
-| `GET /libpod/containers/{name}/json` | ✅ Implemented |
-| `GET /libpod/containers/{name}/logs` | ✅ Implemented |
+| `GET /libpod/containers/{name}/changes` | done |
+| `GET /libpod/containers/{name}/exists` | done |
+| `GET /libpod/containers/{name}/export` | done |
+| `GET /libpod/containers/{name}/healthcheck` | done |
+| `GET /libpod/containers/{name}/json` | done |
+| `GET /libpod/containers/{name}/logs` | done |
 | `GET /libpod/containers/{name}/stats` | [#58](https://github.com/codifystudios/podkit/issues/58) |
-| `GET /libpod/containers/{name}/top` | ✅ Implemented |
+| `GET /libpod/containers/{name}/top` | done |
 | `GET /libpod/containers/showmounted` | [#56](https://github.com/codifystudios/podkit/issues/56) |
-| `GET /libpod/containers/stats` | ✅ Implemented |
+| `GET /libpod/containers/stats` | done |
 | `POST /libpod/commit` | [#56](https://github.com/codifystudios/podkit/issues/56) |
-| `POST /libpod/containers/create` | ✅ Implemented |
+| `POST /libpod/containers/create` | done |
 | `POST /libpod/containers/{name}/attach` | [#54](https://github.com/codifystudios/podkit/issues/54) |
 | `POST /libpod/containers/{name}/checkpoint` | [#57](https://github.com/codifystudios/podkit/issues/57) |
 | `POST /libpod/containers/{name}/init` | [#58](https://github.com/codifystudios/podkit/issues/58) |
-| `POST /libpod/containers/{name}/kill` | ✅ Implemented |
+| `POST /libpod/containers/{name}/kill` | done |
 | `POST /libpod/containers/{name}/mount` | [#56](https://github.com/codifystudios/podkit/issues/56) |
-| `POST /libpod/containers/{name}/pause` | ✅ Implemented |
-| `POST /libpod/containers/{name}/rename` | ✅ Implemented |
+| `POST /libpod/containers/{name}/pause` | done |
+| `POST /libpod/containers/{name}/rename` | done |
 | `POST /libpod/containers/{name}/resize` | [#54](https://github.com/codifystudios/podkit/issues/54) |
-| `POST /libpod/containers/{name}/restart` | ✅ Implemented |
+| `POST /libpod/containers/{name}/restart` | done |
 | `POST /libpod/containers/{name}/restore` | [#57](https://github.com/codifystudios/podkit/issues/57) |
-| `POST /libpod/containers/{name}/start` | ✅ Implemented |
-| `POST /libpod/containers/{name}/stop` | ✅ Implemented |
+| `POST /libpod/containers/{name}/start` | done |
+| `POST /libpod/containers/{name}/stop` | done |
 | `POST /libpod/containers/{name}/unmount` | [#56](https://github.com/codifystudios/podkit/issues/56) |
-| `POST /libpod/containers/{name}/unpause` | ✅ Implemented |
-| `POST /libpod/containers/{name}/update` | ✅ Implemented |
-| `POST /libpod/containers/{name}/wait` | ✅ Implemented |
+| `POST /libpod/containers/{name}/unpause` | done |
+| `POST /libpod/containers/{name}/update` | done |
+| `POST /libpod/containers/{name}/wait` | done |
 | `POST /libpod/containers/prune` | [#58](https://github.com/codifystudios/podkit/issues/58) |
 | `PUT /libpod/containers/{name}/archive` | [#55](https://github.com/codifystudios/podkit/issues/55) |
 
@@ -80,26 +80,26 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 
 | Endpoint | Status |
 | --- | --- |
-| `DELETE /libpod/images/{name}` | ✅ Implemented |
+| `DELETE /libpod/images/{name}` | done |
 | `DELETE /libpod/images/remove` | [#35](https://github.com/codifystudios/podkit/issues/35) |
-| `GET /libpod/images/export` | ✅ Implemented |
-| `GET /libpod/images/json` | ✅ Implemented |
+| `GET /libpod/images/export` | done |
+| `GET /libpod/images/json` | done |
 | `GET /libpod/images/{name}/changes` | [#34](https://github.com/codifystudios/podkit/issues/34) |
-| `GET /libpod/images/{name}/exists` | ✅ Implemented |
-| `GET /libpod/images/{name}/get` | ✅ Implemented |
-| `GET /libpod/images/{name}/history` | ✅ Implemented |
-| `GET /libpod/images/{name}/json` | ✅ Implemented |
+| `GET /libpod/images/{name}/exists` | done |
+| `GET /libpod/images/{name}/get` | done |
+| `GET /libpod/images/{name}/history` | done |
+| `GET /libpod/images/{name}/json` | done |
 | `GET /libpod/images/{name}/resolve` | [#34](https://github.com/codifystudios/podkit/issues/34) |
 | `GET /libpod/images/{name}/tree` | [#34](https://github.com/codifystudios/podkit/issues/34) |
 | `GET /libpod/images/search` | [#34](https://github.com/codifystudios/podkit/issues/34) |
-| `POST /libpod/build` | ✅ Implemented |
+| `POST /libpod/build` | done |
 | `POST /libpod/images/import` | [#35](https://github.com/codifystudios/podkit/issues/35) |
-| `POST /libpod/images/load` | ✅ Implemented |
-| `POST /libpod/images/{name}/push` | ✅ Implemented |
-| `POST /libpod/images/{name}/tag` | ✅ Implemented |
-| `POST /libpod/images/{name}/untag` | ✅ Implemented |
-| `POST /libpod/images/prune` | ✅ Implemented |
-| `POST /libpod/images/pull` | ✅ Implemented |
+| `POST /libpod/images/load` | done |
+| `POST /libpod/images/{name}/push` | done |
+| `POST /libpod/images/{name}/tag` | done |
+| `POST /libpod/images/{name}/untag` | done |
+| `POST /libpod/images/prune` | done |
+| `POST /libpod/images/pull` | done |
 | `POST /libpod/images/scp/{name}` | [#36](https://github.com/codifystudios/podkit/issues/36) |
 | `POST /libpod/local/build` | [#36](https://github.com/codifystudios/podkit/issues/36) |
 | `POST /libpod/local/images/load` | [#36](https://github.com/codifystudios/podkit/issues/36) |
@@ -108,29 +108,29 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 
 | Endpoint | Status |
 | --- | --- |
-| `DELETE /libpod/networks/{name}` | [#44](https://github.com/codifystudios/podkit/issues/44) |
-| `GET /libpod/networks/json` | [#43](https://github.com/codifystudios/podkit/issues/43) |
-| `GET /libpod/networks/{name}/exists` | [#43](https://github.com/codifystudios/podkit/issues/43) |
-| `GET /libpod/networks/{name}/json` | [#43](https://github.com/codifystudios/podkit/issues/43) |
-| `POST /libpod/networks/create` | [#44](https://github.com/codifystudios/podkit/issues/44) |
-| `POST /libpod/networks/{name}/connect` | [#45](https://github.com/codifystudios/podkit/issues/45) |
-| `POST /libpod/networks/{name}/disconnect` | [#45](https://github.com/codifystudios/podkit/issues/45) |
-| `POST /libpod/networks/{name}/update` | [#44](https://github.com/codifystudios/podkit/issues/44) |
-| `POST /libpod/networks/prune` | [#44](https://github.com/codifystudios/podkit/issues/44) |
+| `DELETE /libpod/networks/{name}` | done |
+| `GET /libpod/networks/json` | done |
+| `GET /libpod/networks/{name}/exists` | done |
+| `GET /libpod/networks/{name}/json` | done |
+| `POST /libpod/networks/create` | done |
+| `POST /libpod/networks/{name}/connect` | done |
+| `POST /libpod/networks/{name}/disconnect` | done |
+| `POST /libpod/networks/{name}/update` | done |
+| `POST /libpod/networks/prune` | done |
 
 ### Volumes
 
 | Endpoint | Status |
 | --- | --- |
-| `DELETE /libpod/volumes/{name}` | [#46](https://github.com/codifystudios/podkit/issues/46) |
-| `GET /libpod/volumes/json` | [#46](https://github.com/codifystudios/podkit/issues/46) |
-| `GET /libpod/volumes/{name}/exists` | [#46](https://github.com/codifystudios/podkit/issues/46) |
-| `GET /libpod/volumes/{name}/export` | [#47](https://github.com/codifystudios/podkit/issues/47) |
-| `GET /libpod/volumes/{name}/json` | [#46](https://github.com/codifystudios/podkit/issues/46) |
-| `POST /libpod/volumes/create` | [#46](https://github.com/codifystudios/podkit/issues/46) |
-| `POST /libpod/volumes/{name}/import` | [#47](https://github.com/codifystudios/podkit/issues/47) |
-| `POST /libpod/volumes/{name}/rename` | [#46](https://github.com/codifystudios/podkit/issues/46) |
-| `POST /libpod/volumes/prune` | [#46](https://github.com/codifystudios/podkit/issues/46) |
+| `DELETE /libpod/volumes/{name}` | done |
+| `GET /libpod/volumes/json` | done |
+| `GET /libpod/volumes/{name}/exists` | done |
+| `GET /libpod/volumes/{name}/export` | done |
+| `GET /libpod/volumes/{name}/json` | done |
+| `POST /libpod/volumes/create` | done |
+| `POST /libpod/volumes/{name}/import` | done |
+| `POST /libpod/volumes/{name}/rename` | done |
+| `POST /libpod/volumes/prune` | done |
 
 ### Pods
 
@@ -215,7 +215,7 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 | --- | --- |
 | `GET /libpod/events` | [#48](https://github.com/codifystudios/podkit/issues/48) |
 | `GET /libpod/info` | [#49](https://github.com/codifystudios/podkit/issues/49) |
-| `GET /libpod/_ping` | ✅ Implemented |
+| `GET /libpod/_ping` | done |
 | `GET /libpod/system/df` | [#50](https://github.com/codifystudios/podkit/issues/50) |
 | `GET /libpod/version` | [#49](https://github.com/codifystudios/podkit/issues/49) |
 | `POST /libpod/autoupdate` | [#50](https://github.com/codifystudios/podkit/issues/50) |

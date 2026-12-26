@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/dbuettgen/podkit/api/types/system"
+	"github.com/codifystudios/podkit/api/types/system"
 )
 
 // Ping checks whether the Podman API is reachable.

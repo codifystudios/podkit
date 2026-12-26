@@ -7,8 +7,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/dbuettgen/podkit/api/types/image"
-	"github.com/dbuettgen/podkit/internal/query"
+	"github.com/codifystudios/podkit/api/types/image"
+	"github.com/codifystudios/podkit/internal/query"
 )
 
 // Prune removes unused images and optionally persistent build cache.

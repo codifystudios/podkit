@@ -9,7 +9,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/dbuettgen/podkit/client"
+	"github.com/codifystudios/podkit/client"
 )
 
 func run(ctx context.Context, archiveName string) error {

@@ -1,6 +1,6 @@
 package client
 
-import "github.com/dbuettgen/podkit/internal/apiclient"
+import "github.com/codifystudios/podkit/internal/apiclient"
 
 // escapePath escapes a value for use as a single URL path segment.
 func escapePath(value string) string {

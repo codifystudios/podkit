@@ -1,7 +1,7 @@
 # Podkit
 
-[![CI](https://github.com/dbuettgen/podkit/actions/workflows/ci.yml/badge.svg)](https://github.com/dbuettgen/podkit/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/dbuettgen/podkit.svg)](https://pkg.go.dev/github.com/dbuettgen/podkit)
+[![CI](https://github.com/codifystudios/podkit/actions/workflows/ci.yml/badge.svg)](https://github.com/codifystudios/podkit/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/codifystudios/podkit.svg)](https://pkg.go.dev/github.com/codifystudios/podkit)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 A native Go SDK for the Podman Libpod API.
@@ -38,8 +38,8 @@ The long-term goal is comprehensive coverage of the native Libpod API, complemen
 | Images | List, inspect, exists, pull, push, build, remove | Partial |
 | Registry | Authentication and authenticated image transfers | Available |
 | Pods | Pod lifecycle and management | Planned |
-| Networks | Network lifecycle and container connectivity | Planned |
-| Volumes | Volume lifecycle and management | Planned |
+| Networks | Create, list, inspect, exists, update, remove, prune, connect, disconnect | Available |
+| Volumes | Create, list, inspect, exists, rename, remove, prune, export, import | Available |
 | Exec and attach | Interactive execution and terminal streams | Planned |
 | Secrets | Secret management | Planned |
 | Manifests | Dedicated manifest management | Planned |
@@ -64,7 +64,7 @@ Compatibility is established for tested operations and environments rather than 
 ## Installation
 
 ```sh
-go get github.com/dbuettgen/podkit@main
+go get github.com/codifystudios/podkit@main
 ```
 
 Use the Go version declared in [go.mod](go.mod).
@@ -88,7 +88,7 @@ import (
     "log"
     "time"
 
-    "github.com/dbuettgen/podkit/client"
+    "github.com/codifystudios/podkit/client"
 )
 
 func main() {
@@ -188,6 +188,8 @@ The [examples](examples/) directory contains executable examples for container m
 
 ## Testing
 
+All tests live in [tests/](tests/), mirroring the source layout.
+
 Podkit uses multiple layers of testing:
 
 - Unit tests
@@ -212,8 +214,8 @@ Live integration coverage includes:
 
 Integration documentation:
 
-- [Registry integration tests](integration/registry/README.md)
-- [Image integration tests](integration/image/README.md)
+- [Registry integration tests](tests/integration/registry/README.md)
+- [Image integration tests](tests/integration/image/README.md)
 
 Integration tools and container fixtures are development infrastructure, not SDK runtime dependencies.
 
@@ -235,8 +237,8 @@ Podkit aims to provide comprehensive native Libpod API coverage.
 - [x] Initial live integration tests
 - [ ] Complete container API
 - [ ] Complete image API
-- [ ] Volume API
-- [ ] Network API
+- [x] Volume API
+- [x] Network API
 - [ ] Pod API
 - [ ] Secrets and manifest management
 - [ ] Exec and attach
@@ -251,12 +253,15 @@ See [ROADMAP.md](ROADMAP.md) for detailed milestones and acceptance criteria.
 ## Development
 
 ```sh
-git clone https://github.com/dbuettgen/podkit.git
+git clone https://github.com/codifystudios/podkit.git
 cd podkit
 
 go build ./...
 go vet ./...
-go test -race -cover ./...
+go test -race -coverpkg=./client/...,./api/...,./internal/...,./pkg/...,./errdefs ./...
+
+# live tests against the local Podman socket
+go test -tags integration -count=1 ./tests/integration
 ```
 
 ## Contributing

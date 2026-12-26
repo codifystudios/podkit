@@ -33,7 +33,7 @@ Work is tracked in the [GitHub milestones](https://github.com/codifystudios/podk
 | 3 | Container API, first part | Completed |
 | 4 | Image API | In progress |
 | 5 | Foundation and tooling | Planned |
-| 6 | Network and Volume API | Planned |
+| 6 | Network and Volume API | Completed |
 | 7 | System and events | Planned |
 | 8 | Exec, attach and remaining Container API | Planned |
 | 9 | Pod API | Planned |

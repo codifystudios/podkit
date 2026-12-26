@@ -1,6 +1,6 @@
 package container
 
-import "github.com/dbuettgen/podkit/api/types/common"
+import "github.com/codifystudios/podkit/api/types/common"
 
 // State describes the current container state.
 type State struct {

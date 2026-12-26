@@ -15,7 +15,7 @@ Security fixes are applied to the main development branch.
 
 Please report security vulnerabilities privately through GitHub Security Advisories:
 
-https://github.com/dbuettgen/podkit/security/advisories/new
+https://github.com/codifystudios/podkit/security/advisories/new
 
 Do not disclose vulnerabilities through public issues, pull requests, or discussions before they have been reviewed.
 

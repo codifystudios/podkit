@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/dbuettgen/podkit/internal/transport"
+	"github.com/codifystudios/podkit/internal/transport"
 )
 
 func (c *Client) configureTransport() error {

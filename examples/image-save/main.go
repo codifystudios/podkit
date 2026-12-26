@@ -9,8 +9,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/dbuettgen/podkit/api/types/image"
-	"github.com/dbuettgen/podkit/client"
+	"github.com/codifystudios/podkit/api/types/image"
+	"github.com/codifystudios/podkit/client"
 )
 
 func run(

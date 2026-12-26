@@ -6,7 +6,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/dbuettgen/podkit/api/types/image"
+	"github.com/codifystudios/podkit/api/types/image"
 )
 
 // Load restores images from an archive.

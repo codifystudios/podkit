@@ -5,7 +5,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/dbuettgen/podkit/api/types/image"
+	"github.com/codifystudios/podkit/api/types/image"
 )
 
 // PushDigest is a fixture digest used by image push tests.

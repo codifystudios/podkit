@@ -1,6 +1,6 @@
 package container
 
-import "github.com/dbuettgen/podkit/api/types/common"
+import "github.com/codifystudios/podkit/api/types/common"
 
 // Summary represents a container returned by a list request.
 type Summary struct {

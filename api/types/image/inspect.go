@@ -1,6 +1,6 @@
 package image
 
-import "github.com/dbuettgen/podkit/api/types/common"
+import "github.com/codifystudios/podkit/api/types/common"
 
 // Inspect contains detailed metadata about a locally available image.
 type Inspect struct {

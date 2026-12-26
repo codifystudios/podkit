@@ -1,6 +1,6 @@
 package image
 
-import "github.com/dbuettgen/podkit/api/types/filters"
+import "github.com/codifystudios/podkit/api/types/filters"
 
 // ListOptions configures the image listing operation.
 type ListOptions struct {

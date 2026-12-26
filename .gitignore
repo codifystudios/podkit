@@ -35,3 +35,7 @@ Thumbs.db
 *.log
 
 .runtime/
+
+.images
+
+*.tar

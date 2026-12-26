@@ -5,9 +5,9 @@ import (
 	"io"
 	"net/url"
 
-	"github.com/dbuettgen/podkit/api/types/image"
-	"github.com/dbuettgen/podkit/internal/apiclient"
-	"github.com/dbuettgen/podkit/internal/query"
+	"github.com/codifystudios/podkit/api/types/image"
+	"github.com/codifystudios/podkit/internal/apiclient"
+	"github.com/codifystudios/podkit/internal/query"
 )
 
 // Save exports a locally stored image as an archive.

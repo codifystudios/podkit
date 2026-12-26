@@ -10,9 +10,9 @@ import (
 	"os"
 	"os/signal"
 
-	"github.com/dbuettgen/podkit"
-	"github.com/dbuettgen/podkit/api/types/container"
-	"github.com/dbuettgen/podkit/pkg/stdcopy"
+	"github.com/codifystudios/podkit"
+	"github.com/codifystudios/podkit/api/types/container"
+	"github.com/codifystudios/podkit/pkg/stdcopy"
 )
 
 func main() {

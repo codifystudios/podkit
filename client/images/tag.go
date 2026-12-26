@@ -4,9 +4,9 @@ import (
 	"context"
 	"net/url"
 
-	"github.com/dbuettgen/podkit/api/types/image"
-	"github.com/dbuettgen/podkit/internal/apiclient"
-	"github.com/dbuettgen/podkit/internal/query"
+	"github.com/codifystudios/podkit/api/types/image"
+	"github.com/codifystudios/podkit/internal/apiclient"
+	"github.com/codifystudios/podkit/internal/query"
 )
 
 // Tag adds an additional name to a locally stored image.

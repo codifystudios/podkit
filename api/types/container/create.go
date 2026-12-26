@@ -50,6 +50,8 @@ type NetworkOptions struct {
 	StaticIPs     []string `json:"static_ips,omitempty"`
 	StaticMAC     string   `json:"static_mac,omitempty"`
 	InterfaceName string   `json:"interface_name,omitempty"`
+
+	Options map[string]string `json:"options,omitempty"`
 }
 
 // MountSpec describes a filesystem mount for a new container.

@@ -3,7 +3,7 @@ package podkit
 import (
 	"net/http"
 
-	"github.com/dbuettgen/podkit/client"
+	"github.com/codifystudios/podkit/client"
 )
 
 const (

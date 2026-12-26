@@ -3,7 +3,7 @@ package image
 import (
 	"time"
 
-	"github.com/dbuettgen/podkit/api/types/registry"
+	"github.com/codifystudios/podkit/api/types/registry"
 )
 
 // PullPolicy defines when an image should be pulled from a registry.

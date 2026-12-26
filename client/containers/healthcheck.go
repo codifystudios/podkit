@@ -3,8 +3,8 @@ package containers
 import (
 	"context"
 
-	"github.com/dbuettgen/podkit/api/types/container"
-	"github.com/dbuettgen/podkit/internal/apiclient"
+	"github.com/codifystudios/podkit/api/types/container"
+	"github.com/codifystudios/podkit/internal/apiclient"
 )
 
 // HealthCheck executes the configured health check of a container.

@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"sync"
 
-	"github.com/dbuettgen/podkit/internal/socket"
+	"github.com/codifystudios/podkit/internal/socket"
 )
 
 const (

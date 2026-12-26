@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/dbuettgen/podkit/api/types/registry"
+	"github.com/codifystudios/podkit/api/types/registry"
 )
 
 // ConfigHeaderName is the registry authentication header used for image builds.

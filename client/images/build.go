@@ -10,10 +10,10 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/dbuettgen/podkit/api/types/image"
-	"github.com/dbuettgen/podkit/internal/query"
-	"github.com/dbuettgen/podkit/internal/registryauth"
-	"github.com/dbuettgen/podkit/pkg/jsonstream"
+	"github.com/codifystudios/podkit/api/types/image"
+	"github.com/codifystudios/podkit/internal/query"
+	"github.com/codifystudios/podkit/internal/registryauth"
+	"github.com/codifystudios/podkit/pkg/jsonstream"
 )
 
 // Build builds an image from a TAR build context.
