@@ -37,7 +37,7 @@ Work is tracked in the [GitHub milestones](https://github.com/codifystudios/podk
 | 7 | System and events | Completed |
 | 8 | Exec, attach and remaining Container API | Completed |
 | 9 | Pod API | Completed |
-| 10 | Secrets and manifests | Planned |
+| 10 | Secrets and manifests | Completed |
 | 11 | Kube, Quadlets and artifacts | Planned |
 | 12 | Remote connectivity and compatibility | Planned |
 | 13 | Compose | Planned |
@@ -230,25 +230,25 @@ workflows are tracked under Milestone 7.
 
 ### Secrets API
 
-- [ ] Secret creation
-- [ ] Secret listing
-- [ ] Secret inspection
-- [ ] Secret existence checks
-- [ ] Secret removal
-- [ ] Secret driver options
-- [ ] Secret injection integration tests
-- [ ] Secure handling of sensitive data
+- [x] Secret creation
+- [x] Secret listing
+- [x] Secret inspection
+- [x] Secret existence checks
+- [x] Secret removal
+- [x] Secret driver options
+- [x] Secret injection integration tests
+- [x] Secure handling of sensitive data
 
 ### Manifest API
 
-- [ ] Manifest creation
-- [ ] Manifest inspection
-- [ ] Manifest existence checks
-- [ ] Manifest image addition
-- [ ] Manifest image removal
-- [ ] Manifest annotations
-- [ ] Manifest publishing
-- [ ] Manifest removal
+- [x] Manifest creation
+- [x] Manifest inspection
+- [x] Manifest existence checks
+- [x] Manifest image addition
+- [x] Manifest image removal
+- [x] Manifest annotations
+- [x] Manifest publishing
+- [x] Manifest removal
 - [ ] OCI image index support
 - [ ] Multi-architecture integration tests
 

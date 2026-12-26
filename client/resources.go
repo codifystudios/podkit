@@ -4,8 +4,10 @@ import (
 	"github.com/codifystudios/podkit/client/containers"
 	"github.com/codifystudios/podkit/client/exec"
 	"github.com/codifystudios/podkit/client/images"
+	"github.com/codifystudios/podkit/client/manifests"
 	"github.com/codifystudios/podkit/client/networks"
 	"github.com/codifystudios/podkit/client/pods"
+	"github.com/codifystudios/podkit/client/secrets"
 	"github.com/codifystudios/podkit/client/system"
 	"github.com/codifystudios/podkit/client/volumes"
 )
@@ -50,4 +52,16 @@ func (c *Client) Exec() *exec.Client {
 // connection and configuration of the parent client.
 func (c *Client) Pods() *pods.Client {
 	return pods.New(c.resourceBackend())
+}
+
+// Manifests returns a manifest API client using the shared
+// connection and configuration of the parent client.
+func (c *Client) Manifests() *manifests.Client {
+	return manifests.New(c.resourceBackend())
+}
+
+// Secrets returns a secret API client using the shared
+// connection and configuration of the parent client.
+func (c *Client) Secrets() *secrets.Client {
+	return secrets.New(c.resourceBackend())
 }

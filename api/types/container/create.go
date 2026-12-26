@@ -1,17 +1,22 @@
 package container
 
+import "encoding/json"
+
 // CreateSpec describes the configuration of a new container.
 type CreateSpec struct {
-	Name           string                    `json:"name,omitempty"`
-	Image          string                    `json:"image,omitempty"`
-	Rootfs         string                    `json:"rootfs,omitempty"`
-	Pod            string                    `json:"pod,omitempty"`
-	Hostname       string                    `json:"hostname,omitempty"`
-	User           string                    `json:"user,omitempty"`
-	WorkDir        string                    `json:"work_dir,omitempty"`
-	Command        []string                  `json:"command,omitempty"`
-	Entrypoint     []string                  `json:"entrypoint,omitempty"`
-	Env            map[string]string         `json:"env,omitempty"`
+	Name       string            `json:"name,omitempty"`
+	Image      string            `json:"image,omitempty"`
+	Rootfs     string            `json:"rootfs,omitempty"`
+	Pod        string            `json:"pod,omitempty"`
+	Hostname   string            `json:"hostname,omitempty"`
+	User       string            `json:"user,omitempty"`
+	WorkDir    string            `json:"work_dir,omitempty"`
+	Command    []string          `json:"command,omitempty"`
+	Entrypoint []string          `json:"entrypoint,omitempty"`
+	Env        map[string]string `json:"env,omitempty"`
+	// SecretEnv maps environment variable names to secret names.
+	SecretEnv      map[string]string         `json:"secret_env,omitempty"`
+	Secrets        []Secret                  `json:"secrets,omitempty"`
 	Labels         map[string]string         `json:"labels,omitempty"`
 	Annotations    map[string]string         `json:"annotations,omitempty"`
 	Terminal       *bool                     `json:"terminal,omitempty"`
@@ -68,6 +73,26 @@ type NamedVolume struct {
 	Dest    string   `json:"dest"`
 	Options []string `json:"options,omitempty"`
 	SubPath string   `json:"subPath,omitempty"`
+}
+
+// Secret mounts a secret as a file below /run/secrets.
+type Secret struct {
+	Source string
+	Target string
+	UID    uint32
+	GID    uint32
+	// Mode of the file. Zero means 0444.
+	Mode uint32
+}
+
+// MarshalJSON applies the default file mode. A zero mode would leave the file
+// without any permissions.
+func (s Secret) MarshalJSON() ([]byte, error) {
+	type plain Secret
+	if s.Mode == 0 {
+		s.Mode = 0o444
+	}
+	return json.Marshal(plain(s))
 }
 
 // HealthCheckSpec configures a container health check.

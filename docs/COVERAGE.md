@@ -6,7 +6,7 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 
 | Implemented | Open | Excluded | Total |
 | --- | --- | --- | --- |
-| 93 | 40 | 2 | 135 |
+| 104 | 29 | 2 | 135 |
 
 "Implemented" means the client calls the endpoint. It does not imply that every query option is exposed.
 
@@ -155,24 +155,24 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 
 | Endpoint | Status |
 | --- | --- |
-| `DELETE /libpod/secrets/{name}` | [#62](https://github.com/codifystudios/podkit/issues/62) |
-| `GET /libpod/secrets/json` | [#62](https://github.com/codifystudios/podkit/issues/62) |
-| `GET /libpod/secrets/{name}/exists` | [#62](https://github.com/codifystudios/podkit/issues/62) |
-| `GET /libpod/secrets/{name}/json` | [#62](https://github.com/codifystudios/podkit/issues/62) |
-| `POST /libpod/secrets/create` | [#62](https://github.com/codifystudios/podkit/issues/62) |
+| `DELETE /libpod/secrets/{name}` | done |
+| `GET /libpod/secrets/json` | done |
+| `GET /libpod/secrets/{name}/exists` | done |
+| `GET /libpod/secrets/{name}/json` | done |
+| `POST /libpod/secrets/create` | done |
 
 ### Manifests
 
 | Endpoint | Status |
 | --- | --- |
-| `DELETE /libpod/manifests/{name}` | [#63](https://github.com/codifystudios/podkit/issues/63) |
-| `GET /libpod/manifests/{name}/exists` | [#63](https://github.com/codifystudios/podkit/issues/63) |
-| `GET /libpod/manifests/{name}/json` | [#63](https://github.com/codifystudios/podkit/issues/63) |
-| `POST /libpod/manifests/{name}` | [#63](https://github.com/codifystudios/podkit/issues/63) |
+| `DELETE /libpod/manifests/{name}` | done |
+| `GET /libpod/manifests/{name}/exists` | done |
+| `GET /libpod/manifests/{name}/json` | done |
+| `POST /libpod/manifests/{name}` | done |
 | `POST /libpod/manifests/{name}/add` | Excluded |
 | `POST /libpod/manifests/{name}/push` | Excluded |
-| `POST /libpod/manifests/{name}/registry/{destination}` | [#63](https://github.com/codifystudios/podkit/issues/63) |
-| `PUT /libpod/manifests/{name}` | [#63](https://github.com/codifystudios/podkit/issues/63) |
+| `POST /libpod/manifests/{name}/registry/{destination}` | done |
+| `PUT /libpod/manifests/{name}` | done |
 
 ### Artifacts
 

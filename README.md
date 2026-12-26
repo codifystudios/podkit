@@ -41,8 +41,8 @@ The long-term goal is comprehensive coverage of the native Libpod API, complemen
 | Networks | Create, list, inspect, exists, update, remove, prune, connect, disconnect | Available |
 | Volumes | Create, list, inspect, exists, rename, remove, prune, export, import | Available |
 | Exec and attach | Interactive execution and terminal streams | Available |
-| Secrets | Secret management | Planned |
-| Manifests | Dedicated manifest management | Planned |
+| Secrets | Create, list, inspect, exists, remove, injection into containers | Available |
+| Manifests | Create, inspect, add, annotate, artifacts, push, remove | Available |
 | System | Events, info, version, disk usage, check, prune, auto-update | Available |
 | SSH | Remote transport | Planned |
 | Compose | Native orchestration on the Libpod API, separate module | Planned |
@@ -240,7 +240,7 @@ Podkit aims to provide comprehensive native Libpod API coverage.
 - [x] Volume API
 - [x] Network API
 - [x] Pod API
-- [ ] Secrets and manifest management
+- [x] Secrets and manifest management
 - [x] Exec and attach
 - [x] System events and maintenance
 - [ ] SSH transport

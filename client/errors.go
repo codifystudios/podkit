@@ -56,6 +56,8 @@ func newAPIError(status int, method, path string, body []byte) *APIError {
 		Cause   string `json:"cause"`
 		// Pod actions report failed containers instead of a message.
 		Errs []json.RawMessage
+		// Manifest changes use their own key.
+		Errors []json.RawMessage
 	}
 
 	if json.Unmarshal(body, &response) == nil {
@@ -63,6 +65,9 @@ func newAPIError(status int, method, path string, body []byte) *APIError {
 		e.Cause = response.Cause
 		if e.Message == "" && len(response.Errs) > 0 {
 			e.Message = containerErrors(response.Errs)
+		}
+		if e.Message == "" && len(response.Errors) > 0 {
+			e.Message = itemErrors(response.Errors)
 		}
 	}
 
@@ -76,6 +81,14 @@ func (e *APIError) HTTPStatusCode() int {
 
 // Some errors may arrive as empty objects, which leaves only their number.
 func containerErrors(errs []json.RawMessage) string {
+	return joinErrors("container(s)", errs)
+}
+
+func itemErrors(errs []json.RawMessage) string {
+	return joinErrors("item(s)", errs)
+}
+
+func joinErrors(kind string, errs []json.RawMessage) string {
 	var texts []string
 	for _, raw := range errs {
 		var text string
@@ -84,7 +97,7 @@ func containerErrors(errs []json.RawMessage) string {
 		}
 	}
 
-	message := fmt.Sprintf("%d container(s) failed", len(errs))
+	message := fmt.Sprintf("%d %s failed", len(errs), kind)
 	if len(texts) > 0 {
 		message += ": " + strings.Join(texts, "; ")
 	}
