@@ -49,7 +49,7 @@ The long-term goal is comprehensive coverage of the native Libpod API, complemen
 | Quadlets | Install, list, show, exists, remove | Available |
 | Artifacts | Add, list, inspect, extract, pull, push, remove | Available |
 | Remote | SSH and TLS connections | Available |
-| Compose | Native orchestration on the Libpod API, separate module | Planned |
+| Compose | Native orchestration on the Libpod API, separate module, see [docs/COMPOSE.md](docs/COMPOSE.md) | Available |
 
 API families marked as partial already contain implemented functionality but do not yet provide complete endpoint coverage.
 
@@ -243,7 +243,7 @@ Podkit aims to provide comprehensive native Libpod API coverage.
 - [x] System events and maintenance
 - [x] SSH transport
 - [ ] High-level workload management
-- [ ] Native Compose orchestration
+- [x] Native Compose orchestration
 - [ ] Stable SDK release
 
 See [ROADMAP.md](ROADMAP.md) for detailed milestones and acceptance criteria.

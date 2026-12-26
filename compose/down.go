@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/codifystudios/podkit/api/types/container"
 	"github.com/codifystudios/podkit/api/types/filters"
 	"github.com/codifystudios/podkit/api/types/network"
 	"github.com/codifystudios/podkit/api/types/secret"
@@ -33,16 +34,14 @@ func (e *Engine) Down(ctx context.Context, project string, opts DownOptions) (Re
 		return report, err
 	}
 
-	var anonymous []string
+	var anonymous []container.NamedVolume
 	for _, i := range dependentsFirst(found) {
 		if opts.Volumes {
 			volumes, err := e.anonymousVolumes(ctx, i.ID)
 			if err != nil && !errdefs.IsNotFound(err) {
 				return report, err
 			}
-			for _, v := range volumes {
-				anonymous = append(anonymous, v.Name)
-			}
+			anonymous = append(anonymous, volumes...)
 		}
 		if err := e.discard(ctx, i, opts.Timeout, &report); err != nil {
 			return report, err
@@ -86,19 +85,25 @@ func (e *Engine) Down(ctx context.Context, project string, opts DownOptions) (Re
 	errs = append(errs, err)
 	for _, v := range volumes {
 		if v.Labels[LabelProject] == project {
-			anonymous = append(anonymous, v.Name)
+			anonymous = append(anonymous, container.NamedVolume{Name: v.Name})
 		}
 	}
-	for _, name := range anonymous {
-		if err := e.cli.Volumes().Remove(ctx, name, volume.RemoveOptions{}); err != nil {
+	errs = append(errs, e.removeVolumes(ctx, anonymous, &report))
+	return report, errors.Join(errs...)
+}
+
+func (e *Engine) removeVolumes(ctx context.Context, volumes []container.NamedVolume, report *Report) error {
+	var errs []error
+	for _, v := range volumes {
+		if err := e.cli.Volumes().Remove(ctx, v.Name, volume.RemoveOptions{}); err != nil {
 			if !errdefs.IsNotFound(err) {
 				errs = append(errs, err)
 			}
 			continue
 		}
-		report.add("volume", name, "removed")
+		report.add("volume", v.Name, "removed")
 	}
-	return report, errors.Join(errs...)
+	return errors.Join(errs...)
 }
 
 // dependentsFirst orders containers by the dependencies in their labels.

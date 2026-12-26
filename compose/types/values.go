@@ -100,6 +100,11 @@ func last(s string) byte {
 	return s[len(s)-1]
 }
 
+// MarshalYAML writes the form that UnmarshalYAML reads.
+func (v Duration) MarshalYAML() (any, error) {
+	return time.Duration(v).String(), nil
+}
+
 func (v *Duration) UnmarshalYAML(n *yaml.Node) error {
 	d, err := time.ParseDuration(n.Value)
 	if err != nil || d < 0 {

@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"maps"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -94,6 +96,9 @@ func (e *Engine) Up(ctx context.Context, p *types.Project, opts UpOptions) (Repo
 		return report, err
 	}
 	for _, i := range found {
+		if i.oneOff() {
+			continue
+		}
 		r.existing[i.service] = append(r.existing[i.service], i)
 	}
 	if opts.RemoveOrphans {
@@ -202,7 +207,6 @@ func (r *run) desired(ctx context.Context, n names, digests map[string]string, n
 	if spec.HealthConfig, err = healthcheck(s.Healthcheck, info.HealthCheck); err != nil {
 		return desired{}, fmt.Errorf("service %s: %w", name, err)
 	}
-	spec.Labels[LabelDepends] = strings.Join(dependencies(s), ",")
 
 	var secrets []string
 	for _, ref := range spec.Secrets {
@@ -214,6 +218,7 @@ func (r *run) desired(ctx context.Context, n names, digests map[string]string, n
 		Secrets []string
 	}{spec, info.ID, secrets})
 	spec.Labels[LabelHash] = hash
+	spec.Labels[LabelDepends] = strings.Join(dependencies(s), ",")
 	return desired{spec, hash}, nil
 }
 
@@ -273,7 +278,7 @@ func (r *run) converge(ctx context.Context, n names, name string, want desired) 
 		restart = restart || bool(spec.Restart) && r.recreated[dep]
 	}
 	for _, c := range current {
-		if c.service != name {
+		if c.service != name || c.oneOff() {
 			continue
 		}
 		switch {
@@ -315,10 +320,30 @@ func (r *run) create(ctx context.Context, name string, number int, want desired,
 		}
 	}
 
+	if err := r.hostPaths(spec); err != nil {
+		return err
+	}
 	if _, err := r.engine.cli.Containers().Create(ctx, spec); err != nil {
 		return err
 	}
 	r.report.add("container", name, action)
+	return nil
+}
+
+// hostPaths creates missing bind sources, as the short volume syntax promises.
+// The API cannot do it, so it only works if Podman runs on this machine.
+func (r *run) hostPaths(spec container.CreateSpec) error {
+	s := r.project.Services[spec.Labels[LabelService]]
+	for _, m := range s.Volumes {
+		if m.Type != types.MountBind || !bool(m.Bind.CreateHostPath) || !strings.HasPrefix(r.engine.cli.Host(), "unix://") {
+			continue
+		}
+		if _, err := os.Stat(m.Source); errors.Is(err, fs.ErrNotExist) {
+			if err := os.MkdirAll(m.Source, 0o755); err != nil {
+				return err
+			}
+		}
+	}
 	return nil
 }
 

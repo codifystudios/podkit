@@ -40,7 +40,7 @@ Work is tracked in the [GitHub milestones](https://github.com/codifystudios/podk
 | 10 | Secrets and manifests | Completed |
 | 11 | Kube, Quadlets and artifacts | Completed |
 | 12 | Remote connectivity and compatibility | Completed |
-| 13 | Compose | Planned |
+| 13 | Compose | Completed |
 | 14 | Stable v1.0 | Planned |
 
 The sections below describe the detailed scope. Their numbering predates the phases above.
@@ -317,71 +317,71 @@ The goal is to support multi-service application workloads through native Compos
 
 ### Compose Project Model
 
-- [ ] Support compose.yaml and compose.yml
-- [ ] Support legacy Compose filenames
-- [ ] Typed project configuration
-- [ ] Typed service configuration
-- [ ] Typed network configuration
-- [ ] Typed volume configuration
-- [ ] Config and secret definitions
-- [ ] Environment variable interpolation
-- [ ] Environment files
-- [ ] Multiple Compose files
-- [ ] Configuration merge semantics
-- [ ] Project names
-- [ ] Profiles
-- [ ] Configuration validation
+- [x] Support compose.yaml and compose.yml
+- [x] Support legacy Compose filenames
+- [x] Typed project configuration
+- [x] Typed service configuration
+- [x] Typed network configuration
+- [x] Typed volume configuration
+- [x] Config and secret definitions
+- [x] Environment variable interpolation
+- [x] Environment files
+- [x] Multiple Compose files
+- [x] Configuration merge semantics
+- [x] Project names
+- [x] Profiles
+- [x] Configuration validation
 
 ### Native Compose Orchestration
 
-- [ ] Project resource planning
-- [ ] Service dependency graphs
-- [ ] Service dependency ordering
-- [ ] Healthcheck-based startup dependencies
-- [ ] Image pull integration
-- [ ] Image build integration
-- [ ] Network provisioning
-- [ ] Volume provisioning
-- [ ] Port mappings
-- [ ] Service discovery
-- [ ] Service creation
-- [ ] Service startup
-- [ ] Service shutdown
-- [ ] Service restart
-- [ ] Service removal
-- [ ] Service scaling
-- [ ] Project status
-- [ ] Project logs
-- [ ] Service execution
+- [x] Project resource planning
+- [x] Service dependency graphs
+- [x] Service dependency ordering
+- [x] Healthcheck-based startup dependencies
+- [x] Image pull integration
+- [x] Image build integration
+- [x] Network provisioning
+- [x] Volume provisioning
+- [x] Port mappings
+- [x] Service discovery
+- [x] Service creation
+- [x] Service startup
+- [x] Service shutdown
+- [x] Service restart
+- [x] Service removal
+- [x] Service scaling
+- [x] Project status
+- [x] Project logs
+- [x] Service execution
 - [ ] Service attach
-- [ ] Workload recreation
-- [ ] Workload reconciliation
-- [ ] Project resource ownership
-- [ ] Idempotent project lifecycle management
+- [x] Workload recreation
+- [x] Workload reconciliation
+- [x] Project resource ownership
+- [x] Idempotent project lifecycle management
 
 ### Planned Compose Operations
 
-- [ ] up
-- [ ] down
-- [ ] start
-- [ ] stop
-- [ ] restart
-- [ ] build
-- [ ] pull
-- [ ] push
-- [ ] ps
-- [ ] logs
-- [ ] exec
-- [ ] run
-- [ ] config
-- [ ] rm
+- [x] up
+- [x] down
+- [x] start
+- [x] stop
+- [x] restart
+- [x] build
+- [x] pull
+- [x] push
+- [x] ps
+- [x] logs
+- [x] exec
+- [x] run
+- [x] config
+- [x] rm
 
 ### Compose Conformance and Testing
 
 - [ ] Compose Specification conformance tests
-- [ ] Multi-service application integration tests
-- [ ] Rootless Compose workflows
-- [ ] Native Compose implementation coverage documentation
+- [x] Multi-service application integration tests
+- [x] Rootless Compose workflows
+- [x] Native Compose implementation coverage documentation
 
 ### Architecture
 

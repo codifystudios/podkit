@@ -26,6 +26,14 @@ func qualified(name string) string {
 	return name
 }
 
+// imageName is what the image of a service is called.
+func imageName(p *types.Project, service string) string {
+	if name := p.Services[service].Image; name != "" {
+		return name
+	}
+	return p.Name + "-" + service
+}
+
 // imageOptions controls how images are provided.
 type imageOptions struct {
 	build  bool
@@ -46,10 +54,7 @@ func (e *Engine) image(ctx context.Context, p *types.Project, service string, op
 		return "", fmt.Errorf("service %s: unsupported pull_policy %q", service, policy)
 	}
 
-	name := s.Image
-	if name == "" {
-		name = p.Name + "-" + service
-	}
+	name := imageName(p, service)
 	exists, err := e.cli.Images().Exists(ctx, name)
 	if err != nil {
 		return "", err
@@ -59,7 +64,7 @@ func (e *Engine) image(ctx context.Context, p *types.Project, service string, op
 		if exists && !opts.build && policy != "build" {
 			return name, nil
 		}
-		if err := e.build(ctx, p, service, name, opts.output); err != nil {
+		if err := e.build(ctx, p, service, s.Build, name, opts.output); err != nil {
 			return "", fmt.Errorf("service %s: build: %w", service, err)
 		}
 		report.add("image", name, "built")
@@ -96,8 +101,7 @@ func (e *Engine) image(ctx context.Context, p *types.Project, service string, op
 	return reference, nil
 }
 
-func (e *Engine) build(ctx context.Context, p *types.Project, service, name string, output io.Writer) error {
-	b := p.Services[service].Build
+func (e *Engine) build(ctx context.Context, p *types.Project, service string, b *types.Build, name string, output io.Writer) error {
 	opts := image.BuildOptions{
 		Tags:      append([]string{name}, b.Tags...),
 		BuildArgs: b.Args,

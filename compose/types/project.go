@@ -1,6 +1,8 @@
 // Package types is the model of a loaded Compose project.
 package types
 
+import "go.yaml.in/yaml/v3"
+
 // Project is a validated Compose project. Paths are absolute.
 type Project struct {
 	Name     string             `yaml:"name"`
@@ -12,6 +14,11 @@ type Project struct {
 	Configs  map[string]Secret  `yaml:"configs,omitempty"`
 	// Inactive lists the services left out by their profiles.
 	Inactive []string `yaml:"-"`
+}
+
+// Config renders the project as a Compose file, with all values resolved.
+func (p *Project) Config() ([]byte, error) {
+	return yaml.Marshal(p)
 }
 
 // Network is a network of the project.

@@ -21,6 +21,7 @@ const (
 	LabelNumber  = "io.podkit.compose.number"
 	LabelHash    = "io.podkit.compose.hash"
 	LabelDepends = "io.podkit.compose.depends"
+	LabelOneOff  = "io.podkit.compose.oneoff"
 )
 
 // Engine applies projects through the Libpod API.
@@ -57,6 +58,11 @@ type instance struct {
 	name    string
 	service string
 	number  int
+}
+
+// oneOff reports whether the container was created by Run.
+func (i instance) oneOff() bool {
+	return i.Labels[LabelOneOff] == "true"
 }
 
 // instances lists the containers of a project by service and number.
