@@ -6,3 +6,5 @@ require (
 	github.com/codifystudios/podkit v0.0.1
 	go.yaml.in/yaml/v3 v3.0.6
 )
+
+replace github.com/codifystudios/podkit => ../
