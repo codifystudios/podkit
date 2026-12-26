@@ -34,13 +34,13 @@ The long-term goal is comprehensive coverage of the native Libpod API, complemen
 | API area | Implemented capabilities | Status |
 | --- | --- | --- |
 | Core | Connection, ping, transports, API versions, error handling | Available |
-| Containers | Create, list, inspect, exists, lifecycle, update, logs, stats, diff, top, export, healthchecks | Partial |
+| Containers | Create, list, inspect, exists, lifecycle, update, logs, stats, usage, diff, top, export, healthchecks, attach, archive copy, commit, mount, checkpoint, restore, init, prune | Available |
 | Images | List, inspect, exists, pull, push, build, remove | Partial |
 | Registry | Authentication and authenticated image transfers | Available |
 | Pods | Pod lifecycle and management | Planned |
 | Networks | Create, list, inspect, exists, update, remove, prune, connect, disconnect | Available |
 | Volumes | Create, list, inspect, exists, rename, remove, prune, export, import | Available |
-| Exec and attach | Interactive execution and terminal streams | Planned |
+| Exec and attach | Interactive execution and terminal streams | Available |
 | Secrets | Secret management | Planned |
 | Manifests | Dedicated manifest management | Planned |
 | System | Events, info, version, disk usage, check, prune, auto-update | Available |
@@ -241,7 +241,7 @@ Podkit aims to provide comprehensive native Libpod API coverage.
 - [x] Network API
 - [ ] Pod API
 - [ ] Secrets and manifest management
-- [ ] Exec and attach
+- [x] Exec and attach
 - [x] System events and maintenance
 - [ ] SSH transport
 - [ ] High-level workload management

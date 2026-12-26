@@ -2,6 +2,7 @@ package client
 
 import (
 	"github.com/codifystudios/podkit/client/containers"
+	"github.com/codifystudios/podkit/client/exec"
 	"github.com/codifystudios/podkit/client/images"
 	"github.com/codifystudios/podkit/client/networks"
 	"github.com/codifystudios/podkit/client/system"
@@ -36,4 +37,10 @@ func (c *Client) Volumes() *volumes.Client {
 // connection and configuration of the parent client.
 func (c *Client) System() *system.Client {
 	return system.New(c.resourceBackend())
+}
+
+// Exec returns an exec API client using the shared
+// connection and configuration of the parent client.
+func (c *Client) Exec() *exec.Client {
+	return exec.New(c.resourceBackend())
 }

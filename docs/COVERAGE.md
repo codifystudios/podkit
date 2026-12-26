@@ -6,14 +6,14 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 
 | Implemented | Open | Excluded | Total |
 | --- | --- | --- | --- |
-| 60 | 73 | 2 | 135 |
+| 79 | 54 | 2 | 135 |
 
 "Implemented" means the client calls the endpoint. It does not imply that every query option is exposed.
 
 ## Counting rules
 
 - Ping is called as `/_ping`, an alias of `/libpod/_ping`.
-- Container statistics use `/libpod/containers/stats`. The per-container variant is still open.
+- `Usage` reads the statistics of one container, `Stats` those of several.
 - `/libpod/kube/play` and `/libpod/kube/generate` are aliases of `/libpod/play/kube` and `/libpod/generate/kube` and are counted once.
 - `GET /libpod/networks/{name}` is an alias of `.../json` and is not counted.
 - `HEAD` variants and `/libpod/swagger` are not counted.
@@ -33,48 +33,48 @@ Source: the route registrations in Podman v6.2.1 (`pkg/api/server`), cross-check
 | --- | --- |
 | `DELETE /libpod/containers/{name}` | done |
 | `GET /libpod/containers/json` | done |
-| `GET /libpod/containers/{name}/archive` | [#55](https://github.com/codifystudios/podkit/issues/55) |
+| `GET /libpod/containers/{name}/archive` | done |
 | `GET /libpod/containers/{name}/changes` | done |
 | `GET /libpod/containers/{name}/exists` | done |
 | `GET /libpod/containers/{name}/export` | done |
 | `GET /libpod/containers/{name}/healthcheck` | done |
 | `GET /libpod/containers/{name}/json` | done |
 | `GET /libpod/containers/{name}/logs` | done |
-| `GET /libpod/containers/{name}/stats` | [#58](https://github.com/codifystudios/podkit/issues/58) |
+| `GET /libpod/containers/{name}/stats` | done |
 | `GET /libpod/containers/{name}/top` | done |
-| `GET /libpod/containers/showmounted` | [#56](https://github.com/codifystudios/podkit/issues/56) |
+| `GET /libpod/containers/showmounted` | done |
 | `GET /libpod/containers/stats` | done |
-| `POST /libpod/commit` | [#56](https://github.com/codifystudios/podkit/issues/56) |
+| `POST /libpod/commit` | done |
 | `POST /libpod/containers/create` | done |
-| `POST /libpod/containers/{name}/attach` | [#54](https://github.com/codifystudios/podkit/issues/54) |
-| `POST /libpod/containers/{name}/checkpoint` | [#57](https://github.com/codifystudios/podkit/issues/57) |
-| `POST /libpod/containers/{name}/init` | [#58](https://github.com/codifystudios/podkit/issues/58) |
+| `POST /libpod/containers/{name}/attach` | done |
+| `POST /libpod/containers/{name}/checkpoint` | done |
+| `POST /libpod/containers/{name}/init` | done |
 | `POST /libpod/containers/{name}/kill` | done |
-| `POST /libpod/containers/{name}/mount` | [#56](https://github.com/codifystudios/podkit/issues/56) |
+| `POST /libpod/containers/{name}/mount` | done |
 | `POST /libpod/containers/{name}/pause` | done |
 | `POST /libpod/containers/{name}/rename` | done |
-| `POST /libpod/containers/{name}/resize` | [#54](https://github.com/codifystudios/podkit/issues/54) |
+| `POST /libpod/containers/{name}/resize` | done |
 | `POST /libpod/containers/{name}/restart` | done |
-| `POST /libpod/containers/{name}/restore` | [#57](https://github.com/codifystudios/podkit/issues/57) |
+| `POST /libpod/containers/{name}/restore` | done |
 | `POST /libpod/containers/{name}/start` | done |
 | `POST /libpod/containers/{name}/stop` | done |
-| `POST /libpod/containers/{name}/unmount` | [#56](https://github.com/codifystudios/podkit/issues/56) |
+| `POST /libpod/containers/{name}/unmount` | done |
 | `POST /libpod/containers/{name}/unpause` | done |
 | `POST /libpod/containers/{name}/update` | done |
 | `POST /libpod/containers/{name}/wait` | done |
-| `POST /libpod/containers/prune` | [#58](https://github.com/codifystudios/podkit/issues/58) |
-| `PUT /libpod/containers/{name}/archive` | [#55](https://github.com/codifystudios/podkit/issues/55) |
+| `POST /libpod/containers/prune` | done |
+| `PUT /libpod/containers/{name}/archive` | done |
 
 ### Exec
 
 | Endpoint | Status |
 | --- | --- |
-| `GET /libpod/exec/{id}/json` | [#53](https://github.com/codifystudios/podkit/issues/53) |
-| `POST /libpod/containers/{name}/exec` | [#53](https://github.com/codifystudios/podkit/issues/53) |
-| `POST /libpod/exec/{id}/kill` | [#53](https://github.com/codifystudios/podkit/issues/53) |
-| `POST /libpod/exec/{id}/remove` | [#53](https://github.com/codifystudios/podkit/issues/53) |
-| `POST /libpod/exec/{id}/resize` | [#53](https://github.com/codifystudios/podkit/issues/53) |
-| `POST /libpod/exec/{id}/start` | [#53](https://github.com/codifystudios/podkit/issues/53) |
+| `GET /libpod/exec/{id}/json` | done |
+| `POST /libpod/containers/{name}/exec` | done |
+| `POST /libpod/exec/{id}/kill` | done |
+| `POST /libpod/exec/{id}/remove` | done |
+| `POST /libpod/exec/{id}/resize` | done |
+| `POST /libpod/exec/{id}/start` | done |
 
 ### Images
 

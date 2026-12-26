@@ -35,7 +35,7 @@ Work is tracked in the [GitHub milestones](https://github.com/codifystudios/podk
 | 5 | Foundation and tooling | Planned |
 | 6 | Network and Volume API | Completed |
 | 7 | System and events | Completed |
-| 8 | Exec, attach and remaining Container API | Planned |
+| 8 | Exec, attach and remaining Container API | Completed |
 | 9 | Pod API | Planned |
 | 10 | Secrets and manifests | Planned |
 | 11 | Kube, Quadlets and artifacts | Planned |
@@ -85,19 +85,19 @@ The sections below describe the detailed scope. Their numbering predates the pha
 
 - [ ] Audit existing lifecycle and control endpoint coverage
 - [ ] Complete remaining lifecycle operations
-- [ ] Container archive operations
-- [ ] Container filesystem copy operations
-- [ ] Exec session creation
-- [ ] Exec session inspection
-- [ ] Exec session startup
-- [ ] Exec terminal resizing
-- [ ] Container attach
-- [ ] Interactive terminal support
-- [ ] Container terminal resizing
-- [ ] Container commit
-- [ ] Container mounting and unmounting where supported
-- [ ] Checkpoint and restore where supported
-- [ ] Container pruning
+- [x] Container archive operations
+- [x] Container filesystem copy operations
+- [x] Exec session creation
+- [x] Exec session inspection
+- [x] Exec session startup
+- [x] Exec terminal resizing
+- [x] Container attach
+- [x] Interactive terminal support
+- [x] Container terminal resizing
+- [x] Container commit
+- [x] Container mounting and unmounting where supported
+- [x] Checkpoint and restore where supported
+- [x] Container pruning
 - [ ] Complete container API contract coverage
 - [ ] Complete container API integration coverage
 
